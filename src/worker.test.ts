@@ -70,7 +70,8 @@ test('applies palette, custom HEX settings, and validates archive folder safety 
   })
   assert.equal(updated.settings.defaultPalette, 'navy')
   assert.equal(updated.settings.visualFrequency, 'proactive')
-  assert.ok(updated.state.liteSkillMarkdown.includes('【積極使用】'))
+  assert.ok(updated.state.liteSkillMarkdown.includes('【積極使用・1要点1枚】'))
+  assert.ok(updated.state.liteSkillMarkdown.includes('1段落・1要点につき1枚'))
   assert.equal(updated.settings.customPrimary, '#7C3AED')
   assert.equal(updated.settings.archiveFolderName, 'charts-archive')
 
@@ -212,7 +213,8 @@ test('supports lite skill installation without overwrite, onboarding completion/
   // Managed SKILL.md must auto-sync when visualFrequency changes
   await worker.request('settings.update', { visualFrequency: 'proactive' })
   const syncedSkill = fs.readFileSync(path.join(tempSkillDir, 'SKILL.md'), 'utf8')
-  assert.ok(syncedSkill.includes('【積極使用】'))
+  assert.ok(syncedSkill.includes('【積極使用・1要点1枚】'))
+  assert.ok(syncedSkill.includes('3〜6枚'))
   assert.ok(syncedSkill.includes('カード出現頻度 `proactive`'))
 
   // User-customized non-BriefCard SKILL.md must NOT be overwritten automatically or without force

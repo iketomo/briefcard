@@ -1,4 +1,4 @@
-# BriefCard for Orca (`v0.1.3`)
+# BriefCard for Orca (`v0.1.4`)
 
 ![BriefCard — How it works in Orca Chat](assets/demo.gif)
 
@@ -15,7 +15,7 @@ Turn long chat replies into clean, easy-to-read visual cards right inside Orca C
 orca plugin install iketomo/briefcard
 ```
 
-Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.1.3`
+Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.1.4`
 
 To update later: click **Update** in **Settings → Plugins** or run `orca plugin update iketomo.briefcard` (Orca only asks to re-confirm when a release adds new capabilities or settings).
 
@@ -28,7 +28,7 @@ Orcaチャット向けの検証済みインラインHTML図解 **38型** ＋ **6
 ## 主な機能
 
 1. **カラーセット＆出現頻度＆カスタムHEX設定（即座に反映）**
-   - 6つの標準カラーセット（`paper` / `navy` / `emerald` / `warm` / `editorial` / `mono`）に加え、**カードの出現頻度（`控えめ` / `標準` / `積極的`）**・主色/強調色/背景色のHEX上書き・無音モーションON/OFFを管理パネルからワンクリックで設定できます。
+   - 6つの標準カラーセット（`paper` / `navy` / `emerald` / `warm` / `editorial` / `mono`）に加え、**カードの出現頻度（`控えめ` / `標準` / `積極的：1要点1枚・3〜6枚`）**・主色/強調色/背景色のHEX上書き・無音モーションON/OFFを管理パネルからワンクリックで設定できます。
 2. **ライブギャラリー（アイコン一覧＋3幅自動切替プレビュー）**
    - サイドバーから全38型＋自作プリセットを検索・カテゴリ絞り込みでき、スマホ（320px）・折りたたみ（540px）・PC（760px）の3幅でリアルタイムプレビュー、JSON・指示プロンプト・HTML保存が可能です。
    - **ダークテーマ対策済み**：チャット背景が暗くても見やすい上質紙カード基調と、13px以上の読みやすいコントラストを全型で統一しています。

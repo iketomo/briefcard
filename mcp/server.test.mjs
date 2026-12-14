@@ -310,11 +310,12 @@ test('BriefCard MCP defaults visualFrequency to balanced and reflects proactive 
       }),
     )
     const initPro = await client.rpc('initialize', { protocolVersion: '2024-11-05' })
-    assert.ok(initPro.result.instructions.includes('【積極使用】'))
+    assert.ok(initPro.result.instructions.includes('【積極使用・1要点1枚】'))
+    assert.ok(initPro.result.instructions.includes('1段落・1要点につき1枚'))
     assert.ok(initPro.result.instructions.includes('カード出現頻度 `proactive`'))
 
     const skillPro = await client.rpc('resources/read', { uri: 'briefcard://lite-skill' })
-    assert.ok(skillPro.result.contents[0].text.includes('【積極使用】'))
+    assert.ok(skillPro.result.contents[0].text.includes('【積極使用・1要点1枚】'))
 
     const schemasPro = await client.rpc('tools/call', {
       name: 'get_visual_schemas',
@@ -322,6 +323,7 @@ test('BriefCard MCP defaults visualFrequency to balanced and reflects proactive 
     })
     const parsedSchemasPro = JSON.parse(schemasPro.result.content[0].text)
     assert.equal(parsedSchemasPro.activeSettings.visualFrequency, 'proactive')
+    assert.ok(parsedSchemasPro.activeSettings.frequencyGuide.includes('3〜6枚'))
   } finally {
     client.close()
     fs.rmSync(stateDir, { recursive: true, force: true })

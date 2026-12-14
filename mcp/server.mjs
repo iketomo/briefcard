@@ -76,7 +76,7 @@ const COMPACT_HINTS = {
 const manifestRaw = JSON.parse(
   fs.readFileSync(path.join(PLUGIN_ROOT, 'orca-plugin.json'), 'utf8'),
 )
-const PLUGIN_VERSION = manifestRaw.version || '0.1.3'
+const PLUGIN_VERSION = manifestRaw.version || '0.1.4'
 const palettesMap = JSON.parse(
   fs.readFileSync(path.join(PLUGIN_ROOT, 'assets', 'palettes.json'), 'utf8'),
 )
@@ -185,12 +185,13 @@ function describeVisualFrequency(freq) {
   if (freq === 'proactive') {
     return {
       id: 'proactive',
-      label: '積極的（多め）',
+      label: '積極的（1要点1枚）',
       frontmatterDesc: (count) =>
-        `【積極使用】解説・分析・比較・手順・要約・提案・構造説明を行うほぼ全てのチャット回答で、ユーザー指定がなくても毎回1〜3枚の図解カードを添えるBriefCard超軽量インデックス（全${count}型）。get_visual_schemas → render_visual_batch で純JSON一発描画。`,
+        `【積極使用・1要点1枚】解説・分析・比較・手順・要約・提案・Q&Aを行うチャット回答で、ユーザー指定がなくても1段落・1要点につき1枚（目安3〜6枚・最大8枚）のBriefCard図解を積極的に添える超軽量インデックス（全${count}型）。get_visual_schemas → render_visual_batch で純JSON一発描画。`,
       ruleLines: [
-        '- 1〜2文の単純な挨拶や一言確認を除き、解説・分析・比較・手順・論点整理・提案・要約・Q&Aを行う回答では原則毎回1〜3枚のBriefCard図解を積極的に添える。',
-        '- 回答構成の段階で図解ポイントを2〜3箇所決め、get_visual_schemas → render_visual_batch で一括生成して各セクション直下へ ::orca-visual を差し込む（同じ型を連続させず内容に合う型を使い分ける）。',
+        '- 1〜2文の挨拶や一言確認を除き、解説・分析・比較・手順・論点整理・提案・要約・Q&Aでは「1段落（1見出し・1要点）につき1枚」を基本に、回答全体で3〜6枚（最大8枚まで）のBriefCard図解を積極的に添える。',
+        '- 1〜2枚だけで済ませず、結論サマリー・数値や比較・構造や流れ・リスクや打ち手など要点ごとに異なる型を選び、get_visual_schemas → render_visual_batch（最大8枚一括）でまとめて生成して各段落・各セクション直下へ ::orca-visual を差し込む。',
+        '- 長文だけで説明を続けず、各セクションの核心を1枚でパッと見せる「読むスライド記事」の感覚で構成する（同じ型は連続させない）。',
       ],
     }
   }
@@ -1255,6 +1256,12 @@ function handleToolCall(name, args) {
               activeSettings: {
                 defaultPalette: runtime.settings.defaultPalette,
                 visualFrequency: runtime.settings.visualFrequency,
+                frequencyGuide:
+                  runtime.settings.visualFrequency === 'proactive'
+                    ? '積極的モード: 1段落・1要点につき1枚（目安3〜6枚・最大8枚）を render_visual_batch で一括生成し各セクション直下へ配置'
+                    : runtime.settings.visualFrequency === 'minimal'
+                      ? '控えめモード: 図解依頼時または複雑な整理が必要な場面で1枚出力'
+                      : '標準モード: 数値・比較・構造・分析を含む回答で1〜2枚を積極的に添える',
                 hasCustomHex: Boolean(
                   runtime.settings.customPrimary || runtime.settings.customSecondary || runtime.settings.customBg,
                 ),
