@@ -54,36 +54,27 @@ html, body {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
+  height: auto; min-height: 26px;
   margin-bottom: 6px;
-  min-width: 0;
-}
+  min-width: 0; flex-wrap: wrap; row-gap: 4px; }
 .fd-tag {
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 58%;
-  height: 24px;
-  line-height: 24px;
-  padding: 0 8px;
+  
+  height: auto; min-height: 24px;
+  
+  padding: 2px 8px;
   border-radius: 4px;
   background: var(--v-tag-bg);
   color: var(--v-ink);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  letter-spacing: 0.02em; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px); }
 .fd-src {
   flex: 1 1 auto;
   min-width: 0;
   color: var(--v-sub);
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  font-size: 13px; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
 .fd-replay {
   flex: none;
   height: 26px;
@@ -141,11 +132,9 @@ html, body {
   font-size: 13px;
   font-weight: 700;
   line-height: 22px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--v-ink);
-}
+  white-space: normal;
+  overflow: visible;
+  color: var(--v-ink); overflow-wrap: anywhere; line-break: strict; }
 .fd-track {
   position: relative;
   height: 22px;
@@ -252,6 +241,22 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .is-anim .fd-head, .is-anim .fd-hl, .is-anim .fd-label, .is-anim .fd-ghost,
   .is-anim .fd-bar, .is-anim .fd-val, .is-anim .fd-badge { animation: none !important; }
+}
+
+/* briefcard-mobile-wrap-v1 */
+.fd-meta { height: auto !important; min-height: 26px; flex-wrap: wrap; row-gap: 4px; align-items: center; }
+.fd-tag { height: auto !important; min-height: 22px; line-height: 1.3 !important; padding-top: 2px !important; padding-bottom: 2px !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.fd-src { height: auto !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+@media (max-width: 479px) {
+  .fd-tag { order: 1; }
+  .fd-replay { margin-left: auto; order: 2; }
+  .fd-src { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .fd-meta { flex-wrap: nowrap; }
+  .fd-tag { max-width: 52% !important; order: 0; }
+  .fd-src { flex: 1 1 auto !important; order: 0; width: auto; }
+  .fd-replay { order: 0; }
 }
 </style>
 </head>

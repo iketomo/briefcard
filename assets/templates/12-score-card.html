@@ -49,13 +49,12 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 26px;
+  height: auto; min-height: 26px;
   margin-bottom: 6px;
-  min-width: 0;
-}
+  min-width: 0; flex-wrap: wrap; row-gap: 4px; }
 .sc-tag {
   flex: 0 1 auto;
-  max-width: 48%;
+  
   padding: 2px 8px;
   border-radius: 4px;
   background: var(--v-tag-bg);
@@ -63,20 +62,12 @@ body {
   font-size: 13px;
   font-weight: 700;
   line-height: 1.4;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  letter-spacing: 0.02em; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px); }
 .sc-source {
   flex: 1 1 auto;
   min-width: 0;
   color: var(--v-sub);
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  font-size: 13px; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
 .sc-replay {
   flex: 0 0 auto;
   height: 26px;
@@ -122,7 +113,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  height: 32px;
+  height: auto; min-height: 32px;
   margin-bottom: 6px;
   padding: 0 4px 0 12px;
   border-radius: 999px;
@@ -137,10 +128,8 @@ body {
   color: var(--v-ink);
   font-size: 13px;
   font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  white-space: normal;
+  overflow: visible; overflow-wrap: anywhere; line-break: strict; }
 .sc-grade-label::before {
   content: "";
   flex: 0 0 auto;
@@ -161,11 +150,9 @@ body {
   font-weight: 800;
   line-height: 24px;
   letter-spacing: 0.03em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transform-origin: 100% 50%;
-}
+  white-space: normal;
+  overflow: visible;
+  transform-origin: 100% 50%; overflow-wrap: anywhere; line-break: strict; }
 
 /* ---------- Axes ---------- */
 .sc-axes { margin: 0; padding: 0; list-style: none; }
@@ -186,10 +173,8 @@ body {
   font-size: 13px;
   font-weight: 600;
   color: var(--v-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  white-space: normal;
+  overflow: visible; overflow-wrap: anywhere; line-break: strict; }
 .sc-track {
   position: relative;
   height: 10px;
@@ -230,7 +215,7 @@ body {
 @media (min-width: 480px) {
   .paper-board { padding: 18px 22px; }
   .sc-headline { margin-bottom: 10px; }
-  .sc-grade { height: 36px; padding-left: 14px; }
+  .sc-grade { height: auto; min-height: 36px; padding-left: 14px; }
   .sc-grade-value { height: 26px; line-height: 26px; font-size: 16px; padding: 0 14px; }
   .sc-row { grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto; column-gap: 14px; }
 }
@@ -261,6 +246,22 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim * { animation: none !important; }
+}
+
+/* briefcard-mobile-wrap-v1 */
+.sc-meta { height: auto !important; min-height: 26px; flex-wrap: wrap; row-gap: 4px; align-items: center; }
+.sc-tag { height: auto !important; min-height: 22px; line-height: 1.3 !important; padding-top: 2px !important; padding-bottom: 2px !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.sc-source { height: auto !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+@media (max-width: 479px) {
+  .sc-tag { order: 1; }
+  .sc-replay { margin-left: auto; order: 2; }
+  .sc-source { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .sc-meta { flex-wrap: nowrap; }
+  .sc-tag { max-width: 52% !important; order: 0; }
+  .sc-source { flex: 1 1 auto !important; order: 0; width: auto; }
+  .sc-replay { order: 0; }
 }
 </style>
 </head>

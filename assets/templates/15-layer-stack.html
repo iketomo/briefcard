@@ -46,34 +46,25 @@ html, body {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  margin-bottom: 6px;
-}
+  height: auto; min-height: 26px;
+  margin-bottom: 6px; flex-wrap: wrap; row-gap: 4px; }
 .v-tag {
   flex: 0 1 auto;
-  max-width: 58%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  
   font-size: 13px;
   font-weight: 700;
-  line-height: 22px;
-  height: 22px;
-  padding: 0 8px;
+  
+  height: auto; min-height: 22px;
+  padding: 2px 8px;
   border-radius: 4px;
   background: var(--v-tag-bg);
   color: var(--v-ink);
-  letter-spacing: 0.02em;
-}
+  letter-spacing: 0.02em; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px); }
 .v-src {
   flex: 1 1 auto;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: 13px;
   line-height: 1.2;
-  color: var(--v-sub);
-}
+  color: var(--v-sub); white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
 .v-replay {
   flex: 0 0 auto;
   height: 26px;
@@ -122,7 +113,7 @@ html, body {
 }
 .v-layer {
   position: relative;
-  height: 42px;
+  height: auto; min-height: 42px;
   margin: 0 6px;
   display: flex;
   align-items: center;
@@ -176,40 +167,36 @@ html, body {
 .v-tier-sub { display: none; }
 .v-name {
   flex: 1 1 auto;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow: visible;
+  white-space: normal;
   font-size: 14px;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--v-ink);
-}
+  color: var(--v-ink); overflow-wrap: anywhere; line-break: strict; }
 .v-layer.is-hl .v-name { color: var(--v-tone); font-size: 15px; }
 .v-note {
   display: none;
   flex: 0 1 auto;
   max-width: 42%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow: visible;
+  white-space: normal;
   font-size: 13px;
   line-height: 1.3;
-  color: var(--v-sub);
-}
+  color: var(--v-sub); overflow-wrap: anywhere; line-break: strict; }
 .v-layer.is-hl .v-note { color: var(--v-tone); font-weight: 700; }
 
 .is-4 .v-stack { gap: 5px; }
-.is-4 .v-layer { height: 38px; padding: 6px 12px; }
+.is-4 .v-layer { height: auto; min-height: 38px; padding: 6px 12px; }
 
 @media not all and (max-width: 479.98px) {
   .paper-board { padding: 18px 22px; }
   .v-stack { gap: 10px; }
-  .v-layer { height: 46px; margin: 0 10px; }
+  .v-layer { height: auto; min-height: 46px; margin: 0 10px; }
   .v-layer.is-hl { margin: 0; }
   .v-tier-sub { display: inline; }
   .v-note { display: block; }
   .is-4 .v-stack { gap: 6px; margin-top: 8px; }
-  .is-4 .v-layer { height: 40px; }
+  .is-4 .v-layer { height: auto; min-height: 40px; }
 }
 
 /* motion (only while .is-anim) */
@@ -244,6 +231,22 @@ html, body {
   .is-anim .v-layer, .is-anim .v-mark,
   .is-anim .v-layer.is-hl::after, .is-anim .v-layer.is-hl::before,
   .is-anim .v-layer.is-hl .v-name { animation: none; }
+}
+
+/* briefcard-mobile-wrap-v1 */
+.v-meta { height: auto !important; min-height: 26px; flex-wrap: wrap; row-gap: 4px; align-items: center; }
+.v-tag { height: auto !important; min-height: 22px; line-height: 1.3 !important; padding-top: 2px !important; padding-bottom: 2px !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.v-src { height: auto !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+@media (max-width: 479px) {
+  .v-tag { order: 1; }
+  .v-replay { margin-left: auto; order: 2; }
+  .v-src { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .v-meta { flex-wrap: nowrap; }
+  .v-tag { max-width: 52% !important; order: 0; }
+  .v-src { flex: 1 1 auto !important; order: 0; width: auto; }
+  .v-replay { order: 0; }
 }
 </style>
 </head>

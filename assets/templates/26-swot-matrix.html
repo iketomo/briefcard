@@ -71,35 +71,26 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 26px;
-  min-width: 0;
-}
+  height: auto; min-height: 26px;
+  min-width: 0; flex-wrap: wrap; row-gap: 4px; }
 .v-tag {
   flex: 0 1 auto;
-  max-width: 52%;
-  height: 24px;
-  line-height: 24px;
-  padding: 0 8px;
+  
+  height: auto; min-height: 24px;
+  
+  padding: 2px 8px;
   border-radius: 4px;
   background: var(--v-tag-bg);
   color: var(--v-ink);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  letter-spacing: 0.02em; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px); }
 .v-src {
   flex: 1 1 auto;
   min-width: 0;
   font-size: 13px;
-  line-height: 26px;
-  color: var(--v-sub);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  
+  color: var(--v-sub); white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
 .v-replay {
   flex: 0 0 auto;
   margin-left: auto;
@@ -146,12 +137,12 @@ html, body {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
-  height: 34px;
+  height: auto; min-height: 34px;
   margin-bottom: 8px;
 }
 .v-tab {
   min-width: 0;
-  height: 34px;
+  height: auto; min-height: 34px;
   padding: 0 4px;
   border: 1px solid var(--v-line);
   border-radius: 8px;
@@ -161,12 +152,10 @@ html, body {
   font-size: 13px;
   font-weight: 700;
   line-height: 32px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
   cursor: pointer;
-  transition: background-color .22s ease, color .22s ease, border-color .22s ease;
-}
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease; overflow-wrap: anywhere; line-break: strict; }
 .v-tab[aria-selected="true"] {
   background: var(--v-tone);
   border-color: var(--v-tone);
@@ -232,10 +221,8 @@ html, body {
   font-weight: 800;
   line-height: 20px;
   color: var(--v-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  white-space: normal;
+  overflow: visible; overflow-wrap: anywhere; line-break: strict; }
 .v-flag {
   flex: 0 0 auto;
   height: 20px;
@@ -267,11 +254,7 @@ html, body {
   line-height: 1.38;
   color: var(--v-ink);
   font-weight: 500;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+  overflow: visible; overflow-wrap: anywhere; }
 .v-item + .v-item { margin-top: 5px; }
 .v-item::before {
   content: "";
@@ -315,10 +298,8 @@ html, body {
     display: block;
     font-size: 13.5px;
     line-height: 19px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-  }
+    white-space: normal;
+    overflow: visible; overflow-wrap: anywhere; line-break: strict; }
   .v-item + .v-item { margin-top: 1px; }
   .v-item::before { top: 7px; }
 }
@@ -336,7 +317,7 @@ html, body {
 @keyframes vMark { from { background-size: 0% 42%; } to { background-size: 100% 42%; } }
 @keyframes vSwap { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
 
-.is-anim .v-meta { animation: vFade .32s ease-out both; }
+.is-anim .v-meta { animation: vFade .32s ease-out both; flex-wrap: wrap; row-gap: 4px; }
 .is-anim .v-headline { animation: vRise .42s cubic-bezier(.2,.75,.2,1) .04s both; }
 .is-anim .v-hl { animation: vMark .5s cubic-bezier(.6,0,.2,1) .3s both; }
 .is-anim .v-tab { animation: vRise .34s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(.12s + var(--v-i, 0) * .05s); }
@@ -355,6 +336,22 @@ html, body {
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board *, .paper-board *::before { animation: none !important; transition: none !important; }
+}
+
+/* briefcard-mobile-wrap-v1 */
+.v-meta { height: auto !important; min-height: 26px; flex-wrap: wrap; row-gap: 4px; align-items: center; }
+.v-tag { height: auto !important; min-height: 22px; line-height: 1.3 !important; padding-top: 2px !important; padding-bottom: 2px !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.v-src { height: auto !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+@media (max-width: 479px) {
+  .v-tag { order: 1; }
+  .v-replay { margin-left: auto; order: 2; }
+  .v-src { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .v-meta { flex-wrap: nowrap; }
+  .v-tag { max-width: 52% !important; order: 0; }
+  .v-src { flex: 1 1 auto !important; order: 0; width: auto; }
+  .v-replay { order: 0; }
 }
 </style>
 </head>

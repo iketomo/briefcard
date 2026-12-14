@@ -51,32 +51,23 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 26px;
+  height: auto; min-height: 26px;
   font-size: 13px;
-  line-height: 1;
-}
+  line-height: 1; flex-wrap: wrap; row-gap: 4px; }
 .v-tag {
   flex: 0 1 auto;
-  max-width: 55%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  
   background: var(--v-tag-bg);
   color: var(--v-ink);
   font-weight: 800;
   font-size: 13px;
   padding: 5px 8px;
   border-radius: 4px;
-  letter-spacing: 0.02em;
-}
+  letter-spacing: 0.02em; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px); }
 .v-source {
   flex: 1 1 auto;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   color: var(--v-sub);
-  font-size: 13px;
-}
+  font-size: 13px; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
 .v-replay {
   flex: 0 0 auto;
   margin-left: auto;
@@ -188,8 +179,7 @@ html, body {
   align-items: baseline;
   gap: 8px;
   line-height: 20px;
-  white-space: nowrap;
-}
+  white-space: normal; overflow-wrap: anywhere; line-break: strict; }
 .ev-date {
   flex: 0 0 auto;
   font-size: 13px;
@@ -200,20 +190,16 @@ html, body {
 }
 .ev-title {
   flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
   font-size: 14px;
   font-weight: 800;
-  color: var(--v-ink);
-}
+  color: var(--v-ink); overflow-wrap: anywhere; }
 .ev-note {
   font-size: 13px;
   line-height: 18px;
   color: var(--v-sub);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  white-space: normal;
+  overflow: visible; overflow-wrap: anywhere; line-break: strict; }
 .ev.is-alert .ev-body {
   background: var(--v-tone-soft);
   border: 1px solid var(--v-tone);
@@ -293,28 +279,20 @@ html, body {
   .ev-date {
     display: block;
     line-height: 18px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+    white-space: normal;
+    overflow: visible; overflow-wrap: anywhere; line-break: strict; }
   .ev-title {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
     margin-top: 3px;
     line-height: 19px;
     white-space: normal;
   }
   .ev-note,
   .is-dense .ev:not(.is-alert) .ev-note {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
     margin-top: 4px;
     white-space: normal;
   }
   .is-dense .ev-note,
-  .is-dense .ev:not(.is-alert) .ev-note { -webkit-line-clamp: 1; }
+  .is-dense .ev:not(.is-alert) .ev-note { }
 }
 
 /* motion: only while .is-anim */
@@ -364,6 +342,22 @@ html, body {
   .is-anim .tl-fill, .is-anim .tl-line, .is-anim .ev-dot, .is-anim .ev-body,
   .is-anim .ev.is-alert .ev-body, .is-anim .ev.is-alert .ev-body::after,
   .is-anim .ev.is-alert .ev-dot::before, .is-anim .v-hl { animation: none; }
+}
+
+/* briefcard-mobile-wrap-v1 */
+.v-meta { height: auto !important; min-height: 26px; flex-wrap: wrap; row-gap: 4px; align-items: center; }
+.v-tag { height: auto !important; min-height: 22px; line-height: 1.3 !important; padding-top: 2px !important; padding-bottom: 2px !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.v-source { height: auto !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+@media (max-width: 479px) {
+  .v-tag { order: 1; }
+  .v-replay { margin-left: auto; order: 2; }
+  .v-source { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .v-meta { flex-wrap: nowrap; }
+  .v-tag { max-width: 52% !important; order: 0; }
+  .v-source { flex: 1 1 auto !important; order: 0; width: auto; }
+  .v-replay { order: 0; }
 }
 </style>
 </head>

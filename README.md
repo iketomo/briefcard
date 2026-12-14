@@ -1,4 +1,4 @@
-# BriefCard for Orca (`v0.1.4`)
+# BriefCard for Orca (`v0.1.5`)
 
 ![BriefCard — How it works in Orca Chat](assets/demo.gif)
 
@@ -15,7 +15,7 @@ Turn long chat replies into clean, easy-to-read visual cards right inside Orca C
 orca plugin install iketomo/briefcard
 ```
 
-Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.1.4`
+Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.1.5`
 
 To update later: click **Update** in **Settings → Plugins** or run `orca plugin update iketomo.briefcard` (Orca only asks to re-confirm when a release adds new capabilities or settings).
 
@@ -31,7 +31,7 @@ Orcaチャット向けの検証済みインラインHTML図解 **38型** ＋ **6
    - 6つの標準カラーセット（`paper` / `navy` / `emerald` / `warm` / `editorial` / `mono`）に加え、**カードの出現頻度（`控えめ` / `標準` / `積極的：1要点1枚・3〜6枚`）**・主色/強調色/背景色のHEX上書き・無音モーションON/OFFを管理パネルからワンクリックで設定できます。
 2. **ライブギャラリー（アイコン一覧＋3幅自動切替プレビュー）**
    - サイドバーから全38型＋自作プリセットを検索・カテゴリ絞り込みでき、スマホ（320px）・折りたたみ（540px）・PC（760px）の3幅でリアルタイムプレビュー、JSON・指示プロンプト・HTML保存が可能です。
-   - **ダークテーマ対策済み**：チャット背景が暗くても見やすい上質紙カード基調と、13px以上の読みやすいコントラストを全型で統一しています。
+   - **ダークテーマ＆スマホ自動最適化済み**：チャット背景が暗くても見やすい上質紙カード基調に加え、全38型で1行省略（`...`）を廃止し、狭い画面では自動縮小・折り返しで文字切れを防ぎます。
 3. **AIエージェント主導の自作プリセット追加（安全JSON方式）**
    - 「自作プリセット」タブの依頼文をAIへ渡すだけで、検証済み内蔵38型をベースにした専用プリセット（ID・ベース型・色設定・サンプルJSONデータ）を生成・取り込みできます。任意HTML/スクリプトの追加や実行は行わない安全な設計です。
 4. **超軽量AI連携・ローカルMCPサーバー（`briefcard`）**

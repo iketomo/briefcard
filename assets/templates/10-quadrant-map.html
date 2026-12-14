@@ -30,34 +30,25 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 26px;
-}
+  height: auto; min-height: 26px; flex-wrap: wrap; row-gap: 4px; }
 .pb-tag {
   flex: 0 1 auto;
-  max-width: 56%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  
   font-size: 13px;
   font-weight: 800;
-  line-height: 22px;
-  height: 22px;
-  padding: 0 8px;
+  
+  height: auto; min-height: 22px;
+  padding: 2px 8px;
   border-radius: 6px;
   background: var(--v-tag-bg);
   color: var(--v-ink);
-  letter-spacing: 0.02em;
-}
+  letter-spacing: 0.02em; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px); }
 .pb-src {
   flex: 1 1 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: 13px;
   font-weight: 600;
-  line-height: 22px;
-  color: var(--v-sub);
-}
+  
+  color: var(--v-sub); white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
 .pb-replay {
   flex: none;
   height: 26px;
@@ -134,11 +125,9 @@ html, body {
   background: var(--v-card);
   padding: 0 5px;
   border-radius: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 46%;
-}
+  white-space: normal;
+  overflow: visible;
+  max-width: 46%; overflow-wrap: anywhere; line-break: strict; }
 .qm-axl-top { top: 4px; left: 50%; transform: translateX(-50%); }
 .qm-axl-bottom { bottom: 4px; left: 50%; transform: translateX(-50%); }
 .qm-axl-left { left: 4px; top: 50%; transform: translateY(-50%); }
@@ -232,6 +221,22 @@ html, body {
 @media (min-width: 480px) {
   .paper-board { padding: 18px 22px; }
   .qm { height: 184px; }
+}
+
+/* briefcard-mobile-wrap-v1 */
+.pb-meta { height: auto !important; min-height: 26px; flex-wrap: wrap; row-gap: 4px; align-items: center; }
+.pb-tag { height: auto !important; min-height: 22px; line-height: 1.3 !important; padding-top: 2px !important; padding-bottom: 2px !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.pb-src { height: auto !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+@media (max-width: 479px) {
+  .pb-tag { order: 1; }
+  .pb-replay { margin-left: auto; order: 2; }
+  .pb-src { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .pb-meta { flex-wrap: nowrap; }
+  .pb-tag { max-width: 52% !important; order: 0; }
+  .pb-src { flex: 1 1 auto !important; order: 0; width: auto; }
+  .pb-replay { order: 0; }
 }
 </style>
 </head>

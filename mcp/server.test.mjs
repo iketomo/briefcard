@@ -152,6 +152,8 @@ test('BriefCard MCP renders charts/presets securely, restricts scratch outputDir
     const renderedOut = fs.readFileSync(path.join(scratchDir, 'kpi-test.html'), 'utf8')
     assert.ok(!renderedOut.includes('evil.example'))
     assert.ok(renderedOut.includes('#991B1B'))
+    assert.ok(renderedOut.includes('briefcard-autofit-style'))
+    assert.ok(renderedOut.includes('briefcard-autofit-script'))
 
     const archiveDir = path.join(projectDir, 'briefcard-files')
     assert.ok(fs.existsSync(path.join(archiveDir, 'manifest.json')))

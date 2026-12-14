@@ -32,9 +32,9 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 @media (min-width: 480px) and (max-width: 679px) { .v-adapt .v-md { display: inline; } .v-adapt .v-sm, .v-adapt .v-lg { display: none; } }
 @media (min-width: 680px) { .v-adapt .v-lg { display: inline; } .v-adapt .v-sm, .v-adapt .v-md { display: none; } }
 
-.v-meta { display: flex; align-items: center; gap: 8px; height: 26px; margin-bottom: 4px; min-width: 0; }
-.v-tag { flex: 0 0 auto; font-size: 13px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-weight: 700; white-space: nowrap; }
-.v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 20px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-meta { display: flex; align-items: center; gap: 8px; height: auto; min-height: 26px; margin-bottom: 4px; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+.v-tag { flex: 0 0 auto; font-size: 13px;  padding: 2px 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-weight: 700; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px); }
+.v-source { flex: 1 1 auto; min-width: 0; font-size: 13px;  color: var(--v-sub); white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
 .v-replay { flex: 0 0 auto; font-family: inherit; font-size: 13px; line-height: 20px; padding: 0 9px; border: 1px solid var(--v-line); background: var(--v-card); color: var(--v-sub); border-radius: 999px; cursor: pointer; white-space: nowrap; }
 .v-replay:hover { color: var(--v-ink); border-color: var(--v-muted); }
 .v-replay.is-off { visibility: hidden; }
@@ -49,9 +49,9 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 .v-row.is-active { outline: 2px solid var(--v-tone); outline-offset: -1px; }
 .v-row:focus-visible { outline: 2px solid var(--v-ink); outline-offset: -1px; }
 
-.v-top { display: flex; align-items: center; gap: 6px; height: 18px; margin-bottom: 3px; min-width: 0; }
-.v-name { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.v-note-inline { display: none; flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 8px; border-left: 1px solid var(--v-line); }
+.v-top { display: flex; align-items: center; gap: 6px; height: auto; min-height: 18px; margin-bottom: 3px; min-width: 0; }
+.v-name { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 700; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-break: strict; }
+.v-note-inline { display: none; flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: normal; overflow: visible; padding-left: 8px; border-left: 1px solid var(--v-line); overflow-wrap: anywhere; line-break: strict; }
 .v-vals { flex: 0 0 auto; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .v-pct { flex: 0 0 auto; min-width: 2.9em; text-align: right; font-size: 16px; line-height: 18px; font-weight: 800; color: var(--v-tone); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .v-pill { flex: 0 0 auto; font-size: 13px; line-height: 16px; padding: 0 7px; border-radius: 999px; background: var(--v-tone-soft); color: var(--v-tone); font-weight: 700; white-space: nowrap;
@@ -71,13 +71,13 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 .v-fc { position: absolute; top: 50%; width: 11px; height: 14px; margin-left: -5.5px; margin-top: -7px; border: 2px solid var(--v-tone); border-radius: 999px; background: rgba(255, 255, 255, 0.9);
   transition: opacity 0.45s ease calc(0.7s + var(--v-i) * 120ms); }
 
-.v-notebar { display: flex; align-items: center; gap: 6px; height: 24px; margin-top: 6px; padding: 0 8px; border-radius: 6px; background: var(--v-card); border: 1px solid var(--v-line); min-width: 0; overflow: hidden; }
+.v-notebar { display: flex; align-items: center; gap: 6px; height: auto; min-height: 24px; margin-top: 6px; padding: 0 8px; border-radius: 6px; background: var(--v-card); border: 1px solid var(--v-line); min-width: 0; overflow: hidden; }
 .v-nb-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--v-tone); }
-.v-nb-name { flex: 0 0 auto; font-size: 13px; line-height: 18px; font-weight: 700; white-space: nowrap; }
-.v-nb-text { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-nb-name { flex: 0 0 auto; font-size: 13px; line-height: 18px; font-weight: 700; white-space: normal; overflow-wrap: anywhere; line-break: strict; }
+.v-nb-text { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: normal; overflow: visible; overflow-wrap: anywhere; line-break: strict; }
 .v-nb-fc { flex: 0 0 auto; font-size: 13px; line-height: 18px; color: var(--v-tone); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.v-legend { display: none; align-items: center; gap: 14px; height: 20px; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; overflow: hidden; min-width: 0; }
+.v-legend { display: none; align-items: center; gap: 14px; height: auto; min-height: 20px; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; overflow: hidden; min-width: 0; }
 .v-lg-item { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; }
 .v-sw-pace { width: 0; height: 14px; border-left: 2px dashed var(--v-ink); }
 .v-sw-target { width: 3px; height: 14px; background: var(--v-ink); border-radius: 2px; }
@@ -88,7 +88,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 /* fold / PC with 2–3 rows: inline notes + legend */
 @media (min-width: 480px) {
   .paper-board:not(.is-dense) .v-row { padding: 4px 10px; }
-  .paper-board:not(.is-dense) .v-top { height: 20px; margin-bottom: 4px; }
+  .paper-board:not(.is-dense) .v-top { height: auto; min-height: 20px; margin-bottom: 4px; }
   .paper-board:not(.is-dense) .v-name { flex: 0 1 auto; max-width: 11em; }
   .paper-board:not(.is-dense) .v-note-inline { display: block; }
   .paper-board:not(.is-dense) .v-notebar { display: none; }
@@ -99,7 +99,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 /* 4 rows: compact rows + bottom note bar */
 .paper-board.is-dense .v-rows { gap: 3px; }
 .paper-board.is-dense .v-row { padding: 0 8px; }
-.paper-board.is-dense .v-top { height: 17px; margin-bottom: 2px; }
+.paper-board.is-dense .v-top { height: auto; min-height: 17px; margin-bottom: 2px; }
 .paper-board.is-dense .v-pct { line-height: 17px; }
 .paper-board.is-dense .v-bar { height: 14px; }
 .paper-board.is-dense .v-fill { top: 3px; bottom: 3px; }
@@ -113,6 +113,22 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
+}
+
+/* briefcard-mobile-wrap-v1 */
+.v-meta { height: auto !important; min-height: 26px; flex-wrap: wrap; row-gap: 4px; align-items: center; }
+.v-tag { height: auto !important; min-height: 22px; line-height: 1.3 !important; padding-top: 2px !important; padding-bottom: 2px !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.v-source { height: auto !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+@media (max-width: 479px) {
+  .v-tag { order: 1; }
+  .v-replay { margin-left: auto; order: 2; }
+  .v-source { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .v-meta { flex-wrap: nowrap; }
+  .v-tag { max-width: 52% !important; order: 0; }
+  .v-source { flex: 1 1 auto !important; order: 0; width: auto; }
+  .v-replay { order: 0; }
 }
 </style>
 </head>

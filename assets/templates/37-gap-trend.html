@@ -39,18 +39,16 @@
   }
 
   /* meta */
-  .v-meta { display: flex; align-items: center; gap: 8px; height: 26px; margin-bottom: 4px; min-width: 0; overflow: hidden; }
-  .v-tag { flex: 0 0 auto; height: 24px; line-height: 24px; padding: 0 9px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
-  .v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-meta { display: flex; align-items: center; gap: 8px; height: auto; min-height: 26px; margin-bottom: 4px; min-width: 0; overflow: hidden; flex-wrap: wrap; row-gap: 4px; }
+  .v-tag { flex: 0 0 auto; height: auto; min-height: 24px;  padding: 2px 9px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-size: 13px; font-weight: 700; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px); }
+  .v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--v-sub); white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
   .v-replay { flex: 0 0 auto; height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--v-line); background: var(--v-card); color: var(--v-sub); font-size: 13px; font-family: inherit; line-height: 22px; cursor: pointer; white-space: nowrap; }
   .v-replay:hover { color: var(--v-ink); border-color: var(--v-muted); }
 
   /* headline */
   .v-headline {
     margin: 0 0 4px; padding-bottom: 4px; border-bottom: 1px solid var(--v-line);
-    font-size: clamp(16px, 3.8vw, 21px); line-height: 1.24; font-weight: 800; letter-spacing: 0.01em;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0;
-  }
+    font-size: clamp(16px, 3.8vw, 21px); line-height: 1.24; font-weight: 800; letter-spacing: 0.01em; overflow: visible; min-width: 0; overflow-wrap: anywhere; }
   .v-hl { padding: 0 1px; border-radius: 3px; }
   .v-hl-p { color: var(--v-primary); background: linear-gradient(transparent 62%, var(--v-primary-soft) 62%); }
   .v-hl-s { color: var(--v-secondary); background: linear-gradient(transparent 62%, var(--v-secondary-soft) 62%); }
@@ -105,8 +103,8 @@
 
   /* note row */
   .v-note { display: flex; align-items: center; gap: 8px; height: 22px; margin-top: 3px; min-width: 0; }
-  .v-cross { flex: 0 1 auto; min-width: 0; height: 22px; line-height: 22px; padding: 0 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .v-readout { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 13px; line-height: 22px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .v-cross { flex: 0 1 auto; min-width: 0; height: 22px; line-height: 22px; padding: 0 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-size: 13px; font-weight: 700; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-break: strict; }
+  .v-readout { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 13px; line-height: 22px; color: var(--v-sub); white-space: normal; overflow: visible; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-break: strict; }
   .v-readout .v-rd-p { color: var(--v-ink); font-weight: 800; }
   .v-readout .v-rd-a { color: var(--v-s0); font-weight: 800; }
   .v-readout .v-rd-b { color: var(--v-s1); font-weight: 800; }
@@ -126,6 +124,22 @@
     .paper-board.is-play .v-data, .paper-board.is-play .v-dot, .paper-board.is-play .v-val,
     .paper-board.is-play .v-xbadge, .paper-board.is-play .v-spread { animation: none !important; }
   }
+
+/* briefcard-mobile-wrap-v1 */
+.v-meta { height: auto !important; min-height: 26px; flex-wrap: wrap; row-gap: 4px; align-items: center; }
+.v-tag { height: auto !important; min-height: 22px; line-height: 1.3 !important; padding-top: 2px !important; padding-bottom: 2px !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.v-source { height: auto !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+@media (max-width: 479px) {
+  .v-tag { order: 1; }
+  .v-replay { margin-left: auto; order: 2; }
+  .v-source { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .v-meta { flex-wrap: nowrap; }
+  .v-tag { max-width: 52% !important; order: 0; }
+  .v-source { flex: 1 1 auto !important; order: 0; width: auto; }
+  .v-replay { order: 0; }
+}
 </style>
 </head>
 <body>

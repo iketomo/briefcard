@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, assert, beforeEach, mockHost, mountWorker, test } from 'orca/testing'
 import { softenHex, validateCustomPreset } from './engine'
 import * as main from './worker'
@@ -97,6 +98,20 @@ test('applies palette, custom HEX settings, and validates archive folder safety 
   assert.ok(rendered.html.includes('#7C3AED'))
   assert.ok(rendered.html.includes(softenHex('#7C3AED')))
   assert.ok(rendered.html.includes('#FAF8F5'))
+  assert.ok(rendered.html.includes('briefcard-autofit-style'))
+  assert.ok(rendered.html.includes('briefcard-autofit-script'))
+
+  // Ensure zero built-in templates retain ellipsis or line-clamp truncation
+  const tplDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'templates')
+  const cat = JSON.parse(fs.readFileSync(path.join(tplDir, 'catalog.json'), 'utf8')) as {
+    templates: { id: string }[]
+  }
+  assert.equal(cat.templates.length, 38)
+  for (const t of cat.templates) {
+    const tplHtml = fs.readFileSync(path.join(tplDir, `${t.id}.html`), 'utf8')
+    assert.equal(/text-overflow:\s*ellipsis/i.test(tplHtml), false, `${t.id} should not use ellipsis`)
+    assert.equal(/-webkit-line-clamp:\s*\d+/i.test(tplHtml), false, `${t.id} should not use line-clamp`)
+  }
 
   const nextState = await worker.request('state.get')
   assert.equal(nextState.stats.totalRenders, 1)

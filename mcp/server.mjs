@@ -76,7 +76,7 @@ const COMPACT_HINTS = {
 const manifestRaw = JSON.parse(
   fs.readFileSync(path.join(PLUGIN_ROOT, 'orca-plugin.json'), 'utf8'),
 )
-const PLUGIN_VERSION = manifestRaw.version || '0.1.4'
+const PLUGIN_VERSION = manifestRaw.version || '0.1.5'
 const palettesMap = JSON.parse(
   fs.readFileSync(path.join(PLUGIN_ROOT, 'assets', 'palettes.json'), 'utf8'),
 )
@@ -855,6 +855,179 @@ function recordMcpUsage(templateId, paletteId) {
   } catch {}
 }
 
+function injectAutofitLayer(html) {
+  if (!html || html.includes('id="briefcard-autofit-style"')) return html
+  const styleBlock = `<style id="briefcard-autofit-style">
+.paper-board { height: auto !important; }
+.paper-board .bf-wrapped {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  line-break: strict !important;
+  height: auto !important;
+  line-height: 1.28 !important;
+}
+@media (max-width: 479px) {
+  .paper-board { padding: 14px 13px; }
+}
+</style>`
+  const scriptBlock = `<script id="briefcard-autofit-script">
+(function () {
+  var running = false;
+  var rafId = 0;
+  function isLeafText(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var tag = el.tagName;
+    if (tag === "SCRIPT" || tag === "STYLE" || tag === "SVG" || tag === "BUTTON") return false;
+    if (el.closest && el.closest("svg")) return false;
+    if (!el.textContent || !el.textContent.trim()) return false;
+    for (var i = 0; i < el.children.length; i++) {
+      var c = el.children[i];
+      var ct = c.tagName;
+      if (ct !== "SPAN" && ct !== "B" && ct !== "STRONG" && ct !== "EM" && ct !== "I" && ct !== "BR" && ct !== "SMALL") {
+        return false;
+      }
+      var cd = getComputedStyle(c).display;
+      if (cd === "block" || cd === "flex" || cd === "grid") return false;
+    }
+    return true;
+  }
+  function fitBoard() {
+    if (running) return;
+    running = true;
+    try {
+      var board = document.querySelector(".paper-board");
+      if (!board) return;
+      var boardW = board.clientWidth || window.innerWidth || 360;
+      var nodes = board.querySelectorAll("*");
+      var list = [];
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        if (!isLeafText(el)) continue;
+        var rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) continue;
+        if (el.dataset.bfOrigFs) {
+          el.style.fontSize = "";
+          el.style.lineHeight = "";
+          el.classList.remove("bf-wrapped");
+        }
+        list.push(el);
+      }
+      for (var j = 0; j < list.length; j++) {
+        var el2 = list[j];
+        var cs = getComputedStyle(el2);
+        var origFs = parseFloat(cs.fontSize) || 13;
+        if (!el2.dataset.bfOrigFs) el2.dataset.bfOrigFs = String(origFs);
+        var isAbs = cs.position === "absolute";
+        var inMeta = Boolean(el2.closest && el2.closest("[class*='meta']"));
+        var minFs = origFs >= 22 ? Math.max(15, Math.round(origFs * 0.6)) : (inMeta || origFs <= 13.5 ? 10.5 : 11.5);
+        var fs = origFs;
+
+        if (el2.clientWidth > 0 && el2.scrollWidth > el2.clientWidth + 1.5) {
+          while (fs > minFs && el2.scrollWidth > el2.clientWidth + 1.5) {
+            fs = Math.max(minFs, Math.round((fs - 0.5) * 2) / 2);
+            el2.style.fontSize = fs + "px";
+          }
+          if (el2.scrollWidth > el2.clientWidth + 1.5 && !isAbs) {
+            el2.classList.add("bf-wrapped");
+            fs = Math.max(minFs, Math.min(origFs, 12.5));
+            el2.style.fontSize = fs + "px";
+            while (fs > 10.5 && el2.scrollWidth > el2.clientWidth + 1.5) {
+              fs = Math.max(10.5, Math.round((fs - 0.5) * 2) / 2);
+              el2.style.fontSize = fs + "px";
+            }
+          }
+        }
+
+        cs = getComputedStyle(el2);
+        if (el2.clientHeight > 0 && cs.overflowY === "hidden" && el2.scrollHeight > el2.clientHeight + 2 && !isAbs) {
+          while (fs > minFs && el2.scrollHeight > el2.clientHeight + 2) {
+            fs = Math.max(minFs, Math.round((fs - 0.5) * 2) / 2);
+            el2.style.fontSize = fs + "px";
+          }
+          if (el2.scrollHeight > el2.clientHeight + 2) {
+            el2.classList.add("bf-wrapped");
+            if (origFs >= 12.5) el2.style.fontSize = Math.max(minFs, Math.min(origFs, 12.5)) + "px";
+          }
+        }
+
+        if (boardW < 470 && !isAbs && origFs <= 15.5) {
+          cs = getComputedStyle(el2);
+          if (cs.whiteSpace !== "nowrap") {
+            var curLh = parseFloat(cs.lineHeight) || fs * 1.3;
+            var h = el2.getBoundingClientRect().height;
+            if (h > curLh * 1.6 && h < curLh * 2.55) {
+              var tryFs = fs;
+              var fitOneLine = false;
+              while (tryFs > 11.5) {
+                tryFs = Math.max(11.5, Math.round((tryFs - 0.5) * 2) / 2);
+                el2.style.fontSize = tryFs + "px";
+                var nh = el2.getBoundingClientRect().height;
+                var nl = parseFloat(getComputedStyle(el2).lineHeight) || tryFs * 1.25;
+                if (nh <= nl * 1.45 && el2.scrollWidth <= el2.clientWidth + 1.5) {
+                  fitOneLine = true;
+                  fs = tryFs;
+                  break;
+                }
+              }
+              if (!fitOneLine) {
+                el2.style.fontSize = fs === origFs ? "" : fs + "px";
+              }
+            }
+            curLh = parseFloat(getComputedStyle(el2).lineHeight) || fs * 1.3;
+            h = el2.getBoundingClientRect().height;
+            if (h > curLh * 2.65 && fs >= 12.5) {
+              el2.style.fontSize = Math.max(11.5, Math.round((fs - 1) * 2) / 2) + "px";
+              el2.style.lineHeight = "1.28";
+            }
+          }
+        }
+      }
+    } finally {
+      running = false;
+    }
+  }
+  function schedule() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(function () {
+      rafId = requestAnimationFrame(fitBoard);
+    });
+  }
+  schedule();
+  if (typeof ResizeObserver !== "undefined") {
+    var lastW = 0;
+    var b = document.querySelector(".paper-board");
+    if (b) {
+      new ResizeObserver(function (entries) {
+        var w = entries[0] && entries[0].contentRect ? Math.round(entries[0].contentRect.width) : 0;
+        if (w && Math.abs(w - lastW) >= 2) {
+          lastW = w;
+          schedule();
+        }
+      }).observe(b);
+    }
+  }
+  document.addEventListener("click", function () {
+    setTimeout(schedule, 30);
+  });
+})();
+</script>`
+
+  let out = html
+  if (/<\/head>/i.test(out)) {
+    out = out.replace(/<\/head>/i, () => `${styleBlock}\n</head>`)
+  } else {
+    out = `${styleBlock}\n${out}`
+  }
+  if (/<\/body>/i.test(out)) {
+    out = out.replace(/<\/body>/i, () => `${scriptBlock}\n</body>`)
+  } else {
+    out = `${out}\n${scriptBlock}`
+  }
+  return out
+}
+
 function renderOneItem(item, defaults, runtime, templates) {
   const templateId = String(item?.templateId || '').trim()
   const tpl = templates.find((t) => t.id === templateId)
@@ -967,6 +1140,8 @@ function renderOneItem(item, defaults, runtime, templates) {
   if (titleText) {
     outHtml = outHtml.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtmlText(titleText)}</title>`)
   }
+
+  outHtml = injectAutofitLayer(outHtml)
 
   const bytes = Buffer.byteLength(outHtml, 'utf8')
   if (bytes >= MAX_HTML_BYTES) {

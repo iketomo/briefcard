@@ -534,12 +534,21 @@
     if (!stage || !frame) return;
     var avail = stage.clientWidth || 320;
     var logicalW = previewWidth;
-    var logicalH = previewWidth <= 390 ? 314 : 344;
+    var fallbackH = previewWidth <= 390 ? 314 : 344;
+    var measuredH = fallbackH;
+    try {
+      var doc = frame.contentDocument;
+      var board = doc && doc.querySelector ? doc.querySelector('.paper-board') : null;
+      var h = board ? board.scrollHeight : (doc && doc.documentElement ? doc.documentElement.scrollHeight : 0);
+      if (h && h >= 180) {
+        measuredH = Math.min(560, Math.max(fallbackH, Math.ceil(h + 6)));
+      }
+    } catch (e) {}
     var scale = Math.min(1, avail / logicalW);
     frame.style.width = logicalW + 'px';
-    frame.style.height = logicalH + 'px';
+    frame.style.height = measuredH + 'px';
     frame.style.transform = 'scale(' + scale + ')';
-    stage.style.height = Math.ceil(logicalH * scale) + 'px';
+    stage.style.height = Math.ceil(measuredH * scale) + 'px';
   }
 
   function renderPaletteStripTo(stripEl) {
@@ -725,7 +734,12 @@
     }).then(function (res) {
       lastRenderedHtml = res.html;
       lastPromptText = res.promptText;
-      $('preview-frame').srcdoc = res.html;
+      var frame = $('preview-frame');
+      frame.onload = function () {
+        setTimeout(scalePreviewFrame, 80);
+        setTimeout(scalePreviewFrame, 260);
+      };
+      frame.srcdoc = res.html;
       scalePreviewFrame();
     }).catch(function (err) {
       showToast('描画エラー: ' + (err && err.message ? err.message : err));

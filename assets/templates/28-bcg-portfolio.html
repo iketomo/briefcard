@@ -57,33 +57,24 @@ html, body {
   display: flex;
   align-items: center;
   gap: 7px;
-  height: 26px;
-  min-width: 0;
-}
+  height: auto; min-height: 26px;
+  min-width: 0; flex-wrap: wrap; row-gap: 4px; }
 .v-tag {
   flex: 0 1 auto;
-  max-width: 54%;
+  
   font-size: 13px;
   font-weight: 700;
-  line-height: 22px;
-  padding: 0 8px;
+  
+  padding: 2px 8px;
   border-radius: 4px;
   background: var(--v-tag-bg);
-  color: var(--v-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  color: var(--v-ink); white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px); }
 .v-src {
   flex: 1 1 auto;
   min-width: 0;
   font-size: 13px;
-  line-height: 22px;
-  color: var(--v-sub);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  
+  color: var(--v-sub); white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
 .v-replay {
   flex: none;
   margin-left: auto;
@@ -183,10 +174,8 @@ html, body {
   font-size: 13px;
   line-height: 20px;
   color: var(--v-sub);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  white-space: normal;
+  overflow: visible; overflow-wrap: anywhere; line-break: strict; }
 @media (max-width: 479.98px) { .v-qtitle { display: none; } }
 .v-item {
   display: flex;
@@ -203,10 +192,8 @@ html, body {
   font-weight: 600;
   line-height: 20px;
   color: var(--v-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  white-space: normal;
+  overflow: visible; overflow-wrap: anywhere; line-break: strict; }
 @media (min-width: 480px) { .v-iname { font-size: 14px; } }
 .v-metric {
   flex: none;
@@ -216,8 +203,7 @@ html, body {
   color: var(--v-tone);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
-  white-space: nowrap;
-}
+  white-space: normal; overflow-wrap: anywhere; line-break: strict; }
 @media (min-width: 680px) { .v-metric { font-size: 17px; } }
 
 /* flow band */
@@ -252,10 +238,8 @@ html, body {
   font-weight: 600;
   line-height: 25px;
   color: var(--v-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  white-space: normal;
+  overflow: visible; overflow-wrap: anywhere; line-break: strict; }
 
 /* motion (only while .is-anim) */
 @keyframes v-rise {
@@ -297,6 +281,22 @@ html, body {
 .paper-board.is-anim .v-hl-secondary { animation-delay: 0.72s; }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *, .paper-board.is-anim *::before { animation: none !important; }
+}
+
+/* briefcard-mobile-wrap-v1 */
+.v-meta { height: auto !important; min-height: 26px; flex-wrap: wrap; row-gap: 4px; align-items: center; }
+.v-tag { height: auto !important; min-height: 22px; line-height: 1.3 !important; padding-top: 2px !important; padding-bottom: 2px !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.v-src { height: auto !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+@media (max-width: 479px) {
+  .v-tag { order: 1; }
+  .v-replay { margin-left: auto; order: 2; }
+  .v-src { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .v-meta { flex-wrap: nowrap; }
+  .v-tag { max-width: 52% !important; order: 0; }
+  .v-src { flex: 1 1 auto !important; order: 0; width: auto; }
+  .v-replay { order: 0; }
 }
 </style>
 </head>
