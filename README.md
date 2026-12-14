@@ -17,7 +17,7 @@ orca plugin install iketomo/briefcard
 
 Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.1.1`
 
-To update later: click **Update** in **Settings → Plugins** or run `orca plugin update iketomo.briefcard` (no re-approval needed).
+To update later: click **Update** in **Settings → Plugins** or run `orca plugin update iketomo.briefcard` (Orca only asks to re-confirm when a release adds new capabilities or settings).
 
 ---
 
