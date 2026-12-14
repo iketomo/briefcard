@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09-timeline-alert</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  --v-tone: var(--v-ink);
+  --v-tone-soft: var(--v-tag-bg);
+  --v-n: 3;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+
+/* tones */
+.paper-board .t-primary, .paper-board .t-blue { --v-tone: var(--v-primary); --v-tone-soft: var(--v-primary-soft); }
+.paper-board .t-secondary, .paper-board .t-red { --v-tone: var(--v-secondary); --v-tone-soft: var(--v-secondary-soft); }
+.paper-board .t-neutral { --v-tone: var(--v-ink); --v-tone-soft: var(--v-tag-bg); }
+
+/* header */
+.v-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  font-size: 13px;
+  line-height: 1;
+}
+.v-tag {
+  flex: 0 1 auto;
+  max-width: 55%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--v-tag-bg);
+  color: var(--v-ink);
+  font-weight: 800;
+  font-size: 13px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+}
+.v-source {
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--v-sub);
+  font-size: 13px;
+}
+.v-replay {
+  flex: 0 0 auto;
+  margin-left: auto;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--v-ink);
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v-replay:hover { border-color: var(--v-ink); }
+.v-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 2px; }
+.v-head {
+  margin: 8px 0 0;
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--v-ink);
+  color: var(--v-ink);
+  line-break: strict;
+}
+.v-hl {
+  color: var(--v-tone);
+  padding: 0 0.06em;
+  background-image: linear-gradient(transparent 62%, var(--v-tone-soft) 62%);
+  background-image: linear-gradient(transparent 62%, color-mix(in srgb, var(--v-tone) 20%, transparent) 62%);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
+}
+
+/* timeline (mobile: vertical) */
+.tl-wrap {
+  position: relative;
+  margin-top: 10px;
+  padding-left: 24px;
+}
+.tl-line {
+  position: absolute;
+  left: 7px;
+  top: 10px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--v-track);
+  border-radius: 2px;
+}
+.tl-fill {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--v-ink);
+  border-radius: 2px;
+  transform-origin: 50% 0;
+}
+.tl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  min-height: 152px;
+}
+.ev { position: relative; --v-lift: translateY(0); }
+.ev-dot {
+  position: absolute;
+  left: -22px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--v-tone);
+  box-shadow: 0 0 0 3px var(--v-bg);
+}
+.ev.is-alert .ev-dot {
+  left: -25px;
+  top: 7px;
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 800;
+  text-align: center;
+  color: #ffffff;
+}
+.ev.is-alert .ev-dot::before {
+  content: "";
+  position: absolute;
+  top: -1px; left: -1px; right: -1px; bottom: -1px;
+  border-radius: 50%;
+  border: 2px solid var(--v-tone);
+  opacity: 0;
+  pointer-events: none;
+}
+.ev-body {
+  position: relative;
+  transform: var(--v-lift);
+}
+.ev-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.ev-date {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--v-tone);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.ev-title {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--v-ink);
+}
+.ev-note {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ev.is-alert .ev-body {
+  background: var(--v-tone-soft);
+  border: 1px solid var(--v-tone);
+  border-radius: 8px;
+  padding: 5px 10px;
+}
+.ev.is-alert .ev-title { color: var(--v-tone); }
+.ev.is-alert .ev-note { color: var(--v-ink); }
+.ev.is-alert .ev-body::after {
+  content: "";
+  position: absolute;
+  top: -4px; left: -4px; right: -4px; bottom: -4px;
+  border: 2px solid var(--v-tone);
+  border-radius: 11px;
+  opacity: 0;
+  pointer-events: none;
+}
+.is-dense .ev:not(.is-alert) .ev-note { display: none; }
+
+/* PC / fold: horizontal */
+@media (min-width: 520px) {
+  .paper-board { padding: 18px 22px; }
+  .tl-wrap { padding-left: 0; margin-top: 12px; }
+  .tl-line {
+    left: 0; right: 0;
+    top: 16px; bottom: auto;
+    width: auto; height: 2px;
+  }
+  .tl-fill { transform-origin: 0 50%; }
+  .tl {
+    display: grid;
+    grid-template-columns: repeat(var(--v-n), minmax(0, 1fr));
+    gap: 10px;
+    min-height: 0;
+  }
+  .is-dense .tl { gap: 8px; }
+  .ev {
+    padding-top: 34px;
+    display: flex;
+    flex-direction: column;
+  }
+  .ev::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 0.5px);
+    top: 23px;
+    width: 1px;
+    height: 11px;
+    background: var(--v-line);
+  }
+  .ev.is-alert::before { background: var(--v-tone); top: 27px; height: 2px; }
+  .ev-dot { left: calc(50% - 6px); top: 11px; }
+  .ev.is-alert .ev-dot {
+    left: calc(50% - 10px);
+    top: 7px;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+  }
+  .ev-body {
+    flex: 1 1 auto;
+    min-height: 112px;
+    background: var(--v-card);
+    border: 1px solid var(--v-line);
+    border-top: 3px solid var(--v-tone);
+    border-radius: 8px;
+    padding: 8px 10px 9px;
+  }
+  .ev.is-alert { --v-lift: translateY(-6px); }
+  .ev.is-alert .ev-body {
+    border: 1.5px solid var(--v-tone);
+    border-top-width: 3px;
+    padding: 8px 10px 9px;
+    box-shadow: 0 8px 16px -12px var(--v-tone);
+  }
+  .ev-head { display: block; white-space: normal; }
+  .ev-date {
+    display: block;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ev-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin-top: 3px;
+    line-height: 19px;
+    white-space: normal;
+  }
+  .ev-note,
+  .is-dense .ev:not(.is-alert) .ev-note {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin-top: 4px;
+    white-space: normal;
+  }
+  .is-dense .ev-note,
+  .is-dense .ev:not(.is-alert) .ev-note { -webkit-line-clamp: 1; }
+}
+
+/* motion: only while .is-anim */
+@keyframes vGrowY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes vGrowX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes vPop {
+  0% { transform: scale(0.3); opacity: 0.25; }
+  60% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes vRise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: var(--v-lift); }
+}
+@keyframes vBump {
+  0% { transform: var(--v-lift) scale(1); }
+  45% { transform: var(--v-lift) scale(1.03); }
+  100% { transform: var(--v-lift) scale(1); }
+}
+@keyframes vRing {
+  0% { opacity: 0; transform: scale(0.97); }
+  35% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.03); }
+}
+@keyframes vPulse {
+  0% { opacity: 0.7; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+@keyframes vMark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes vFade { from { opacity: 0; } to { opacity: 1; } }
+
+.is-anim .tl-fill { animation: vGrowY 0.6s cubic-bezier(.6,.05,.25,1) 0.02s both; }
+.is-anim .tl-line { animation: vFade 0.2s ease-out both; }
+.is-anim .ev-dot { animation: vPop 0.32s cubic-bezier(.3,.7,.3,1.2) var(--v-nd, 0s) both; }
+.is-anim .ev-body { animation: vRise 0.32s cubic-bezier(.2,.7,.2,1) var(--v-d, 0s) both; }
+.is-anim .ev.is-alert .ev-body {
+  animation: vRise 0.32s cubic-bezier(.2,.7,.2,1) var(--v-d, 0s) both,
+             vBump 0.38s ease-out calc(var(--v-d, 0s) + 0.32s);
+}
+.is-anim .ev.is-alert .ev-body::after { animation: vRing 0.42s ease-out calc(var(--v-d, 0s) + 0.3s) both; }
+.is-anim .ev.is-alert .ev-dot::before { animation: vPulse 0.5s ease-out calc(var(--v-nd, 0s) + 0.3s) both; }
+.is-anim .v-hl { animation: vMark 0.55s cubic-bezier(.6,.05,.25,1) 0.15s both; }
+@media (min-width: 520px) {
+  .is-anim .tl-fill { animation-name: vGrowX; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-anim .tl-fill, .is-anim .tl-line, .is-anim .ev-dot, .is-anim .ev-body,
+  .is-anim .ev.is-alert .ev-body, .is-anim .ev.is-alert .ev-body::after,
+  .is-anim .ev.is-alert .ev-dot::before, .is-anim .v-hl { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board"></div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "法人AI 2027年改定日程",
+  "source": "架空スケジュールモデル",
+  "headline": "本番の壁は{{secondary:2027年2月1日}}の拡張課金＋連携必須化",
+  "palette": "mono",
+  "motion": true,
+  "events": [
+    {
+      "date": "2027/1/31",
+      "title": "優遇上限おわり",
+      "note": "既存割引の終了",
+      "tone": "neutral"
+    },
+    {
+      "date": "2027/2/1",
+      "title": "拡張+$20/月＆連携必須",
+      "note": "未整理環境はコスト増",
+      "tone": "secondary",
+      "alert": true
+    },
+    {
+      "date": "2027/4/1",
+      "title": "API従量課金開始",
+      "note": "使った分だけ追加請求",
+      "tone": "primary"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var board = document.getElementById("v-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var rawEl = document.getElementById("orca-data");
+    data = JSON.parse((rawEl && rawEl.textContent) || "{}") || {};
+  } catch (err) { data = {}; }
+
+  /* theme override */
+  var theme = data._resolvedTheme || data.theme;
+  var themeMap = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted"
+  };
+  if (theme && typeof theme === "object") {
+    Object.keys(themeMap).forEach(function (k) {
+      var v = theme[k];
+      if (typeof v === "string" && v.trim() !== "") {
+        board.style.setProperty(themeMap[k], v.trim());
+      }
+    });
+  }
+  if (typeof data.palette === "string") board.setAttribute("data-palette", data.palette);
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  var HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+  function applyTone(node, tone) {
+    var t = typeof tone === "string" ? tone.trim() : "";
+    if (HEX.test(t)) {
+      node.style.setProperty("--v-tone", t);
+      node.style.setProperty("--v-tone-soft", "color-mix(in srgb, " + t + " 14%, var(--v-card))");
+      return;
+    }
+    var key = t.toLowerCase();
+    if (key === "blue") key = "primary";
+    if (key === "red") key = "secondary";
+    if (key !== "primary" && key !== "secondary" && key !== "neutral") key = "neutral";
+    node.classList.add("t-" + key);
+  }
+
+  /* ---------- header ---------- */
+  var meta = el("div", "v-meta");
+  if (data.tag) meta.appendChild(el("span", "v-tag", data.tag));
+  if (data.source) meta.appendChild(el("span", "v-source", "出典｜" + data.source));
+  else meta.appendChild(el("span", "v-source", ""));
+  var btn = el("button", "v-replay", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  board.appendChild(meta);
+
+  var head = el("h2", "v-head");
+  var src = typeof data.headline === "string" ? data.headline : "";
+  var re = /\{\{(primary|secondary|blue|red):([\s\S]*?)\}\}/g;
+  var last = 0, m;
+  while ((m = re.exec(src)) !== null) {
+    if (m.index > last) head.appendChild(document.createTextNode(src.slice(last, m.index)));
+    var span = el("span", "v-hl", m[2]);
+    applyTone(span, m[1]);
+    head.appendChild(span);
+    last = re.lastIndex;
+  }
+  if (last < src.length) head.appendChild(document.createTextNode(src.slice(last)));
+  board.appendChild(head);
+
+  /* ---------- timeline ---------- */
+  var events = Array.isArray(data.events) ? data.events.filter(function (e) {
+    return e && typeof e === "object";
+  }).slice(0, 5) : [];
+  var n = Math.max(events.length, 1);
+  board.style.setProperty("--v-n", String(n));
+  if (events.length >= 4) board.classList.add("is-dense");
+
+  var alertIdx = -1;
+  events.forEach(function (e, i) { if (alertIdx < 0 && e.alert === true) alertIdx = i; });
+
+  var wrap = el("div", "tl-wrap");
+  var line = el("div", "tl-line");
+  line.setAttribute("aria-hidden", "true");
+  line.appendChild(el("div", "tl-fill"));
+  wrap.appendChild(line);
+
+  var list = el("ol", "tl");
+  var spread = 0.45;
+  events.forEach(function (e, i) {
+    var isAlert = i === alertIdx;
+    var li = el("li", "ev" + (isAlert ? " is-alert" : ""));
+    var tone = e.tone;
+    if (!tone) tone = isAlert ? "secondary" : "neutral";
+    applyTone(li, tone);
+
+    var nd = 0.1 + (n > 1 ? (spread * i) / (n - 1) : 0);
+    li.style.setProperty("--v-nd", nd.toFixed(3) + "s");
+    li.style.setProperty("--v-d", (nd + 0.04).toFixed(3) + "s");
+
+    var dot = el("span", "ev-dot", isAlert ? "!" : null);
+    dot.setAttribute("aria-hidden", "true");
+    li.appendChild(dot);
+
+    var body = el("div", "ev-body");
+    var hd = el("div", "ev-head");
+    hd.appendChild(el("span", "ev-date", e.date || ""));
+    hd.appendChild(el("span", "ev-title", e.title || ""));
+    body.appendChild(hd);
+    if (e.note) body.appendChild(el("div", "ev-note", e.note));
+    li.appendChild(body);
+    list.appendChild(li);
+  });
+  wrap.appendChild(list);
+  board.appendChild(wrap);
+
+  /* ---------- motion ---------- */
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (err) { reduce = false; }
+  var timer = null;
+
+  function play() {
+    if (reduce) return;
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 1500);
+  }
+
+  btn.addEventListener("click", play);
+
+  if (data.motion !== false && !reduce) {
+    var done = false;
+    var io = null;
+    var go = function () {
+      if (done) return;
+      done = true;
+      if (io) { io.disconnect(); io = null; }
+      play();
+    };
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (en) { return en.isIntersecting; })) go();
+      }, { threshold: 0.01 });
+      io.observe(board);
+    }
+    var r = board.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (r.bottom > 0 && r.top < vh) go();
+    setTimeout(go, 900);
+  }
+})();
+</script>
+</body>
+</html>

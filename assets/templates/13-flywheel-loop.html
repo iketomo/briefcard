@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13-flywheel-loop</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+*, *::before, *::after { box-sizing: border-box; }
+
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  position: relative;
+  width: 100%;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-feature-settings: "palt" 1;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* ---------- Header ---------- */
+.fw-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  min-width: 0;
+}
+.fw-tag {
+  flex: 0 1 auto;
+  max-width: 60%;
+  min-width: 0;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--v-ink);
+  background: var(--v-tag-bg);
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fw-source {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 26px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fw-replay {
+  flex: none;
+  margin-left: auto;
+  height: 26px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--v-ink);
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fw-replay:hover { border-color: var(--v-ink); }
+.fw-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 1px; }
+.fw-replay[hidden] { display: none; }
+
+.fw-head {
+  margin: 4px 0 0;
+  padding: 0 0 6px;
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--v-ink);
+  border-bottom: 2px solid var(--v-ink);
+}
+.fw-hl {
+  color: var(--v-hl, var(--v-primary));
+  background-image: linear-gradient(transparent 64%, var(--v-hl-soft, var(--v-primary-soft)) 64%);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.fw-hl.is-primary { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
+.fw-hl.is-secondary { --v-hl: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+
+/* ---------- Loop ---------- */
+.fw-loop {
+  margin-top: 10px;
+  position: relative;
+}
+.fw-row {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+.fw-row.is-single { justify-content: center; }
+
+.fw-card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 7px 6px 10px;
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+  background-color: var(--v-card);
+  background-image: linear-gradient(100deg, var(--v-tone-soft) 0%, var(--v-tone-soft) 52%, var(--v-card) 100%);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
+  box-shadow: inset 3px 0 0 var(--v-tone);
+}
+.fw-row.is-single .fw-card { flex: 0 1 calc((100% - 12px) / 2); }
+.fw-card.is-bottom-row { padding: 6px 7px 10px 10px; }
+
+.fw-step {
+  position: absolute;
+  height: 17px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 17px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--v-card);
+  background: var(--v-tone);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.fw-step.is-top { top: 0; transform: translateY(-50%); }
+.fw-step.is-bottom { bottom: 0; transform: translateY(50%); }
+.fw-step.is-left { left: 8px; }
+.fw-step.is-right { right: 8px; }
+
+.fw-title {
+  font-size: 13.5px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--v-ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.fw-note {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--v-sub);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* belt (circulation ring) */
+.fw-belt {
+  position: relative;
+  height: 40px;
+}
+.fw-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+.fw-ring-track { fill: none; stroke: var(--v-track); stroke-width: 6; }
+.fw-ring-prog {
+  fill: none;
+  stroke: var(--v-primary);
+  stroke-width: 2.4;
+  stroke-dasharray: 101;
+  stroke-dashoffset: 0;
+}
+.fw-ring-flow {
+  fill: none;
+  stroke: var(--v-card);
+  stroke-width: 1.4;
+  stroke-dasharray: 0.8 3.2;
+  stroke-dashoffset: 0;
+}
+
+.fw-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--v-tone);
+  border: 2px solid var(--v-bg);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+.fw-arrow {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--v-bg);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+.fw-arrow-i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  transform: rotate(var(--v-rot, 0deg));
+}
+.fw-arrow-i path { fill: none; stroke: var(--v-tone); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.fw-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 46%;
+  height: 22px;
+  padding: 0 11px 0 9px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 22px;
+  letter-spacing: 0.02em;
+  color: var(--v-card);
+  background: var(--v-ink);
+  border-radius: 999px;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 3px var(--v-bg);
+}
+.fw-pill::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--v-primary-soft);
+}
+.fw-pill-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+  .fw-card { min-height: 66px; padding-left: 12px; }
+  .fw-title { font-size: 14.5px; }
+  .fw-row { gap: 16px; }
+  .fw-row.is-single .fw-card { flex-basis: calc((100% - 16px) / 2); }
+}
+
+/* ---------- Motion (only while .is-anim) ---------- */
+@keyframes fwPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes fwDraw {
+  0% { stroke-dashoffset: 101; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes fwFlow {
+  0% { stroke-dashoffset: 12; opacity: 0; }
+  35% { opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes fwTrack {
+  0% { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+@keyframes fwCardIn {
+  0% { opacity: 0.18; transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes fwFill {
+  0% { background-size: 0% 100%; }
+  100% { background-size: 100% 100%; }
+}
+@keyframes fwMark {
+  0% { background-size: 0% 100%; }
+  100% { background-size: 100% 100%; }
+}
+.is-anim .fw-pill { animation: fwPop 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+.is-anim .fw-ring-track { animation: fwTrack 0.3s ease-out both; }
+.is-anim .fw-ring-prog { animation: fwDraw 0.72s cubic-bezier(0.65, 0, 0.35, 1) 0.14s both; }
+.is-anim .fw-ring-flow { animation: fwFlow 1.1s cubic-bezier(0.3, 0.6, 0.3, 1) 0.14s both; }
+.is-anim .fw-card {
+  animation:
+    fwCardIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) var(--v-d, 0s) both,
+    fwFill 0.46s cubic-bezier(0.4, 0, 0.2, 1) var(--v-d, 0s) both;
+}
+.is-anim .fw-dot,
+.is-anim .fw-arrow { animation: fwPop 0.26s cubic-bezier(0.2, 0.9, 0.25, 1.2) var(--v-d, 0s) both; }
+.is-anim .fw-hl { animation: fwMark 0.55s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-anim .fw-pill,
+  .is-anim .fw-ring-track,
+  .is-anim .fw-ring-prog,
+  .is-anim .fw-ring-flow,
+  .is-anim .fw-card,
+  .is-anim .fw-dot,
+  .is-anim .fw-arrow,
+  .is-anim .fw-hl { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="fw-board" role="figure"></div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "実践知見の循環モデル",
+  "source": "架空ビジネス循環例",
+  "headline": "現場の実装が{{primary:ゼミ・講演・動画の原資}}に回る最強ループ",
+  "palette": "emerald",
+  "motion": true,
+  "centerLabel": "業務実装の一次体験",
+  "nodes": [
+    {
+      "step": "1",
+      "title": "自社・支援で実装",
+      "note": "生きた失敗と成功",
+      "tone": "primary"
+    },
+    {
+      "step": "2",
+      "title": "ゼミで裏話を共有",
+      "note": "実践者同士が深掘り",
+      "tone": "primary"
+    },
+    {
+      "step": "3",
+      "title": "書籍・講演・動画化",
+      "note": "知見を信用資産化",
+      "tone": "secondary"
+    },
+    {
+      "step": "4",
+      "title": "次の濃い案件・会員",
+      "note": "実践層だけが自然流入",
+      "tone": "primary"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var board = document.getElementById("fw-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var raw = document.getElementById("orca-data");
+    data = JSON.parse((raw && raw.textContent) || "{}") || {};
+  } catch (e) { data = {}; }
+
+  /* ---- theme ---- */
+  var theme = data._resolvedTheme || data.theme;
+  var THEME_MAP = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted"
+  };
+  if (theme && typeof theme === "object") {
+    Object.keys(THEME_MAP).forEach(function (k) {
+      var v = theme[k];
+      if (typeof v === "string" && v.trim()) board.style.setProperty(THEME_MAP[k], v.trim());
+    });
+  }
+
+  /* ---- helpers ---- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function svg(tag, attrs) {
+    var n = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    return n;
+  }
+  var HEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+  function toneVals(t) {
+    var s = (typeof t === "string" ? t : "primary").trim();
+    if (HEX.test(s)) return [s, "color-mix(in srgb, " + s + " 14%, var(--v-card))"];
+    switch (s.toLowerCase()) {
+      case "secondary": case "red": return ["var(--v-secondary)", "var(--v-secondary-soft)"];
+      case "neutral": return ["var(--v-ink)", "var(--v-tag-bg)"];
+      default: return ["var(--v-primary)", "var(--v-primary-soft)"];
+    }
+  }
+  function setTone(node, t) {
+    var v = toneVals(t);
+    node.style.setProperty("--v-tone", v[0]);
+    node.style.setProperty("--v-tone-soft", v[1]);
+  }
+
+  /* ---- header ---- */
+  var meta = el("div", "fw-meta");
+  if (data.tag) meta.appendChild(el("span", "fw-tag", data.tag));
+  meta.appendChild(el("span", "fw-source", data.source ? "出典｜" + data.source : ""));
+  var btn = el("button", "fw-replay", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  board.appendChild(meta);
+
+  var head = el("div", "fw-head");
+  head.setAttribute("role", "heading");
+  head.setAttribute("aria-level", "2");
+  var hlText = String(data.headline || "");
+  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var last = 0, m, plain = "";
+  while ((m = re.exec(hlText)) !== null) {
+    if (m.index > last) {
+      head.appendChild(document.createTextNode(hlText.slice(last, m.index)));
+      plain += hlText.slice(last, m.index);
+    }
+    var kind = (m[1] === "secondary" || m[1] === "red") ? "is-secondary" : "is-primary";
+    head.appendChild(el("span", "fw-hl " + kind, m[2]));
+    plain += m[2];
+    last = re.lastIndex;
+  }
+  if (last < hlText.length) {
+    head.appendChild(document.createTextNode(hlText.slice(last)));
+    plain += hlText.slice(last);
+  }
+  board.appendChild(head);
+  if (plain) board.setAttribute("aria-label", plain);
+
+  /* ---- loop ---- */
+  var nodes = Array.isArray(data.nodes) ? data.nodes.filter(function (n) { return n && typeof n === "object"; }).slice(0, 4) : [];
+  var n = nodes.length;
+  var four = n === 4;
+
+  var loop = el("div", "fw-loop");
+  var row1 = el("div", "fw-row");
+  var belt = el("div", "fw-belt");
+  var row2 = el("div", "fw-row" + (four ? "" : " is-single"));
+
+  function delayFor(i) { return (0.36 + i * 0.16).toFixed(2) + "s"; }
+
+  function makeCard(i, rowTop, side) {
+    var d = nodes[i];
+    var card = el("div", "fw-card " + (rowTop ? "is-top-row" : "is-bottom-row"));
+    setTone(card, d.tone);
+    card.style.setProperty("--v-d", delayFor(i));
+    var st = String(d.step != null && d.step !== "" ? d.step : i + 1);
+    if (/^\d$/.test(st)) st = "0" + st;
+    card.appendChild(el("span", "fw-step " + (rowTop ? "is-top " : "is-bottom ") + (side === "right" ? "is-right" : "is-left"), st));
+    card.appendChild(el("div", "fw-title", d.title || ""));
+    if (d.note) card.appendChild(el("div", "fw-note", d.note));
+    return card;
+  }
+
+  if (n > 0) row1.appendChild(makeCard(0, true, "left"));
+  if (n > 1) row1.appendChild(makeCard(1, true, "right"));
+  if (four) {
+    row2.appendChild(makeCard(3, false, "left"));
+    row2.appendChild(makeCard(2, false, "right"));
+  } else if (n === 3) {
+    row2.appendChild(makeCard(2, false, "left"));
+  }
+
+  /* ring */
+  var s = svg("svg", { "class": "fw-svg", "aria-hidden": "true", focusable: "false" });
+  var ringAttrs = { cx: "50%", cy: "50%", rx: "36%", ry: "17", pathLength: "100" };
+  var tr = svg("ellipse", ringAttrs); tr.setAttribute("class", "fw-ring-track");
+  var pr = svg("ellipse", ringAttrs); pr.setAttribute("class", "fw-ring-prog");
+  var fl = svg("ellipse", ringAttrs); fl.setAttribute("class", "fw-ring-flow");
+  s.appendChild(tr); s.appendChild(pr); s.appendChild(fl);
+  belt.appendChild(s);
+
+  /* station dots (where each card meets the loop) */
+  var DOT4 = [["25%", "calc(50% - 12px)"], ["75%", "calc(50% - 12px)"], ["75%", "calc(50% + 12px)"], ["25%", "calc(50% + 12px)"]];
+  var DOT3 = [["25%", "calc(50% - 12px)"], ["75%", "calc(50% - 12px)"], ["50%", "calc(50% + 17px)"]];
+  var dotPos = four ? DOT4 : DOT3;
+  for (var i = 0; i < n && i < dotPos.length; i++) {
+    var dot = el("span", "fw-dot");
+    dot.style.left = dotPos[i][0];
+    dot.style.top = dotPos[i][1];
+    setTone(dot, nodes[i].tone);
+    dot.style.setProperty("--v-d", delayFor(i));
+    belt.appendChild(dot);
+  }
+
+  /* direction arrows 1→2→3→4→1 (clockwise) */
+  var TOP = { x: "50%", y: "calc(50% - 17px)", r: "0deg" };
+  var RIGHT = { x: "86%", y: "50%", r: "90deg" };
+  var BOTTOM = { x: "50%", y: "calc(50% + 17px)", r: "180deg" };
+  var LEFT = { x: "14%", y: "50%", r: "270deg" };
+  var arrows = four ? [TOP, RIGHT, BOTTOM, LEFT] : (n === 3 ? [TOP, RIGHT, LEFT] : (n === 2 ? [TOP] : []));
+  arrows.forEach(function (a, i) {
+    var w = el("span", "fw-arrow");
+    w.style.left = a.x;
+    w.style.top = a.y;
+    setTone(w, nodes[i] && nodes[i].tone);
+    w.style.setProperty("--v-d", (0.46 + i * 0.16).toFixed(2) + "s");
+    var ic = svg("svg", { "class": "fw-arrow-i", viewBox: "0 0 14 14", "aria-hidden": "true", focusable: "false" });
+    ic.style.setProperty("--v-rot", a.r);
+    ic.appendChild(svg("path", { d: "M5.4 3.6 L9 7 L5.4 10.4" }));
+    w.appendChild(ic);
+    belt.appendChild(w);
+  });
+
+  var pill = el("span", "fw-pill");
+  pill.appendChild(el("span", "fw-pill-t", data.centerLabel || ""));
+  belt.appendChild(pill);
+
+  loop.appendChild(row1);
+  loop.appendChild(belt);
+  if (row2.childNodes.length) loop.appendChild(row2);
+  board.appendChild(loop);
+
+  /* ---- motion ---- */
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var canAnim = data.motion !== false && !reduce;
+  var endTimer = null;
+  var started = false;
+
+  function play() {
+    if (!canAnim) return;
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    if (endTimer) clearTimeout(endTimer);
+    endTimer = setTimeout(function () { board.classList.remove("is-anim"); }, 1450);
+  }
+  function startOnce() {
+    if (started) return;
+    started = true;
+    play();
+  }
+
+  if (!canAnim) {
+    btn.hidden = true;
+    return;
+  }
+  btn.addEventListener("click", play);
+
+  var io = null;
+  if ("IntersectionObserver" in window) {
+    io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) {
+        startOnce();
+        if (io) io.disconnect();
+      }
+    }, { threshold: 0.01 });
+    io.observe(board);
+  }
+  var r = board.getBoundingClientRect();
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  if (r.bottom > 0 && r.top < vh && r.width > 0) {
+    startOnce();
+    if (io) io.disconnect();
+  }
+  setTimeout(function () {
+    if (!started) { startOnce(); if (io) io.disconnect(); }
+  }, 900);
+})();
+</script>
+</body>
+</html>

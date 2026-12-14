@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>26-swot-matrix</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, -apple-system, "Segoe UI", sans-serif);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+*, *::before, *::after { box-sizing: border-box; }
+
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  --v-tone: var(--v-ink);
+  --v-tone-soft: var(--v-tag-bg);
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: 14px;
+  overflow: hidden;
+}
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+}
+
+/* tone tokens */
+.paper-board .v-tone-primary { --v-tone: var(--v-primary); --v-tone-soft: var(--v-primary-soft); }
+.paper-board .v-tone-secondary { --v-tone: var(--v-secondary); --v-tone-soft: var(--v-secondary-soft); }
+.paper-board .v-tone-neutral { --v-tone: var(--v-ink); --v-tone-soft: var(--v-tag-bg); }
+
+/* adaptive text */
+.v-adapt { display: inline; }
+.v-sm { display: inline; }
+.v-md, .v-lg { display: none; }
+@media (min-width: 480px) {
+  .v-sm { display: none; }
+  .v-md { display: inline; }
+  .v-lg { display: none; }
+}
+@media (min-width: 680px) {
+  .v-sm, .v-md { display: none; }
+  .v-lg { display: inline; }
+}
+
+/* header */
+.v-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  min-width: 0;
+}
+.v-tag {
+  flex: 0 1 auto;
+  max-width: 52%;
+  height: 24px;
+  line-height: 24px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--v-tag-bg);
+  color: var(--v-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-src {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 26px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-replay {
+  flex: 0 0 auto;
+  margin-left: auto;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-card);
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.v-replay:hover { border-color: var(--v-ink); }
+.v-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 2px; }
+
+.v-headline {
+  margin: 8px 0 10px;
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--v-ink);
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--v-ink);
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+}
+.v-hl {
+  color: var(--v-tone);
+  background-image: linear-gradient(var(--v-tone-soft), var(--v-tone-soft));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% 42%;
+  padding: 0 1px;
+}
+
+/* tabs (mobile) */
+.v-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  height: 34px;
+  margin-bottom: 8px;
+}
+.v-tab {
+  min-width: 0;
+  height: 34px;
+  padding: 0 4px;
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+  background: var(--v-card);
+  color: var(--v-sub);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 32px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease;
+}
+.v-tab[aria-selected="true"] {
+  background: var(--v-tone);
+  border-color: var(--v-tone);
+  color: var(--v-card);
+}
+.v-tab:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 2px; }
+
+/* quadrant cards */
+.v-grid { display: block; }
+.v-q {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  min-width: 0;
+  min-height: 118px;
+  padding: 10px 12px 10px 14px;
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: max(4px, calc(var(--radius, 12px) - 4px));
+  overflow: hidden;
+}
+.v-q::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--v-tone);
+  transform-origin: 50% 0;
+}
+.v-q.is-hl {
+  background: var(--v-tone-soft);
+  border-color: var(--v-tone);
+}
+.v-q:not(.is-active) { display: none; }
+
+.v-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--v-tone);
+  color: var(--v-card);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.v-body { min-width: 0; }
+.v-qhead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+}
+.v-qtitle {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 20px;
+  color: var(--v-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-flag {
+  flex: 0 0 auto;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--v-tone);
+  color: var(--v-card);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.v-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--v-muted);
+  font-variant-numeric: tabular-nums;
+}
+.v-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.v-item {
+  position: relative;
+  padding-left: 14px;
+  font-size: 15px;
+  line-height: 1.38;
+  color: var(--v-ink);
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.v-item + .v-item { margin-top: 5px; }
+.v-item::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 0.52em;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--v-tone);
+}
+
+/* 2x2 matrix (fold / PC) */
+@media (min-width: 520px) {
+  .v-tabs { display: none; }
+  .v-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 8px;
+  }
+  .v-q,
+  .v-q:not(.is-active) {
+    display: grid;
+    min-height: 0;
+    grid-template-columns: 26px minmax(0, 1fr);
+    padding: 7px 10px 7px 12px;
+  }
+  .v-q::before { width: 3px; }
+  .v-code {
+    width: 26px;
+    height: 26px;
+    font-size: 15px;
+    margin-top: 2px;
+  }
+  .v-qhead { height: 18px; }
+  .v-qtitle { font-size: 13.5px; line-height: 18px; }
+  .v-flag { height: 18px; line-height: 18px; padding: 0 6px; }
+  .v-count { display: none; }
+  .v-list { margin-top: 3px; }
+  .v-item {
+    display: block;
+    font-size: 13.5px;
+    line-height: 19px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .v-item + .v-item { margin-top: 1px; }
+  .v-item::before { top: 7px; }
+}
+@media (min-width: 680px) {
+  .v-item { font-size: 14px; }
+  .v-qtitle { font-size: 14px; }
+}
+
+/* motion: only while .is-anim */
+@keyframes vRise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes vFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vPop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+@keyframes vBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes vSlide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes vMark { from { background-size: 0% 42%; } to { background-size: 100% 42%; } }
+@keyframes vSwap { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
+
+.is-anim .v-meta { animation: vFade .32s ease-out both; }
+.is-anim .v-headline { animation: vRise .42s cubic-bezier(.2,.75,.2,1) .04s both; }
+.is-anim .v-hl { animation: vMark .5s cubic-bezier(.6,0,.2,1) .3s both; }
+.is-anim .v-tab { animation: vRise .34s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(.12s + var(--v-i, 0) * .05s); }
+.is-anim .v-q { animation: vRise .42s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(.18s + var(--v-i, 0) * .14s); }
+.is-anim .v-q::before { animation: vBar .4s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(.26s + var(--v-i, 0) * .14s); }
+.is-anim .v-code { animation: vPop .36s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(.24s + var(--v-i, 0) * .14s); }
+.is-anim .v-item { animation: vSlide .36s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(.36s + var(--v-i, 0) * .14s + var(--v-j, 0) * .08s); }
+@media (max-width: 519px) {
+  .is-anim .v-q { animation-delay: .24s; }
+  .is-anim .v-q::before { animation-delay: .32s; }
+  .is-anim .v-code { animation-delay: .3s; }
+  .is-anim .v-item { animation-delay: calc(.44s + var(--v-j, 0) * .1s); }
+}
+.v-q.is-swap { animation: vSwap .3s cubic-bezier(.2,.75,.2,1); }
+.v-q.is-swap .v-item { animation: vSlide .32s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(.06s + var(--v-j, 0) * .06s); }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-board *, .paper-board *::before { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board"></div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "NovaCloud SWOT分析",
+  "source": "架空企業 Q3・市場構造整理",
+  "headline": "強い{{primary:クラウド基盤と社内導線}}を、{{secondary:法人APIの遅れ}}が追う構図",
+  "palette": "editorial",
+  "motion": true,
+  "quadrants": [
+    {
+      "code": "S",
+      "title": "強み（Strength）",
+      "shortTitle": "S 強み",
+      "tone": "primary",
+      "highlight": true,
+      "items": [
+        {
+          "text": "Cloud売上+103%＆利益率36%へ急成長",
+          "medium": "Cloud +103%・益率36%",
+          "short": "Cloud倍増・高利益"
+        },
+        {
+          "text": "自社半導体による推論原価の圧倒的優位",
+          "medium": "独自チップで原価優位",
+          "short": "独自チップで原価安"
+        }
+      ]
+    },
+    {
+      "code": "W",
+      "title": "弱み（Weakness）",
+      "shortTitle": "W 弱み",
+      "tone": "secondary",
+      "items": [
+        {
+          "text": "AI回答普及で検索売上が+12%へ減速",
+          "medium": "検索売上が+12%へ鈍化",
+          "short": "検索広告が減速(+12%)"
+        },
+        {
+          "text": "年3,000億投資で現金収支が2期連続赤字",
+          "medium": "年3,000億投資で赤字",
+          "short": "巨額投資で現金赤字"
+        }
+      ]
+    },
+    {
+      "code": "O",
+      "title": "機会（Opportunity）",
+      "shortTitle": "O 機会",
+      "tone": "primary",
+      "items": [
+        {
+          "text": "グループウェア直結の白紙権限ツール",
+          "medium": "独立権限ツールの安全導入",
+          "short": "独立権限で安全導入"
+        },
+        {
+          "text": "AI基盤1,200万人からの法人有料化",
+          "medium": "1,200万人の法人課金化",
+          "short": "無料利用者の有料化"
+        }
+      ]
+    },
+    {
+      "code": "T",
+      "title": "脅威（Threat）",
+      "shortTitle": "T 脅威",
+      "tone": "neutral",
+      "items": [
+        {
+          "text": "法人API売上は専業大手A(55%)が独占",
+          "medium": "法人APIは大手A 55%独走",
+          "short": "法人APIは大手A独走"
+        },
+        {
+          "text": "対抗の巨額設備投資が利益率を圧迫",
+          "medium": "投資競争の償却負担増",
+          "short": "設備投資の償却重荷"
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var board = document.getElementById("v-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var rawEl = document.getElementById("orca-data");
+    data = JSON.parse((rawEl && rawEl.textContent) || "{}") || {};
+  } catch (e) { data = {}; }
+  if (typeof data !== "object" || data === null) data = {};
+
+  /* ---------- theme ---------- */
+  var THEME_MAP = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted"
+  };
+  var theme = data._resolvedTheme || data.theme;
+  if (theme && typeof theme === "object") {
+    Object.keys(THEME_MAP).forEach(function (k) {
+      var v = theme[k];
+      if (typeof v === "string" && v.trim()) board.style.setProperty(THEME_MAP[k], v.trim());
+    });
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  var HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+  function applyTone(node, tone) {
+    var t = (typeof tone === "string" ? tone.trim() : "") || "neutral";
+    if (HEX.test(t)) {
+      node.style.setProperty("--v-tone", t);
+      node.style.setProperty("--v-tone-soft", "color-mix(in srgb, " + t + " 14%, var(--v-card))");
+      return;
+    }
+    var key = t === "blue" ? "primary" : (t === "red" ? "secondary" : t);
+    if (key !== "primary" && key !== "secondary" && key !== "neutral") key = "neutral";
+    node.classList.add("v-tone-" + key);
+  }
+  function chars(s) { return Array.from(String(s)); }
+  function clip(s, n) {
+    var a = chars(s);
+    if (!n || a.length <= n) return String(s);
+    return a.slice(0, Math.max(1, n - 1)).join("").replace(/[\s・、,]+$/, "") + "…";
+  }
+  function stripParen(s) {
+    var r = String(s).replace(/（[^）]*）|\([^)]*\)/g, "").replace(/\s{2,}/g, " ").trim();
+    return r || String(s);
+  }
+  function makeAdaptiveText(val, maxSm, maxMd) {
+    var full = "", med = null, sh = null;
+    if (typeof val === "string" || typeof val === "number") {
+      full = String(val);
+    } else if (val && typeof val === "object") {
+      full = val.text != null ? String(val.text) : "";
+      if (typeof val.medium === "string" && val.medium) med = val.medium;
+      if (typeof val.short === "string" && val.short) sh = val.short;
+    }
+    if (sh == null) sh = clip(stripParen(full), maxSm);
+    if (med == null) med = chars(full).length > maxMd ? clip(stripParen(full), maxMd) : full;
+    var wrap = el("span", "v-adapt");
+    wrap.appendChild(el("span", "v-sm", sh));
+    wrap.appendChild(el("span", "v-md", med));
+    wrap.appendChild(el("span", "v-lg", full));
+    wrap.setAttribute("title", full);
+    return wrap;
+  }
+  function plain(val) {
+    if (typeof val === "string") return val;
+    if (val && typeof val === "object" && val.text != null) return String(val.text);
+    return "";
+  }
+  function renderHeadline(target, str) {
+    var re = /\{\{(primary|secondary|blue|red|neutral):([^}]*)\}\}/g;
+    var s = String(str || ""), last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) target.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var sp = el("span", "v-hl", m[2]);
+      applyTone(sp, m[1]);
+      target.appendChild(sp);
+      last = re.lastIndex;
+    }
+    if (last < s.length) target.appendChild(document.createTextNode(s.slice(last)));
+  }
+
+  /* ---------- header ---------- */
+  var head = el("header", "v-header");
+  var meta = el("div", "v-meta");
+  if (data.tag) meta.appendChild(el("span", "v-tag", data.tag));
+  meta.appendChild(el("span", "v-src", data.source ? "出典｜" + data.source : ""));
+  var replay = el("button", "v-replay", "↻ 再生");
+  replay.type = "button";
+  replay.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(replay);
+  head.appendChild(meta);
+  var h = el("h2", "v-headline");
+  renderHeadline(h, data.headline);
+  head.appendChild(h);
+  board.appendChild(head);
+
+  /* ---------- quadrants ---------- */
+  var qs = Array.isArray(data.quadrants) ? data.quadrants.slice(0, 4) : [];
+  var uid = "v26-" + Math.random().toString(36).slice(2, 8);
+  var active = 0;
+  for (var i = 0; i < qs.length; i++) {
+    if (qs[i] && qs[i].highlight === true) { active = i; break; }
+  }
+
+  var tabs = el("div", "v-tabs");
+  tabs.setAttribute("role", "tablist");
+  tabs.setAttribute("aria-label", "象限の切替");
+  var grid = el("div", "v-grid");
+  var tabEls = [], cardEls = [];
+
+  qs.forEach(function (q, idx) {
+    q = q || {};
+    var code = q.code != null ? String(q.code) : String(idx + 1);
+
+    var tab = el("button", "v-tab", q.shortTitle || code);
+    tab.type = "button";
+    tab.id = uid + "-tab-" + idx;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", uid + "-panel-" + idx);
+    tab.style.setProperty("--v-i", String(idx));
+    applyTone(tab, q.tone);
+    tabs.appendChild(tab);
+    tabEls.push(tab);
+
+    var card = el("section", "v-q");
+    card.id = uid + "-panel-" + idx;
+    card.setAttribute("role", "tabpanel");
+    card.setAttribute("aria-labelledby", tab.id);
+    card.style.setProperty("--v-i", String(idx));
+    applyTone(card, q.tone);
+    if (q.highlight === true) card.classList.add("is-hl");
+
+    var badge = el("span", "v-code", code);
+    badge.setAttribute("aria-hidden", "true");
+    card.appendChild(badge);
+
+    var body = el("div", "v-body");
+    var qh = el("div", "v-qhead");
+    var tt = el("span", "v-qtitle");
+    tt.appendChild(makeAdaptiveText(q.title || q.shortTitle || code, 10, 16));
+    qh.appendChild(tt);
+    if (q.highlight === true) qh.appendChild(el("span", "v-flag", "注目"));
+    qh.appendChild(el("span", "v-count", (idx + 1) + " / " + qs.length));
+    body.appendChild(qh);
+
+    var ul = el("ul", "v-list");
+    var items = Array.isArray(q.items) ? q.items.slice(0, 3) : [];
+    items.forEach(function (it, j) {
+      if (!plain(it)) return;
+      var li = el("li", "v-item");
+      li.style.setProperty("--v-j", String(j));
+      li.appendChild(makeAdaptiveText(it, 18, 24));
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    card.appendChild(body);
+    grid.appendChild(card);
+    cardEls.push(card);
+  });
+
+  board.appendChild(tabs);
+  board.appendChild(grid);
+
+  /* ---------- motion setup ---------- */
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var motionOK = data.motion !== false && !reduce;
+
+  function setActive(idx, focus, animate) {
+    if (!cardEls.length) return;
+    active = (idx + cardEls.length) % cardEls.length;
+    tabEls.forEach(function (t, k) {
+      var on = k === active;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+    });
+    cardEls.forEach(function (c, k) {
+      c.classList.toggle("is-active", k === active);
+      c.classList.remove("is-swap");
+    });
+    if (animate && !reduce && !board.classList.contains("is-anim")) {
+      var c = cardEls[active];
+      void c.offsetWidth;
+      c.classList.add("is-swap");
+    }
+    if (focus) tabEls[active].focus();
+  }
+  cardEls.forEach(function (c) {
+    c.addEventListener("animationend", function (ev) {
+      if (ev.target === c && ev.animationName === "vSwap") c.classList.remove("is-swap");
+    });
+  });
+  tabEls.forEach(function (t, k) {
+    t.addEventListener("click", function () { if (k !== active) setActive(k, false, true); });
+    t.addEventListener("keydown", function (ev) {
+      var key = ev.key, n = null;
+      if (key === "ArrowRight") n = active + 1;
+      else if (key === "ArrowLeft") n = active - 1;
+      else if (key === "Home") n = 0;
+      else if (key === "End") n = cardEls.length - 1;
+      if (n !== null) { ev.preventDefault(); setActive(n, true, true); }
+    });
+  });
+  setActive(active, false, false);
+
+  /* ---------- playback ---------- */
+  var timer = null, played = false;
+  function play() {
+    if (reduce) return;
+    clearTimeout(timer);
+    cardEls.forEach(function (c) { c.classList.remove("is-swap"); });
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 1450);
+  }
+  function autoplay() {
+    if (played) return;
+    played = true;
+    play();
+  }
+  replay.addEventListener("click", play);
+
+  if (motionOK) {
+    var io = null;
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) {
+          autoplay();
+          if (io) io.disconnect();
+        }
+      }, { threshold: 0.01 });
+      io.observe(board);
+    }
+    try {
+      var r = board.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      if (r.bottom > 0 && r.top < vh) autoplay();
+    } catch (e) {}
+    setTimeout(autoplay, 900);
+  }
+})();
+</script>
+</body>
+</html>

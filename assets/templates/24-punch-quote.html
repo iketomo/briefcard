@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24-punch-quote</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+body {
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", system-ui, sans-serif);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", system-ui, sans-serif);
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+
+/* ---------- meta ---------- */
+.v-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  margin: 0 0 4px;
+  min-width: 0;
+}
+.v-tag {
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 22px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--v-tag-bg);
+  color: var(--v-ink);
+  letter-spacing: 0.02em;
+}
+.v-source {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 26px;
+  color: var(--v-sub);
+}
+.v-replay {
+  flex: none;
+  margin-left: auto;
+  height: 26px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--v-ink);
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v-replay:hover { border-color: var(--v-ink); }
+.v-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 2px; }
+
+/* ---------- headline ---------- */
+.v-headline {
+  position: relative;
+  margin: 0 0 8px;
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--v-ink);
+  overflow-wrap: anywhere;
+}
+.v-headline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--v-ink);
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+.v-hl {
+  --v-tone: var(--v-secondary);
+  --v-tone-soft: var(--v-secondary-soft);
+  color: var(--v-tone);
+  background-image: linear-gradient(var(--v-tone-soft), var(--v-tone-soft));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% 42%;
+  padding: 0 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------- quote card ---------- */
+.v-quote {
+  position: relative;
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--v-card);
+  border-left: 6px solid var(--v-primary);
+  border-radius: 0 8px 8px 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.v-quote::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--v-primary);
+  transform-origin: center top;
+  transform: scaleY(1);
+}
+.v-qmark {
+  position: absolute;
+  right: 8px;
+  top: -6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 72px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--v-primary);
+  opacity: 0.13;
+  pointer-events: none;
+  user-select: none;
+}
+.v-quote-text {
+  position: relative;
+  margin: 0;
+  font-size: clamp(15px, 3.6vw, 18px);
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: var(--v-ink);
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+
+/* ---------- facts ---------- */
+.v-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin-top: 7px;
+  min-width: 0;
+}
+.v-facts:empty { display: none; }
+.v-fact {
+  --v-tone: var(--v-primary);
+  --v-tone-soft: var(--v-primary-soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 8px 0 9px;
+  background: var(--v-tone-soft);
+  border-left: 3px solid var(--v-tone);
+  border-radius: 0 6px 6px 0;
+}
+.v-fact-label {
+  flex: none;
+  max-width: 48%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--v-sub);
+}
+.v-fact-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 800;
+  color: var(--v-tone);
+  text-align: right;
+}
+
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+  .v-meta { margin-bottom: 6px; }
+  .v-headline { margin-bottom: 9px; }
+  .v-quote { min-height: 104px; }
+  .v-qmark { font-size: 88px; top: -8px; right: 12px; }
+  .v-facts {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .v-facts.v-facts--1 { grid-template-columns: 1fr; }
+  .v-fact {
+    display: block;
+    height: 48px;
+    padding: 6px 10px 6px 11px;
+  }
+  .v-fact-label {
+    display: block;
+    max-width: 100%;
+    line-height: 17px;
+  }
+  .v-fact-value {
+    display: block;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: left;
+  }
+}
+
+/* ---------- motion (only while .is-anim) ---------- */
+@keyframes v-ink-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes v-hl-sweep { from { background-size: 0% 42%; } to { background-size: 100% 42%; } }
+@keyframes v-bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes v-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes v-fade { from { opacity: 0; } to { opacity: 0.13; } }
+@keyframes v-chip { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+
+.paper-board.is-anim .v-headline { border-bottom-color: transparent; }
+.paper-board.is-anim .v-headline::after {
+  animation: v-ink-line 420ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;
+}
+.paper-board.is-anim .v-hl {
+  animation: v-hl-sweep 480ms cubic-bezier(0.25, 0.8, 0.25, 1) 220ms both;
+}
+.paper-board.is-anim .v-quote { border-left-color: var(--v-track); }
+.paper-board.is-anim .v-quote::before {
+  animation: v-bar-grow 440ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+}
+.paper-board.is-anim .v-qmark {
+  animation: v-fade 500ms ease-out 420ms both;
+}
+.paper-board.is-anim .v-quote-text {
+  animation: v-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 470ms both;
+}
+.paper-board.is-anim .v-fact {
+  animation: v-chip 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.paper-board.is-anim .v-fact:nth-child(1) { animation-delay: 820ms; }
+.paper-board.is-anim .v-fact:nth-child(2) { animation-delay: 960ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-board.is-anim *, .paper-board.is-anim *::before, .paper-board.is-anim *::after { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<section class="paper-board" id="v-board" aria-label="パンチクオート"></section>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "企業分析の核心メモ",
+  "source": "構造洞察サマリー",
+  "headline": "「売上の大きさ」ではなく{{secondary:誰の権限と誰の財布}}かを見る",
+  "palette": "editorial",
+  "motion": true,
+  "quote": "売上が立っていても、広告CPAで初年度が消える構造か、子会社の財布に縛られている構造かで、会社の実力はまったく別物になる。",
+  "facts": [
+    {
+      "label": "確認すべき数字",
+      "value": "初年度回収＆手残り現金",
+      "tone": "primary"
+    },
+    {
+      "label": "最大の罠",
+      "value": "見かけの売上・累計会員数",
+      "tone": "secondary"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var board = document.getElementById("v-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var raw = document.getElementById("orca-data");
+    data = JSON.parse(raw ? raw.textContent : "{}") || {};
+  } catch (e) { data = {}; }
+
+  /* ---- theme ---- */
+  var themeMap = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted"
+  };
+  var theme = data._resolvedTheme || data.theme;
+  if (theme && typeof theme === "object") {
+    Object.keys(themeMap).forEach(function (k) {
+      var v = theme[k];
+      if (typeof v === "string" && v.trim() !== "") {
+        board.style.setProperty(themeMap[k], v.trim());
+      }
+    });
+  }
+
+  /* ---- tone ---- */
+  var HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+  function applyTone(el, tone) {
+    var t = typeof tone === "string" ? tone.trim() : "";
+    var key = t.toLowerCase();
+    if (key === "primary" || key === "blue") {
+      el.style.setProperty("--v-tone", "var(--v-primary)");
+      el.style.setProperty("--v-tone-soft", "var(--v-primary-soft)");
+    } else if (key === "secondary" || key === "red") {
+      el.style.setProperty("--v-tone", "var(--v-secondary)");
+      el.style.setProperty("--v-tone-soft", "var(--v-secondary-soft)");
+    } else if (key === "neutral") {
+      el.style.setProperty("--v-tone", "var(--v-sub)");
+      el.style.setProperty("--v-tone-soft", "var(--v-tag-bg)");
+    } else if (HEX.test(t)) {
+      el.style.setProperty("--v-tone", t);
+      el.style.setProperty("--v-tone-soft", "color-mix(in srgb, " + t + " 14%, var(--v-card))");
+    }
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+
+  /* ---- meta ---- */
+  var meta = el("div", "v-meta");
+  if (data.tag) meta.appendChild(el("span", "v-tag", data.tag));
+  if (data.source) meta.appendChild(el("span", "v-source", "出典｜" + data.source));
+  else meta.appendChild(el("span", "v-source", ""));
+  var btn = el("button", "v-replay", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  board.appendChild(meta);
+
+  /* ---- headline ---- */
+  var h = el("h2", "v-headline");
+  var hs = typeof data.headline === "string" ? data.headline : "";
+  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var last = 0, m;
+  while ((m = re.exec(hs)) !== null) {
+    if (m.index > last) h.appendChild(document.createTextNode(hs.slice(last, m.index)));
+    var span = el("span", "v-hl", m[2]);
+    applyTone(span, m[1]);
+    h.appendChild(span);
+    last = re.lastIndex;
+  }
+  if (last < hs.length) h.appendChild(document.createTextNode(hs.slice(last)));
+  board.appendChild(h);
+
+  /* ---- quote ---- */
+  var fig = el("figure", "v-quote");
+  var qm = el("span", "v-qmark", "\u201C");
+  qm.setAttribute("aria-hidden", "true");
+  fig.appendChild(qm);
+  var bq = el("blockquote", "v-quote-text", data.quote || "");
+  fig.appendChild(bq);
+  board.appendChild(fig);
+
+  /* ---- facts ---- */
+  var facts = Array.isArray(data.facts) ? data.facts.slice(0, 2) : [];
+  var fw = el("div", "v-facts" + (facts.length === 1 ? " v-facts--1" : ""));
+  facts.forEach(function (f) {
+    if (!f || typeof f !== "object") return;
+    var c = el("div", "v-fact");
+    applyTone(c, f.tone || "primary");
+    c.appendChild(el("span", "v-fact-label", f.label || ""));
+    c.appendChild(el("span", "v-fact-value", f.value || ""));
+    fw.appendChild(c);
+  });
+  if (fw.childNodes.length) board.appendChild(fw);
+
+  /* ---- motion ---- */
+  var reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var motionOn = data.motion !== false && !reduced;
+  var played = false;
+  var timer = null;
+  var DURATION = 1400;
+
+  function play() {
+    if (!motionOn) return;
+    played = true;
+    if (timer) clearTimeout(timer);
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    timer = setTimeout(function () {
+      board.classList.remove("is-anim");
+      timer = null;
+    }, DURATION);
+  }
+
+  btn.addEventListener("click", play);
+  if (!motionOn) return;
+
+  function isVisible() {
+    var r = board.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    return r.bottom > 0 && r.top < vh && r.height > 0;
+  }
+
+  var io = null;
+  if ("IntersectionObserver" in window) {
+    io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) {
+        if (!played) play();
+        io.disconnect();
+      }
+    }, { threshold: 0.01 });
+    io.observe(board);
+  }
+
+  if (isVisible()) {
+    play();
+    if (io) io.disconnect();
+  }
+
+  setTimeout(function () {
+    if (!played) {
+      play();
+      if (io) io.disconnect();
+    }
+  }, 900);
+})();
+</script>
+</body>
+</html>

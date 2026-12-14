@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21-story-stepper</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  --v-tone: var(--v-primary);
+  --v-tone-soft: var(--v-primary-soft);
+  --v-dur: 2200ms;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+
+/* ===== header ===== */
+.pb-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  min-width: 0;
+}
+.pb-tag {
+  flex: 0 1 auto;
+  max-width: 44%;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--v-ink);
+  color: var(--v-bg);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pb-src {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 26px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pb-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 24px;
+  font-weight: 700;
+  color: var(--v-ink);
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-emoji: text;
+  transition: background-color .2s, border-color .2s;
+}
+.pb-btn:hover { border-color: var(--v-ink); }
+.pb-btn:focus-visible, .pb-tab:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 1px; }
+.pb-ico { font-size: 13px; line-height: 1; }
+.pb-pause { padding: 0 8px; }
+@media (max-width: 419px) {
+  .pb-pause .pb-lbl { display: none; }
+}
+.pb-head {
+  margin: 6px 0 0;
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-break: strict;
+  color: var(--v-ink);
+  border-bottom: 2px solid var(--v-ink);
+  padding-bottom: 6px;
+}
+.hl {
+  --v-hl: var(--v-secondary);
+  --v-hl-soft: var(--v-secondary-soft);
+  color: var(--v-hl);
+  background-image: linear-gradient(var(--v-hl-soft), var(--v-hl-soft));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% 40%;
+}
+.hl-primary { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
+
+/* ===== stage ===== */
+.pb-stage {
+  position: relative;
+  margin-top: 8px;
+  height: 118px;
+  padding: 8px 12px 8px 15px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--v-tone-soft) 0%, rgba(255, 255, 255, 0) 82%);
+  transition: background .35s;
+}
+.st-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--v-tone);
+  transform-origin: center top;
+}
+.st-in {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+.st-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 22px;
+  height: 22px;
+  min-width: 0;
+}
+.st-kicker {
+  flex: 0 1 auto;
+  max-width: 55%;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--v-tone);
+  color: var(--v-card);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-count {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--v-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.st-metric {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 19px;
+  line-height: 22px;
+  font-weight: 900;
+  color: var(--v-tone);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform-origin: right center;
+}
+.st-title {
+  margin: 4px 0 0;
+  font-size: clamp(16px, 3.6vw, 20px);
+  line-height: 1.2;
+  font-weight: 800;
+  color: var(--v-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.st-detail {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.32;
+  color: var(--v-sub);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ===== tabs ===== */
+.pb-tabs {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+.pb-tab {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 4px 4px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--v-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .2s, background-color .25s;
+}
+.pb-tab::before, .pb-tab::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 2px;
+}
+.pb-tab::before { background: var(--v-track); }
+.pb-tab::after {
+  background: var(--v-tone);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.pb-tab:hover { color: var(--v-ink); }
+.pb-tab.is-done { color: var(--v-sub); }
+.pb-tab.is-done::after { transform: scaleX(1); opacity: .5; }
+.pb-tab.is-current {
+  color: var(--v-ink);
+  font-weight: 800;
+  background: var(--v-tone-soft);
+}
+.pb-tab.is-current::after { transform: scaleX(1); opacity: 1; }
+.pb-tab.is-current.is-running::after { animation: pbFill var(--v-dur) linear both; }
+
+/* ===== PC ===== */
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+  .pb-stage { height: 122px; padding: 10px 14px 10px 17px; }
+  .st-top { flex-basis: 24px; height: 24px; }
+  .st-kicker { height: 24px; line-height: 24px; padding: 0 11px; }
+  .st-metric { font-size: 22px; line-height: 24px; }
+  .st-title { margin-top: 6px; }
+  .st-detail { margin-top: 4px; }
+  .pb-tabs { margin-top: 10px; gap: 6px; }
+}
+
+/* ===== motion (only while .is-anim / .is-swap) ===== */
+@keyframes pbFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pbRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pbMark { from { background-size: 0% 40%; } to { background-size: 100% 40%; } }
+@keyframes pbBarY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pbSlide { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes pbPop { 0% { opacity: 0; transform: scale(.7); } 70% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes pbFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.paper-board.is-anim .pb-meta { animation: pbFade 360ms ease-out both; }
+.paper-board.is-anim .pb-head { animation: pbRise 520ms 80ms cubic-bezier(.2,.8,.2,1) both; }
+.paper-board.is-anim .hl { animation: pbMark 620ms 420ms cubic-bezier(.6,0,.2,1) both; }
+.paper-board.is-anim .st-bar { animation: pbBarY 480ms 360ms cubic-bezier(.6,0,.2,1) both; }
+.paper-board.is-anim .st-in { animation: pbSlide 560ms 380ms cubic-bezier(.2,.8,.2,1) both; }
+.paper-board.is-anim .st-metric { animation: pbPop 520ms 620ms cubic-bezier(.2,.8,.2,1) both; }
+.paper-board.is-anim .pb-tab { animation: pbRise 380ms calc(560ms + var(--v-i, 0) * 90ms) cubic-bezier(.2,.8,.2,1) both; }
+
+.paper-board .st-in.is-swap { animation: pbSlide 420ms cubic-bezier(.2,.8,.2,1) both; }
+.paper-board .st-in.is-swap .st-metric { animation: pbPop 460ms 90ms cubic-bezier(.2,.8,.2,1) both; }
+.paper-board .pb-stage.is-swap .st-bar { animation: pbBarY 380ms cubic-bezier(.6,0,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-board *, .paper-board *::before, .paper-board *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="pb-board"></div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "持株グループ 資金繰りの正体",
+  "source": "架空コングロマリット分析",
+  "headline": "本業黒字でも{{secondary:通信設備と子会社縛り}}で返済に追われる理由",
+  "palette": "navy",
+  "motion": true,
+  "chapters": [
+    {
+      "tab": "1. 稼ぎ",
+      "kicker": "本業は堅調",
+      "title": "ECモール・決済カードは毎年黒字",
+      "metric": "営業黒字",
+      "detail": "単体で見ればキャッシュを生む優良事業が土台にある。",
+      "tone": "primary"
+    },
+    {
+      "tab": "2. 出費",
+      "kicker": "巨額の先払い",
+      "title": "通信網投資で手元から先に現金流出",
+      "metric": "巨額設備",
+      "detail": "稼ぐスピードより基地局・開発費の支出が先に膨らむ。",
+      "tone": "secondary"
+    },
+    {
+      "tab": "3. 縛り",
+      "kicker": "使えない現金",
+      "title": "銀行・証券の預かり金は親に使えない",
+      "metric": "規制壁",
+      "detail": "連結上は大きく見えても、親会社の社債返済には回せない。",
+      "tone": "secondary"
+    },
+    {
+      "tab": "4. 結論",
+      "kicker": "構造の急所",
+      "title": "株売却や再編で親会社の現金を捻出",
+      "metric": "資本再編",
+      "detail": "議決権を過半未満に調整し、法的制約と資金確保を両立。",
+      "tone": "primary"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var STEP = 2200;
+  var INTRO = 1350;
+
+  var board = document.getElementById("pb-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var src = document.getElementById("orca-data");
+    data = JSON.parse((src && src.textContent) || "{}") || {};
+  } catch (e) { data = {}; }
+
+  /* ---- theme ---- */
+  var theme = data._resolvedTheme || data.theme;
+  var MAP = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft", track: "--v-track", muted: "--v-muted"
+  };
+  if (theme && typeof theme === "object") {
+    Object.keys(MAP).forEach(function (k) {
+      if (typeof theme[k] === "string" && theme[k]) board.style.setProperty(MAP[k], theme[k]);
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  var HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+  function applyTone(node, tone) {
+    var t = typeof tone === "string" ? tone.trim() : "";
+    var c, s;
+    if (HEX.test(t)) {
+      c = t; s = "color-mix(in srgb, " + t + " 14%, var(--v-card))";
+    } else if (t === "secondary" || t === "red") {
+      c = "var(--v-secondary)"; s = "var(--v-secondary-soft)";
+    } else if (t === "neutral") {
+      c = "var(--v-ink)"; s = "var(--v-tag-bg)";
+    } else {
+      c = "var(--v-primary)"; s = "var(--v-primary-soft)";
+    }
+    node.style.setProperty("--v-tone", c);
+    node.style.setProperty("--v-tone-soft", s);
+  }
+
+  var chapters = Array.isArray(data.chapters) ? data.chapters.slice(0, 5) : [];
+  if (!chapters.length) chapters = [{ tab: "1", kicker: "", title: "", detail: "" }];
+  var N = chapters.length;
+
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var motionOK = data.motion !== false && !reduce;
+
+  /* ---- header ---- */
+  var meta = el("div", "pb-meta");
+  if (data.tag) meta.appendChild(el("span", "pb-tag", data.tag));
+  meta.appendChild(el("span", "pb-src", data.source ? "出典｜" + data.source : ""));
+
+  var btnPause = el("button", "pb-btn pb-pause");
+  btnPause.type = "button";
+  var pIco = el("span", "pb-ico");
+  var pLbl = el("span", "pb-lbl");
+  btnPause.appendChild(pIco);
+  btnPause.appendChild(pLbl);
+
+  var btnReplay = el("button", "pb-btn pb-replay");
+  btnReplay.type = "button";
+  btnReplay.setAttribute("aria-label", "最初から再生");
+  btnReplay.appendChild(el("span", "pb-ico", "↻"));
+  btnReplay.appendChild(el("span", "pb-lbl", "再生"));
+
+  meta.appendChild(btnPause);
+  meta.appendChild(btnReplay);
+  board.appendChild(meta);
+
+  var head = el("h2", "pb-head");
+  var hs = typeof data.headline === "string" ? data.headline : "";
+  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var last = 0, m;
+  while ((m = re.exec(hs)) !== null) {
+    if (m.index > last) head.appendChild(document.createTextNode(hs.slice(last, m.index)));
+    var isP = m[1] === "primary" || m[1] === "blue";
+    head.appendChild(el("span", "hl " + (isP ? "hl-primary" : "hl-secondary"), m[2]));
+    last = re.lastIndex;
+  }
+  if (last < hs.length) head.appendChild(document.createTextNode(hs.slice(last)));
+  board.appendChild(head);
+
+  /* ---- stage ---- */
+  var stage = el("div", "pb-stage");
+  stage.id = "pb-stage-panel";
+  stage.setAttribute("role", "tabpanel");
+  stage.setAttribute("aria-live", "polite");
+  var bar = el("span", "st-bar");
+  bar.setAttribute("aria-hidden", "true");
+  var sIn = el("div", "st-in");
+  var sTop = el("div", "st-top");
+  var sKick = el("span", "st-kicker");
+  var sCount = el("span", "st-count");
+  var sMetric = el("span", "st-metric");
+  sTop.appendChild(sKick);
+  sTop.appendChild(sCount);
+  sTop.appendChild(sMetric);
+  var sTitle = el("p", "st-title");
+  var sDetail = el("p", "st-detail");
+  sIn.appendChild(sTop);
+  sIn.appendChild(sTitle);
+  sIn.appendChild(sDetail);
+  stage.appendChild(bar);
+  stage.appendChild(sIn);
+  board.appendChild(stage);
+
+  /* ---- tabs ---- */
+  var tabsWrap = el("div", "pb-tabs");
+  tabsWrap.setAttribute("role", "tablist");
+  tabsWrap.setAttribute("aria-label", "章");
+  tabsWrap.style.gridTemplateColumns = "repeat(" + N + ", minmax(0, 1fr))";
+  var tabs = chapters.map(function (c, i) {
+    var b = el("button", "pb-tab", c && c.tab != null ? c.tab : String(i + 1));
+    b.type = "button";
+    b.id = "pb-tab-" + i;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-controls", "pb-stage-panel");
+    b.style.setProperty("--v-i", String(i));
+    applyTone(b, c && c.tone);
+    b.addEventListener("click", function () { jump(i); });
+    b.addEventListener("keydown", function (ev) {
+      var k = ev.key, to = -1;
+      if (k === "ArrowRight") to = (i + 1) % N;
+      else if (k === "ArrowLeft") to = (i - 1 + N) % N;
+      else if (k === "Home") to = 0;
+      else if (k === "End") to = N - 1;
+      if (to >= 0) { ev.preventDefault(); jump(to); tabs[to].focus(); }
+    });
+    tabsWrap.appendChild(b);
+    return b;
+  });
+  board.appendChild(tabsWrap);
+
+  /* ---- state ---- */
+  var idx = 0, playing = false, timer = 0, introTimer = 0, started = false;
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+  function restartClass(node, cls) {
+    node.classList.remove(cls);
+    void node.offsetWidth;
+    node.classList.add(cls);
+  }
+
+  function updatePauseBtn() {
+    if (playing) {
+      pIco.textContent = "\u23F8\uFE0E";
+      pLbl.textContent = "一時停止";
+      btnPause.setAttribute("aria-label", "一時停止");
+    } else {
+      pIco.textContent = "\u25B6\uFE0E";
+      pLbl.textContent = "再開";
+      btnPause.setAttribute("aria-label", "再開");
+    }
+    btnPause.setAttribute("aria-pressed", playing ? "false" : "true");
+  }
+
+  function render(animate) {
+    var c = chapters[idx] || {};
+    applyTone(stage, c.tone);
+    sKick.textContent = c.kicker != null ? String(c.kicker) : "";
+    sKick.style.display = c.kicker ? "" : "none";
+    sCount.textContent = pad(idx + 1) + " / " + pad(N);
+    sMetric.textContent = c.metric != null ? String(c.metric) : "";
+    sMetric.style.display = c.metric ? "" : "none";
+    sTitle.textContent = c.title != null ? String(c.title) : "";
+    sDetail.textContent = c.detail != null ? String(c.detail) : "";
+    stage.setAttribute("aria-labelledby", "pb-tab-" + idx);
+
+    tabs.forEach(function (b, i) {
+      b.classList.toggle("is-done", i < idx);
+      b.classList.toggle("is-current", i === idx);
+      b.classList.remove("is-running");
+      b.setAttribute("aria-selected", i === idx ? "true" : "false");
+      b.tabIndex = i === idx ? 0 : -1;
+    });
+    if (playing && idx < N - 1 && motionOK) {
+      void tabs[idx].offsetWidth;
+      tabs[idx].classList.add("is-running");
+    }
+    if (animate && motionOK) {
+      restartClass(sIn, "is-swap");
+      restartClass(stage, "is-swap");
+    }
+    updatePauseBtn();
+  }
+
+  function clearTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
+
+  function schedule() {
+    clearTimer();
+    if (!playing) return;
+    if (idx >= N - 1) { playing = false; render(false); return; }
+    timer = setTimeout(function () {
+      timer = 0;
+      if (!playing) return;
+      idx = Math.min(idx + 1, N - 1);
+      if (idx >= N - 1) playing = false;
+      render(true);
+      schedule();
+    }, STEP);
+  }
+
+  function start(withIntro) {
+    clearTimer();
+    idx = 0;
+    playing = N > 1;
+    if (withIntro && motionOK) {
+      if (introTimer) clearTimeout(introTimer);
+      sIn.classList.remove("is-swap");
+      stage.classList.remove("is-swap");
+      restartClass(board, "is-anim");
+      introTimer = setTimeout(function () { board.classList.remove("is-anim"); introTimer = 0; }, INTRO);
+      render(false);
+    } else {
+      render(true);
+    }
+    schedule();
+  }
+
+  function jump(i) {
+    clearTimer();
+    playing = false;
+    var changed = i !== idx;
+    idx = i;
+    render(changed);
+  }
+
+  btnPause.addEventListener("click", function () {
+    if (playing) {
+      playing = false;
+      clearTimer();
+      render(false);
+    } else {
+      if (idx >= N - 1) { idx = 0; playing = N > 1; render(true); }
+      else { playing = true; render(false); }
+      schedule();
+    }
+  });
+  btnReplay.addEventListener("click", function () { started = true; start(true); });
+
+  /* initial static state: chapter 1 visible, final layout */
+  render(false);
+
+  if (!motionOK) return;
+
+  function kick() {
+    if (started) return;
+    started = true;
+    if (io) { try { io.disconnect(); } catch (e) {} }
+    start(true);
+  }
+  var io = null;
+  if ("IntersectionObserver" in window) {
+    io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) kick();
+    }, { threshold: 0.01 });
+    io.observe(board);
+  }
+  try {
+    var r = board.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (r.bottom > 0 && r.top < vh) kick();
+  } catch (e) {}
+  setTimeout(kick, 900);
+})();
+</script>
+</body>
+</html>

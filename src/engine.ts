@@ -1,0 +1,470 @@
+import type { JsonValue } from 'orca/host'
+import type { PaletteSpec, PluginSettingsState, ValidationResult } from './protocol'
+
+export const THEME_KEYS = [
+  'bg',
+  'card',
+  'ink',
+  'sub',
+  'line',
+  'tagBg',
+  'primary',
+  'primarySoft',
+  'secondary',
+  'secondarySoft',
+  'track',
+  'muted',
+] as const
+
+export const HEX_COLOR_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
+export const TEMPLATE_ID_RE = /^[a-z0-9][a-z0-9-]{1,47}$/
+export const ARCHIVE_FOLDER_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
+export const WINDOWS_RESERVED_RE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i
+export const MAX_HTML_BYTES = 512 * 1024
+export const MAX_PRESET_SAMPLE_BYTES = 64 * 1024
+export const MAX_PRESET_COUNT = 100
+export const MAX_IMPORT_BUNDLE_BYTES = 512 * 1024
+export const MAX_IMPORT_ITEMS = 50
+
+export const DEFAULT_SETTINGS: PluginSettingsState = {
+  defaultPalette: 'paper',
+  customPrimary: '',
+  customSecondary: '',
+  customBg: '',
+  motionEnabled: true,
+  archiveEnabled: true,
+  archiveFolderName: 'briefcard-files',
+  archiveIndexEnabled: true,
+}
+
+const RESERVED_IDS = new Set(['constructor', 'prototype', '__proto__', 'default', 'all'])
+const THEME_KEY_SET = new Set<string>(THEME_KEYS)
+
+function expandHex(hex: string): [number, number, number] | null {
+  const m = HEX_COLOR_RE.exec(hex.trim())
+  if (!m) return null
+  let h = m[1]
+  if (h.length === 3) {
+    h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]
+  }
+  return [
+    parseInt(h.slice(0, 2), 16),
+    parseInt(h.slice(2, 4), 16),
+    parseInt(h.slice(4, 6), 16),
+  ]
+}
+
+export function softenHex(fgHex: string, baseHex = '#FFFFFF', ratio = 0.14): string {
+  const fg = expandHex(fgHex)
+  const bg = expandHex(baseHex) || [255, 255, 255]
+  if (!fg) return '#E8F0FE'
+  const r = Math.round(fg[0] * ratio + bg[0] * (1 - ratio))
+  const g = Math.round(fg[1] * ratio + bg[1] * (1 - ratio))
+  const b = Math.round(fg[2] * ratio + bg[2] * (1 - ratio))
+  return (
+    '#' +
+    [r, g, b]
+      .map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase()
+  )
+}
+
+export function sanitizeHex(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  const trimmed = value.trim()
+  return HEX_COLOR_RE.test(trimmed) ? trimmed.toUpperCase() : ''
+}
+
+export function sanitizeThemeOverrides(raw: unknown): Record<string, string> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(raw)) {
+    if (!THEME_KEY_SET.has(k)) continue
+    const hex = sanitizeHex(v)
+    if (hex) out[k] = hex
+  }
+  return Object.keys(out).length > 0 ? out : undefined
+}
+
+export function isPlainObject(value: unknown): value is Record<string, JsonValue> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+export function sanitizeArchiveFolderName(value: unknown): string {
+  if (typeof value !== 'string') return 'briefcard-files'
+  const trimmed = value.trim()
+  if (
+    !trimmed ||
+    trimmed.includes('..') ||
+    !ARCHIVE_FOLDER_RE.test(trimmed) ||
+    WINDOWS_RESERVED_RE.test(trimmed)
+  ) {
+    return 'briefcard-files'
+  }
+  return trimmed
+}
+
+export function isValidArchiveFolderInput(value: string): boolean {
+  const trimmed = value.trim()
+  if (!trimmed) return true
+  return (
+    !trimmed.includes('..') &&
+    ARCHIVE_FOLDER_RE.test(trimmed) &&
+    !WINDOWS_RESERVED_RE.test(trimmed)
+  )
+}
+
+export function sanitizeSettings(
+  raw: Record<string, unknown> | null | undefined,
+  palettes: Record<string, Omit<PaletteSpec, 'id'>>,
+): PluginSettingsState {
+  const src = raw || {}
+  const candidatePalette =
+    typeof src.defaultPalette === 'string' && palettes[src.defaultPalette]
+      ? src.defaultPalette
+      : 'paper'
+  return {
+    defaultPalette: candidatePalette,
+    customPrimary: sanitizeHex(src.customPrimary),
+    customSecondary: sanitizeHex(src.customSecondary),
+    customBg: sanitizeHex(src.customBg),
+    motionEnabled: typeof src.motionEnabled === 'boolean' ? src.motionEnabled : true,
+    archiveEnabled: typeof src.archiveEnabled === 'boolean' ? src.archiveEnabled : true,
+    archiveFolderName: sanitizeArchiveFolderName(src.archiveFolderName),
+    archiveIndexEnabled:
+      typeof src.archiveIndexEnabled === 'boolean' ? src.archiveIndexEnabled : true,
+  }
+}
+
+export function resolveTheme(
+  palettes: Record<string, Omit<PaletteSpec, 'id'>>,
+  paletteId: string,
+  settings?: Partial<PluginSettingsState>,
+  dataTheme?: Record<string, unknown> | null,
+  presetTheme?: Record<string, unknown> | null,
+): Record<string, string> {
+  const base = palettes[paletteId] || palettes.paper || {}
+  const resolved: Record<string, string> = {}
+  for (const key of THEME_KEYS) {
+    const val = (base as Record<string, unknown>)[key]
+    if (typeof val === 'string' && val.trim()) {
+      resolved[key] = val.trim()
+    }
+  }
+
+  const cardBase = resolved.card || '#FFFFFF'
+  const sBg = sanitizeHex(settings?.customBg)
+  const sPrimary = sanitizeHex(settings?.customPrimary)
+  const sSecondary = sanitizeHex(settings?.customSecondary)
+
+  if (sBg) resolved.bg = sBg
+  if (sPrimary) {
+    resolved.primary = sPrimary
+    resolved.primarySoft = softenHex(sPrimary, cardBase, 0.14)
+  }
+  if (sSecondary) {
+    resolved.secondary = sSecondary
+    resolved.secondarySoft = softenHex(sSecondary, cardBase, 0.14)
+  }
+
+  for (const layer of [presetTheme, dataTheme]) {
+    if (!layer || typeof layer !== 'object' || Array.isArray(layer)) continue
+    const explicitPrimarySoft = sanitizeHex(layer.primarySoft)
+    const explicitSecondarySoft = sanitizeHex(layer.secondarySoft)
+    for (const key of THEME_KEYS) {
+      const hex = sanitizeHex(layer[key])
+      if (hex) {
+        resolved[key] = hex
+      }
+    }
+    const nextCard = resolved.card || '#FFFFFF'
+    if (sanitizeHex(layer.primary) && !explicitPrimarySoft) {
+      resolved.primarySoft = softenHex(resolved.primary, nextCard, 0.14)
+    }
+    if (sanitizeHex(layer.secondary) && !explicitSecondarySoft) {
+      resolved.secondarySoft = softenHex(resolved.secondary, nextCard, 0.14)
+    }
+  }
+  return resolved
+}
+
+export function stripHighlightMarkup(str: string): string {
+  return String(str || '').replace(/\{\{(?:primary|secondary|blue|red|neutral):([^}]+)\}\}/g, '$1')
+}
+
+export function escapeHtmlText(str: string): string {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
+export function renderTemplateHtml(
+  templateHtml: string,
+  inputData: Record<string, JsonValue>,
+  palettes: Record<string, Omit<PaletteSpec, 'id'>>,
+  options: {
+    palette?: string
+    presetPalette?: string
+    presetTheme?: Record<string, string>
+    motion?: boolean
+    settings?: Partial<PluginSettingsState>
+  } = {},
+): { html: string; palette: string; bytes: number } {
+  const data: Record<string, JsonValue> = JSON.parse(JSON.stringify(inputData || {}))
+  const requestedPalette =
+    (options.palette && palettes[options.palette] ? options.palette : null) ||
+    (options.presetPalette && palettes[options.presetPalette] ? options.presetPalette : null) ||
+    (options.settings?.defaultPalette && palettes[options.settings.defaultPalette]
+      ? options.settings.defaultPalette
+      : null) ||
+    (typeof data.palette === 'string' && palettes[data.palette] ? data.palette : null) ||
+    'paper'
+
+  data.palette = requestedPalette
+  if (typeof options.motion === 'boolean') {
+    data.motion = options.motion
+  } else if (typeof data.motion !== 'boolean' && typeof options.settings?.motionEnabled === 'boolean') {
+    data.motion = options.settings.motionEnabled
+  }
+
+  const rawTheme = isPlainObject(data.theme) ? (data.theme as Record<string, unknown>) : null
+  const cleanTheme = sanitizeThemeOverrides(rawTheme)
+  if (cleanTheme) {
+    data.theme = cleanTheme
+  } else {
+    delete data.theme
+  }
+  data._resolvedTheme = resolveTheme(
+    palettes,
+    requestedPalette,
+    options.settings,
+    cleanTheme,
+    options.presetTheme,
+  )
+
+  const dataRegex =
+    /(<script\s+id=["']orca-data["']\s+type=["']application\/json["'][^>]*>)([\s\S]*?)(<\/script>)/i
+  if (!dataRegex.test(templateHtml)) {
+    throw new Error('Template missing <script id="orca-data" type="application/json"> block')
+  }
+
+  const safeJson = JSON.stringify(data).replace(/</g, '\\u003c')
+  let out = templateHtml.replace(dataRegex, (_, open, _old, close) => `${open}${safeJson}${close}`)
+
+  const titleRaw =
+    typeof data.title === 'string'
+      ? data.title
+      : typeof data.headline === 'string'
+        ? data.headline
+        : ''
+  const plainTitle = stripHighlightMarkup(titleRaw).replace(/[\r\n]+/g, ' ').trim()
+  if (plainTitle) {
+    out = out.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtmlText(plainTitle)}</title>`)
+  }
+
+  const bytes = new TextEncoder().encode(out).length
+  if (bytes >= MAX_HTML_BYTES) {
+    throw new Error(`Rendered HTML (${bytes} bytes) exceeds 512KB Orca limit`)
+  }
+
+  return { html: out, palette: requestedPalette, bytes }
+}
+
+export function validateCustomPreset(
+  input: {
+    id: string
+    name: string
+    baseTemplateId: string
+    defaultPalette?: string
+    theme?: unknown
+    sampleData: unknown
+    html?: unknown
+    editingId?: string
+  },
+  builtInIds: Set<string>,
+  palettes: Record<string, Omit<PaletteSpec, 'id'>>,
+  customIds: Set<string> = new Set(),
+): ValidationResult {
+  const errors: string[] = []
+  const warnings: string[] = []
+
+  const id = String(input.id || '').trim()
+  if (!TEMPLATE_ID_RE.test(id)) {
+    errors.push('IDは半角小文字英数字とハイフン（2〜48文字、先頭は英数字）で指定してください。')
+  } else if (RESERVED_IDS.has(id) || WINDOWS_RESERVED_RE.test(id)) {
+    errors.push(`ID "${id}" は予約語のため使用できません。`)
+  } else if (builtInIds.has(id)) {
+    errors.push(`ID "${id}" は公式内蔵テンプレートと重複しています。別のIDを指定してください。`)
+  } else if (customIds.has(id) && id !== input.editingId) {
+    errors.push(`ID "${id}" のプリセットはすでに存在します。`)
+  }
+
+  const name = String(input.name || '').trim()
+  if (!name || name.length > 64) {
+    errors.push('表示名（1〜64文字）を入力してください。')
+  }
+
+  if (typeof input.html === 'string' && input.html.trim()) {
+    errors.push(
+      '安全のため任意HTMLの直接登録は無効です。baseTemplateId（内蔵38型）＋ sampleData（JSON）形式で登録してください。',
+    )
+  }
+
+  const baseId = String(input.baseTemplateId || '').trim()
+  if (!baseId || !builtInIds.has(baseId)) {
+    errors.push(`ベース型 "${baseId || '(未指定)'}" は内蔵38型に存在しません。`)
+  }
+
+  if (typeof input.defaultPalette === 'string' && input.defaultPalette.trim()) {
+    if (!palettes[input.defaultPalette.trim()]) {
+      errors.push(`カラーテーマ "${input.defaultPalette}" は未定義です。`)
+    }
+  }
+
+  if (input.theme !== undefined && input.theme !== null) {
+    if (!isPlainObject(input.theme)) {
+      errors.push('theme は { key: "#RRGGBB" } 形式のオブジェクトで指定してください。')
+    } else {
+      for (const [k, v] of Object.entries(input.theme)) {
+        if (!THEME_KEY_SET.has(k)) {
+          errors.push(`theme の未知キー "${k}" は使用できません。`)
+          break
+        }
+        if (v !== '' && (typeof v !== 'string' || !HEX_COLOR_RE.test(v.trim()))) {
+          errors.push(`theme.${k} は #RGB または #RRGGBB で指定してください。`)
+          break
+        }
+      }
+    }
+  }
+
+  let bytes = 0
+  if (!isPlainObject(input.sampleData)) {
+    errors.push('sampleData は配列や文字列ではなく JSON オブジェクトで指定してください。')
+  } else {
+    try {
+      const jsonStr = JSON.stringify(input.sampleData)
+      bytes = new TextEncoder().encode(jsonStr).length
+      if (bytes > MAX_PRESET_SAMPLE_BYTES) {
+        errors.push(`sampleData サイズ（${bytes} bytes）が上限（64KB）を超えています。`)
+      }
+      if (typeof input.sampleData.headline !== 'string' && typeof input.sampleData.title !== 'string') {
+        warnings.push('sampleData に headline（または title）を含めると見出しが明瞭になります。')
+      }
+    } catch {
+      errors.push('sampleData を JSON に変換できませんでした。')
+    }
+  }
+
+  return { valid: errors.length === 0, errors, warnings, bytes }
+}
+
+export function buildChatPrompt(
+  tpl: { id: string; name: string },
+  paletteId: string,
+  settings?: Partial<PluginSettingsState>,
+): string {
+  const palette = paletteId || settings?.defaultPalette || 'paper'
+  return `【BriefCard 図解指定】テンプレート「${tpl.id}（${tpl.name}）」を使い、カラーセット「${palette}」で今回の分析内容を図解化してください（get_visual_schemas → render_visual_template で純JSON差し替え出力）。`
+}
+
+const COMPACT_HINTS: Record<string, string> = {
+  '01-kpi-hero': 'KPI主役数値',
+  '02-rank-bars': '順位・シェア棒',
+  '03-bridge-delta': '増減ウォーターフォール',
+  '04-mix-breakdown': '100%構成比',
+  '05-trend-steps': '時点推移・折れ線',
+  '06-versus-compare': '2〜3社対比',
+  '07-before-after': '変革ビフォーアフター',
+  '08-funnel-drop': '歩留まりファネル',
+  '09-timeline-alert': '重要日程・期限',
+  '10-quadrant-map': '4象限マップ',
+  '11-tier-pricing': '料金プラン階段',
+  '12-score-card': '多軸スコア評価',
+  '13-flywheel-loop': '成長循環ループ',
+  '14-value-chain': '工程・価値連鎖',
+  '15-layer-stack': '階層アーキテクチャ',
+  '16-pillars-grid': '事業ポートフォリオ柱',
+  '17-pros-cons': '賛否・強気vs懐疑',
+  '18-reality-gap': '公称vs実態ギャップ',
+  '19-decision-tree': 'YES/NO判断分岐',
+  '20-risk-domino': 'リスク波及ドミノ',
+  '21-story-stepper': '紙芝居モーション',
+  '22-check-matrix': '○△×比較表',
+  '23-action-playbook': '優先度別打ち手',
+  '24-punch-quote': '結論パンチカード',
+  '25-positioning-bubble': '戦略バブル配置',
+  '26-swot-matrix': 'SWOT等2×2戦略',
+  '27-five-forces': '5フォース圧力',
+  '28-bcg-portfolio': 'PPM資金還流',
+  '29-strategy-canvas': '価値曲線比較',
+  '30-smart-table': '3幅可変比較表',
+  '31-driver-equation': 'KPI因数分解式',
+  '32-money-sankey': 'お金のサンキー流',
+  '33-roadmap-lanes': '並行ガント工程',
+  '34-runway-ladder': '資金繰り・返済の崖',
+  '35-sensitivity-tornado': '感応度トルネード',
+  '36-cohort-heatmap': 'コホート濃淡表',
+  '37-gap-trend': '2系列開き・逆転',
+  '38-target-pace': '目標進捗ブレット',
+}
+
+function shortMenuHint(tpl: { id: string; name: string; isCustom?: boolean }): string {
+  if (COMPACT_HINTS[tpl.id]) return COMPACT_HINTS[tpl.id]
+  const clean = tpl.name
+    .replace(/（[^）]*）/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .trim()
+  return clean.length > 14 ? clean.slice(0, 13) + '…' : clean
+}
+
+export function buildCompactCatalogMenu(
+  templates: { id: string; name: string; category: string; isCustom?: boolean }[],
+): string {
+  const customItems = templates.filter((t) => t.isCustom)
+  const builtIns = templates.filter((t) => !t.isCustom)
+
+  const grouped = new Map<string, typeof builtIns>()
+  for (const t of builtIns) {
+    const list = grouped.get(t.category) || []
+    list.push(t)
+    grouped.set(t.category, list)
+  }
+
+  const lines: string[] = [`[BriefCard 全${templates.length}型 選択メニュー]`]
+  for (const [cat, list] of grouped.entries()) {
+    const items = list.map((t) => `${t.id}(${shortMenuHint(t)})`).join(', ')
+    lines.push(`- ${cat}: ${items}`)
+  }
+  if (customItems.length > 0) {
+    const cStr = customItems.map((t) => `${t.id}(${shortMenuHint(t)})`).join(', ')
+    lines.push(`- ★プリセット(${customItems.length}): ${cStr}`)
+  }
+  return lines.join('\n')
+}
+
+export function buildLiteSkillMarkdown(
+  templates: { id: string; name: string; category: string; isCustom?: boolean }[],
+  defaultPalette = 'paper',
+): string {
+  const menu = buildCompactCatalogMenu(templates)
+  return `---
+name: briefcard-lite
+description: チャット内で数値・比較・戦略・工程などを図解化するときに使うBriefCard超軽量インデックス（全${templates.length}型）。MCPの get_visual_schemas → render_visual_template で純JSON一発描画し、明示指定された案件フォルダへ再利用コピーも自動保存する。
+---
+
+# BriefCard 超軽量ガイド（全${templates.length}型）
+
+現在のユーザー既定カラーセット: \`${defaultPalette}\`（色変更・カスタムHEX・自作プリセット・案件保存はBriefCard側が自動適用）。
+
+## 最短2手ワークフロー（0秒機械処理）
+1. 文章を構成する段階で下のメニューから適した型IDを1〜複数個ピンポイントで選び、\`get_visual_schemas({ templateIds: [...] })\` で必要なJSONフォーマットだけを1回で取得する。
+2. 取得した構造に沿ってデータ（\`headline\` 強調は \`{{primary:...}}\` / \`{{secondary:...}}\`、長文は \`{text, medium, short}\` 可変）を純JSONで組み立て、\`render_visual_template\`（複数は \`render_visual_batch\`）へ渡す。
+   - 案件・分析フォルダへ残したい場合のみ \`saveToDir\` にそのフォルダ絶対パスを渡すと \`<案件フォルダ>/briefcard-files/\` 配下へ再利用HTMLと一覧 \`index.html\` が保存される。
+3. 返却された \`::orca-visual{file="..." title="..."}\` 行を返信の単独行（コードブロック外）にそのまま貼る。
+
+${menu}
+`
+}

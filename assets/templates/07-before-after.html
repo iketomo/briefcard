@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 before-after</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+body {
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  overflow: hidden;
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 13px;
+}
+.paper-board * { box-sizing: border-box; }
+
+/* ---------- meta ---------- */
+.ba-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  min-width: 0;
+}
+.ba-tag {
+  flex: 0 1 auto;
+  max-width: 52%;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--v-tag-bg);
+  color: var(--v-ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 22px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ba-src {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 26px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ba-replay {
+  flex: 0 0 auto;
+  height: 26px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .2s ease, color .2s ease;
+}
+.ba-replay:hover { border-color: var(--v-ink); }
+.ba-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 1px; }
+.ba-replay[disabled] { opacity: .45; cursor: default; }
+
+/* ---------- headline ---------- */
+.ba-head {
+  margin: 6px 0 8px;
+  padding: 0 0 6px;
+  border-bottom: 2px solid var(--v-ink);
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--v-ink);
+}
+.ba-head-txt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ba-hl {
+  color: var(--v-tone);
+  background-image: linear-gradient(var(--v-tone-soft), var(--v-tone-soft));
+  background-repeat: no-repeat;
+  background-position: 0 90%;
+  background-size: 100% 42%;
+  padding: 0 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------- column captions ---------- */
+.ba-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+  column-gap: 4px;
+  align-items: center;
+  height: 20px;
+  margin-bottom: 4px;
+}
+.ba-cap {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--v-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ba-cap-after { color: var(--v-ink); }
+.ba-cap-mid {
+  height: 2px;
+  background: var(--v-track);
+  border-radius: 2px;
+}
+
+/* ---------- pairs ---------- */
+.ba-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ba-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.ba-lrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  min-width: 0;
+}
+.ba-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 18px;
+  color: var(--v-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ba-label::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 2px 0;
+  background: var(--v-tone);
+  vertical-align: middle;
+}
+.ba-delta, .ba-badge {
+  flex: 0 0 auto;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ba-delta {
+  background: var(--v-tone);
+  color: var(--v-card);
+  letter-spacing: 0.02em;
+}
+.ba-badge {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--v-ink);
+  color: var(--v-card);
+}
+.ba-cmp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+  column-gap: 4px;
+  align-items: stretch;
+}
+.ba-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.ba-before {
+  border: 1px solid var(--v-line);
+  background: rgba(17, 21, 30, 0.025);
+  color: var(--v-sub);
+  font-weight: 500;
+}
+.ba-after {
+  padding-left: 12px;
+  border: 1px solid var(--v-line);
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-weight: 800;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(17, 21, 30, 0.05);
+}
+.ba-after::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--v-tone);
+  transform-origin: 50% 100%;
+}
+.ba-txt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ba-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--v-tone);
+}
+.ba-arrow svg {
+  display: block;
+  width: 20px;
+  height: 14px;
+  overflow: visible;
+}
+.ba-arrow-line {
+  stroke-dasharray: 14;
+  stroke-dashoffset: 0;
+}
+
+/* ---------- density modes ---------- */
+.ba-n1 .ba-card { min-height: 112px; padding: 10px 12px; font-size: 15px; line-height: 1.4; }
+.ba-n1 .ba-after { padding-left: 16px; }
+.ba-n1 .ba-txt { -webkit-line-clamp: 4; }
+
+.ba-n3 .ba-cols { display: none; }
+.ba-n3 .ba-head { margin: 5px 0 6px; }
+.ba-n3 .ba-list { gap: 4px; }
+.ba-n3 .ba-row { gap: 1px; }
+.ba-n3 .ba-lrow { height: 16px; }
+.ba-n3 .ba-label,
+.ba-n3 .ba-delta,
+.ba-n3 .ba-badge { line-height: 16px; }
+.ba-n3 .ba-delta,
+.ba-n3 .ba-badge { height: 16px; }
+.ba-n3 .ba-card { min-height: 37px; padding: 2px 7px; line-height: 1.2; }
+.ba-n3 .ba-after { padding-left: 11px; }
+
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+  .ba-cmp, .ba-cols { column-gap: 8px; }
+  .ba-list { gap: 10px; }
+  .ba-row { gap: 4px; }
+  .ba-card { min-height: 48px; padding: 7px 12px; font-size: 14px; }
+  .ba-after { padding-left: 15px; }
+  .ba-n1 .ba-card { min-height: 120px; padding: 12px 16px; font-size: 17px; line-height: 1.4; }
+  .ba-n1 .ba-after { padding-left: 20px; }
+  .ba-n3 .ba-list { gap: 6px; }
+  .ba-n3 .ba-row { gap: 2px; }
+  .ba-n3 .ba-lrow { height: 17px; }
+  .ba-n3 .ba-label,
+  .ba-n3 .ba-delta,
+  .ba-n3 .ba-badge { line-height: 17px; }
+  .ba-n3 .ba-delta,
+  .ba-n3 .ba-badge { height: 17px; }
+  .ba-n3 .ba-card { min-height: 40px; padding: 4px 10px; line-height: 1.25; }
+  .ba-n3 .ba-after { padding-left: 14px; }
+}
+
+/* ---------- motion (only while .is-anim) ---------- */
+@keyframes baFade {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes baHl {
+  from { background-size: 0% 42%; }
+  to   { background-size: 100% 42%; }
+}
+@keyframes baDraw {
+  from { stroke-dashoffset: 14; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes baHead {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes baLight {
+  0%   { opacity: 0; transform: translateX(-12px); }
+  70%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes baBar {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+@keyframes baPop {
+  0%   { opacity: 0; transform: scale(.6); }
+  65%  { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.is-anim .ba-hl {
+  animation: baHl .55s cubic-bezier(.3,.7,.2,1) 120ms both;
+}
+.is-anim .ba-cap {
+  animation: baFade .35s ease-out 60ms both;
+}
+.is-anim .ba-label {
+  animation: baFade .38s cubic-bezier(.2,.7,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 120ms + 80ms);
+}
+.is-anim .ba-before {
+  animation: baFade .4s cubic-bezier(.2,.7,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 120ms + 120ms);
+}
+.is-anim .ba-arrow-line {
+  animation: baDraw .28s cubic-bezier(.4,0,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 120ms + 400ms);
+}
+.is-anim .ba-arrow-head {
+  animation: baHead .24s ease-out both;
+  animation-delay: calc(var(--v-i, 0) * 120ms + 560ms);
+}
+.is-anim .ba-after {
+  animation: baLight .4s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 120ms + 600ms);
+}
+.is-anim .ba-after::before {
+  animation: baBar .34s cubic-bezier(.3,.8,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 120ms + 700ms);
+}
+.is-anim .ba-delta,
+.is-anim .ba-badge {
+  transform-origin: 0 50%;
+  animation: baPop .32s cubic-bezier(.3,.8,.3,1.2) both;
+  animation-delay: calc(var(--v-i, 0) * 120ms + 800ms);
+}
+.is-anim .ba-badge { transform-origin: 100% 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .is-anim *, .is-anim *::before { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<script id="orca-data" type="application/json">
+{
+  "tag": "学習サービス事業転換",
+  "source": "架空モデル・戦略転換例",
+  "headline": "個人の{{neutral:薄利多売}}から{{primary:法人・役員伴走単価}}へ急旋回",
+  "palette": "paper",
+  "motion": true,
+  "badge": "単価・構造刷新",
+  "pairs": [
+    {
+      "label": "主力モデル",
+      "before": "個人年額・広告頼み",
+      "after": "法人向け役員伴走契約",
+      "delta": "高単価化",
+      "tone": "primary"
+    },
+    {
+      "label": "集客とリスク",
+      "before": "巨額広告費・長期縛り",
+      "after": "法人紹介・実績導線へ",
+      "delta": "CPA圧縮",
+      "tone": "secondary"
+    }
+  ]
+}
+</script>
+<div class="paper-board" id="ba-board"></div>
+<script>
+(function () {
+  "use strict";
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var board = document.getElementById("ba-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var src = document.getElementById("orca-data");
+    data = JSON.parse((src && src.textContent) || "{}") || {};
+  } catch (e) { data = {}; }
+  if (typeof data !== "object" || data === null) data = {};
+
+  function str(v) { return (v === null || v === undefined) ? "" : String(v); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  /* ---------- theme ---------- */
+  var theme = (data._resolvedTheme && typeof data._resolvedTheme === "object") ? data._resolvedTheme
+            : ((data.theme && typeof data.theme === "object") ? data.theme : null);
+  var MAP = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted"
+  };
+  if (theme) {
+    Object.keys(MAP).forEach(function (k) {
+      var v = theme[k];
+      if (typeof v === "string" && v.length < 120 && v.trim()) {
+        board.style.setProperty(MAP[k], v.trim());
+      }
+    });
+  }
+
+  /* ---------- tone ---------- */
+  var HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+  function applyTone(node, tone) {
+    var t = str(tone).trim();
+    var low = t.toLowerCase();
+    var c, s;
+    if (HEX.test(t)) {
+      c = t;
+      s = "color-mix(in srgb, " + t + " 14%, var(--v-card))";
+    } else if (low === "secondary" || low === "red") {
+      c = "var(--v-secondary)"; s = "var(--v-secondary-soft)";
+    } else if (low === "neutral") {
+      c = "var(--v-sub)"; s = "var(--v-tag-bg)";
+    } else {
+      c = "var(--v-primary)"; s = "var(--v-primary-soft)";
+    }
+    node.style.setProperty("--v-tone", c);
+    node.style.setProperty("--v-tone-soft", s);
+  }
+
+  /* ---------- headline parser ---------- */
+  function buildHeadline(target, text) {
+    var re = /\{\{\s*(primary|secondary|blue|red|neutral)\s*:([\s\S]*?)\}\}/g;
+    var last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) target.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var sp = el("span", "ba-hl", m[2]);
+      applyTone(sp, m[1]);
+      target.appendChild(sp);
+      last = re.lastIndex;
+    }
+    if (last < text.length) target.appendChild(document.createTextNode(text.slice(last)));
+  }
+
+  /* ---------- data ---------- */
+  var pairs = Array.isArray(data.pairs) ? data.pairs.filter(function (p) {
+    return p && typeof p === "object";
+  }).slice(0, 3) : [];
+  var n = Math.max(1, pairs.length);
+  board.classList.add("ba-n" + n);
+
+  /* ---------- meta ---------- */
+  var meta = el("div", "ba-meta");
+  if (str(data.tag)) meta.appendChild(el("span", "ba-tag", data.tag));
+  var srcEl = el("span", "ba-src", str(data.source) ? "出典｜" + str(data.source) : "");
+  meta.appendChild(srcEl);
+  var btn = el("button", "ba-replay", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  board.appendChild(meta);
+
+  /* ---------- headline ---------- */
+  var h = el("h2", "ba-head");
+  var ht = el("span", "ba-head-txt");
+  buildHeadline(ht, str(data.headline));
+  h.appendChild(ht);
+  board.appendChild(h);
+
+  /* ---------- captions ---------- */
+  var cols = el("div", "ba-cols");
+  cols.setAttribute("aria-hidden", "true");
+  cols.appendChild(el("span", "ba-cap", "BEFORE"));
+  cols.appendChild(el("span", "ba-cap-mid"));
+  cols.appendChild(el("span", "ba-cap ba-cap-after", "AFTER"));
+  board.appendChild(cols);
+
+  /* ---------- pairs ---------- */
+  var list = el("div", "ba-list");
+  pairs.forEach(function (p, i) {
+    var row = el("div", "ba-row");
+    row.style.setProperty("--v-i", String(i));
+    applyTone(row, p.tone);
+
+    var lrow = el("div", "ba-lrow");
+    lrow.appendChild(el("span", "ba-label", p.label));
+    if (str(p.delta)) lrow.appendChild(el("span", "ba-delta", p.delta));
+    if (i === 0 && str(data.badge)) lrow.appendChild(el("span", "ba-badge", data.badge));
+    row.appendChild(lrow);
+
+    var cmp = el("div", "ba-cmp");
+    var b = el("div", "ba-card ba-before");
+    b.setAttribute("aria-label", "Before");
+    b.appendChild(el("span", "ba-txt", p.before));
+    cmp.appendChild(b);
+
+    var ar = el("div", "ba-arrow");
+    ar.setAttribute("aria-hidden", "true");
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 20 14");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svg.setAttribute("focusable", "false");
+    var line = document.createElementNS(SVG_NS, "path");
+    line.setAttribute("d", "M2 7 H16");
+    line.setAttribute("class", "ba-arrow-line");
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "currentColor");
+    line.setAttribute("stroke-width", "2.2");
+    line.setAttribute("stroke-linecap", "round");
+    var head = document.createElementNS(SVG_NS, "path");
+    head.setAttribute("d", "M12.5 3 L17 7 L12.5 11");
+    head.setAttribute("class", "ba-arrow-head");
+    head.setAttribute("fill", "none");
+    head.setAttribute("stroke", "currentColor");
+    head.setAttribute("stroke-width", "2.2");
+    head.setAttribute("stroke-linecap", "round");
+    head.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(line);
+    svg.appendChild(head);
+    ar.appendChild(svg);
+    cmp.appendChild(ar);
+
+    var a = el("div", "ba-card ba-after");
+    a.setAttribute("aria-label", "After");
+    a.appendChild(el("span", "ba-txt", p.after));
+    cmp.appendChild(a);
+
+    row.appendChild(cmp);
+    list.appendChild(row);
+  });
+  board.appendChild(list);
+
+  /* ---------- motion ---------- */
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var motionOn = data.motion !== false && !reduce;
+  var timer = null;
+  var played = false;
+
+  function play() {
+    if (!motionOn) return;
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      board.classList.remove("is-anim");
+      timer = null;
+    }, 1500);
+  }
+  function autoPlay() {
+    if (played) return;
+    played = true;
+    play();
+  }
+
+  if (!motionOn) {
+    btn.disabled = true;
+  } else {
+    btn.addEventListener("click", function () { played = true; play(); });
+    var io = null;
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) {
+          autoPlay();
+          if (io) io.disconnect();
+        }
+      }, { threshold: 0.01 });
+      io.observe(board);
+    }
+    try {
+      var r = board.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (r.bottom > 0 && r.top < vh) autoPlay();
+    } catch (e) {}
+    setTimeout(autoPlay, 900);
+  }
+})();
+</script>
+</body>
+</html>

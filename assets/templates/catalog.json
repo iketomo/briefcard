@@ -1,0 +1,2422 @@
+{
+  "version": 4,
+  "updatedAt": "2026-12-14",
+  "palettesFile": "../palettes.json",
+  "palettes": [
+    {
+      "id": "paper",
+      "label": "上質紙（既定）"
+    },
+    {
+      "id": "navy",
+      "label": "濃紺ビジネス"
+    },
+    {
+      "id": "emerald",
+      "label": "成長グリーン"
+    },
+    {
+      "id": "warm",
+      "label": "ウォーム活気"
+    },
+    {
+      "id": "editorial",
+      "label": "経済誌・深緑×ワイン"
+    },
+    {
+      "id": "mono",
+      "label": "報道モノクロ＋赤"
+    }
+  ],
+  "templates": [
+    {
+      "id": "01-kpi-hero",
+      "name": "KPIヒーロー",
+      "category": "数値・財務",
+      "countRange": "heroes: 1〜4件 (+任意 baseline 1行)",
+      "defaultPalette": "navy",
+      "motion": true,
+      "description": "最重要KPI（1〜4項目）と補助指標を1ブロックで提示。スマホはスリム横行またはコンパクト2列で高さ300px前後を厳守。",
+      "sampleData": {
+        "tag": "NovaCloud Q3",
+        "source": "架空四半期決算",
+        "headline": "クラウド{{primary:倍増}}、広告{{secondary:鈍化}}、投資は年3千億",
+        "palette": "navy",
+        "motion": true,
+        "heroes": [
+          {
+            "label": "Cloud 成長",
+            "badge": "急拡大",
+            "prefix": "+",
+            "value": 103,
+            "suffix": "%",
+            "display": "+103%",
+            "note": "売上307億・益率36%",
+            "tone": "primary",
+            "barPct": 100
+          },
+          {
+            "label": "年間設備投資",
+            "badge": "過去最大",
+            "prefix": "約",
+            "value": 3000,
+            "suffix": "億",
+            "display": "約3,000億",
+            "note": "FCF ▲91億赤字",
+            "tone": "secondary",
+            "barPct": 86
+          },
+          {
+            "label": "主力広告売上",
+            "badge": "減速中",
+            "prefix": "+",
+            "value": 12,
+            "suffix": "%",
+            "display": "+12%",
+            "note": "前Q+17%から5pt低下",
+            "tone": "neutral",
+            "barPct": 35
+          }
+        ],
+        "baseline": {
+          "label": "AI基盤月間利用者",
+          "note": "対話導線へ誘導強化",
+          "value": "1,200万人"
+        }
+      }
+    },
+    {
+      "id": "02-rank-bars",
+      "name": "棒グラフ順位・シェア",
+      "category": "数値・財務",
+      "countRange": "items: 2〜6本",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "順位や市場シェアを棒グラフで比較。highlight指定項目を白カード＋極太バーで強調し、5〜6本時は自動でコンパクト行間へ最適化。",
+      "sampleData": {
+        "tag": "法人AI APIシェア",
+        "source": "架空市場推計モデル",
+        "headline": "法人予算は{{secondary:専業基盤Aが過半（55%）}}を占有",
+        "palette": "paper",
+        "motion": true,
+        "items": [
+          {
+            "name": "基盤モデルA（専業）",
+            "pct": 55,
+            "display": "55%",
+            "note": "開発・業務APIで圧倒的1位",
+            "tone": "secondary",
+            "highlight": true
+          },
+          {
+            "name": "基盤モデルB（汎用）",
+            "pct": 31,
+            "display": "31%",
+            "tone": "neutral"
+          },
+          {
+            "name": "基盤モデルC（検索系）",
+            "pct": 15,
+            "display": "9–21%",
+            "tone": "primary"
+          },
+          {
+            "name": "その他ベンダー",
+            "pct": 5,
+            "display": "約5%",
+            "tone": "neutral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "03-bridge-delta",
+      "name": "増減要因ブリッジ",
+      "category": "数値・財務",
+      "countRange": "steps: 3〜6段階",
+      "defaultPalette": "editorial",
+      "motion": true,
+      "description": "開始額からプラス・マイナス要因を経て最終手残りへ至るウォーターフォール図。1件あたりの収益解剖や増減利益の説明に最適。",
+      "sampleData": {
+        "tag": "サブスク会員単価解剖",
+        "source": "架空価格・広告CPA試算",
+        "headline": "年商が大きくても広告費で{{secondary:初年度手残りは2.5万円}}",
+        "palette": "editorial",
+        "motion": true,
+        "steps": [
+          {
+            "label": "年間契約売上",
+            "value": 24,
+            "display": "24.0万",
+            "type": "start"
+          },
+          {
+            "label": "獲得広告CPA",
+            "value": -16,
+            "display": "▲16.0万",
+            "type": "minus"
+          },
+          {
+            "label": "導入運営原価",
+            "value": -5.5,
+            "display": "▲5.5万",
+            "type": "minus"
+          },
+          {
+            "label": "初年度手残り",
+            "value": 2.5,
+            "display": "+2.5万",
+            "type": "total"
+          }
+        ]
+      }
+    },
+    {
+      "id": "04-mix-breakdown",
+      "name": "100%構成比・内訳バー",
+      "category": "数値・財務",
+      "countRange": "segments: 2〜5項目",
+      "defaultPalette": "emerald",
+      "motion": true,
+      "description": "売上・コスト・資金使途の構成比を極太の100%積み上げ横バー＋下段の内訳リストで直感的に提示。",
+      "sampleData": {
+        "tag": "NovaCloud Q3 売上構成",
+        "source": "架空企業 2026 Q3モデル",
+        "headline": "稼ぎ頭は既存広告だが{{secondary:クラウドが4分の1}}へ急拡大",
+        "palette": "emerald",
+        "motion": true,
+        "totalLabel": "Q3 合計売上",
+        "totalDisplay": "1,276億",
+        "segments": [
+          {
+            "label": "検索広告",
+            "pct": 52,
+            "display": "52%",
+            "note": "伸び率は+12%へ鈍化",
+            "tone": "primary"
+          },
+          {
+            "label": "クラウド基盤",
+            "pct": 24,
+            "display": "24%",
+            "note": "前年比+103%で急膨張",
+            "tone": "secondary"
+          },
+          {
+            "label": "動画メディア・他",
+            "pct": 24,
+            "display": "24%",
+            "note": "動画広告＋サブスク",
+            "tone": "neutral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "05-trend-steps",
+      "name": "推移ステップ（過去→今→予測）",
+      "category": "推移・変化",
+      "countRange": "points: 3〜5時点",
+      "defaultPalette": "navy",
+      "motion": true,
+      "description": "3〜5時点の伸びを比例カラムと滑らかな折れ線トレンドで可視化。転換点ハイライトとデルタバッジ付き。",
+      "sampleData": {
+        "tag": "NovaCloud 年間設備投資",
+        "source": "架空モデル 決算見通し",
+        "headline": "AIインフラ投資が{{secondary:2年で3.7倍}}の年3,000億円規模へ",
+        "palette": "navy",
+        "motion": true,
+        "deltaBadge": "2年で3.7倍",
+        "points": [
+          {
+            "period": "2024年",
+            "value": 800,
+            "display": "約800億",
+            "note": "AI基盤投資の序盤",
+            "tone": "neutral"
+          },
+          {
+            "period": "2025年",
+            "value": 1400,
+            "display": "約1,400億",
+            "note": "前年比1.7倍へ加速",
+            "tone": "primary"
+          },
+          {
+            "period": "2026年見込",
+            "value": 3000,
+            "display": "約3,000億",
+            "note": "現金収支が2期連続赤字",
+            "tone": "secondary",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "06-versus-compare",
+      "name": "2〜3社 構造対比",
+      "category": "比較・ポジショニング",
+      "countRange": "sides: 2〜3社 × points: 2〜4項目",
+      "defaultPalette": "warm",
+      "motion": true,
+      "description": "2〜3社の思想・戦略・制度の違いを特大キーワード＋要点リストで対比。スマホ幅では自動でタップ切替タブへ変形し高さ300px以内を維持。",
+      "sampleData": {
+        "tag": "法人AIの権限設計",
+        "source": "導入方式比較モデル",
+        "headline": "独立型は{{primary:白紙に足す}}、統合型は{{secondary:全部から絞る}}",
+        "palette": "warm",
+        "motion": true,
+        "sides": [
+          {
+            "name": "独立サンドボックス型",
+            "keyword": "白紙スタート",
+            "badge": "現場完結",
+            "tone": "primary",
+            "points": [
+              "初期権限ゼロ（何も見えない）",
+              "共有フォルダに1回招待するだけ",
+              "情報漏えいリスクが極めて低い"
+            ]
+          },
+          {
+            "name": "全社権限継承型",
+            "keyword": "全権限から制限",
+            "badge": "情シス前提",
+            "tone": "secondary",
+            "points": [
+              "社員の全閲覧権限をそのまま継承",
+              "導入前に大元の権限掃除が必須",
+              "管理コストと統制設計が重厚"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "07-before-after",
+      "name": "ビフォー・アフター変革",
+      "category": "推移・変化",
+      "countRange": "pairs: 1〜3組",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "旧モデルから新モデルへの構造転換をBefore→After＋変化倍率ピルで対比。",
+      "sampleData": {
+        "tag": "学習サービス事業転換",
+        "source": "架空モデル・戦略転換例",
+        "headline": "個人の{{neutral:薄利多売}}から{{primary:法人・役員伴走単価}}へ急旋回",
+        "palette": "paper",
+        "motion": true,
+        "badge": "単価・構造刷新",
+        "pairs": [
+          {
+            "label": "主力モデル",
+            "before": "個人年額・広告頼み",
+            "after": "法人向け役員伴走契約",
+            "delta": "高単価化",
+            "tone": "primary"
+          },
+          {
+            "label": "集客とリスク",
+            "before": "巨額広告費・長期縛り",
+            "after": "法人紹介・実績導線へ",
+            "delta": "CPA圧縮",
+            "tone": "secondary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "08-funnel-drop",
+      "name": "ファネル・歩留まり",
+      "category": "推移・変化",
+      "countRange": "stages: 3〜5段階",
+      "defaultPalette": "emerald",
+      "motion": true,
+      "description": "集客から成約・上位層までの絞り込み歩留まりを段階バーで可視化。",
+      "sampleData": {
+        "tag": "オンライン集客歩留まり",
+        "source": "架空ファネル推計モデル",
+        "headline": "無料登録を10万人集めても{{secondary:継続実践層は一握り}}",
+        "palette": "emerald",
+        "motion": true,
+        "stages": [
+          {
+            "label": "SNS・無料登録",
+            "pct": 100,
+            "display": "100,000人",
+            "rate": "100%",
+            "tone": "neutral"
+          },
+          {
+            "label": "無料説明会参加",
+            "pct": 42,
+            "display": "約1,200枠",
+            "rate": "参加枠",
+            "tone": "primary"
+          },
+          {
+            "label": "有料講座購入",
+            "pct": 22,
+            "display": "3〜4割想定",
+            "rate": "転換",
+            "tone": "primary"
+          },
+          {
+            "label": "上位実践層",
+            "pct": 9,
+            "display": "上位3〜5%",
+            "rate": "中核層",
+            "tone": "secondary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "09-timeline-alert",
+      "name": "タイムライン・重要日程",
+      "category": "推移・変化",
+      "countRange": "events: 3〜5件",
+      "defaultPalette": "mono",
+      "motion": true,
+      "description": "期限や制度変更の時系列と、最も警戒すべき1日（alert）を際立たせる日程図。",
+      "sampleData": {
+        "tag": "法人AI 2027年改定日程",
+        "source": "架空スケジュールモデル",
+        "headline": "本番の壁は{{secondary:2027年2月1日}}の拡張課金＋連携必須化",
+        "palette": "mono",
+        "motion": true,
+        "events": [
+          {
+            "date": "2027/1/31",
+            "title": "優遇上限おわり",
+            "note": "既存割引の終了",
+            "tone": "neutral"
+          },
+          {
+            "date": "2027/2/1",
+            "title": "拡張+$20/月＆連携必須",
+            "note": "未整理環境はコスト増",
+            "tone": "secondary",
+            "alert": true
+          },
+          {
+            "date": "2027/4/1",
+            "title": "API従量課金開始",
+            "note": "使った分だけ追加請求",
+            "tone": "primary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10-quadrant-map",
+      "name": "2軸ポジショニングマップ",
+      "category": "比較・ポジショニング",
+      "countRange": "points: 3〜7点",
+      "defaultPalette": "navy",
+      "motion": true,
+      "description": "4象限マトリクス上で自・競合の立ち位置と空白地帯を直感配置。",
+      "sampleData": {
+        "tag": "専門コミュニティ配置",
+        "source": "架空ポジショニング例",
+        "headline": "ゼミXは{{primary:高単価×実践者特化}}の空白地帯を独占",
+        "palette": "navy",
+        "motion": true,
+        "xAxis": {
+          "left": "初心者・一般視聴",
+          "right": "自ら動かす実践者"
+        },
+        "yAxis": {
+          "top": "高単価・伴走",
+          "bottom": "低価格・教材"
+        },
+        "points": [
+          {
+            "name": "一般オンライン講座",
+            "x": 22,
+            "y": 72,
+            "tone": "neutral"
+          },
+          {
+            "name": "無料・入門発信",
+            "x": 25,
+            "y": 22,
+            "tone": "neutral"
+          },
+          {
+            "name": "開発受託企業",
+            "x": 76,
+            "y": 30,
+            "tone": "secondary"
+          },
+          {
+            "name": "実践ゼミX（審査制）",
+            "x": 80,
+            "y": 82,
+            "tone": "primary",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "11-tier-pricing",
+      "name": "料金・プラン階段比較",
+      "category": "比較・ポジショニング",
+      "countRange": "tiers: 2〜4プラン",
+      "defaultPalette": "warm",
+      "motion": true,
+      "description": "2〜4価格帯の特徴比較。スマホ幅では自動タブ切替で300px以内を維持。",
+      "sampleData": {
+        "tag": "専門コミュニティ価格設計",
+        "source": "架空プラン構成比較",
+        "headline": "月額8.8万の{{primary:実践者限定枠}}と大衆型の決定的差",
+        "palette": "warm",
+        "motion": true,
+        "tiers": [
+          {
+            "name": "入門・大衆型",
+            "price": "月2〜3万円",
+            "note": "動画＋質問掲示板",
+            "tone": "neutral",
+            "features": [
+              "誰でも参加OK",
+              "既成ツール解説中心",
+              "会員数で稼ぐ構造"
+            ]
+          },
+          {
+            "name": "実践ゼミX（審査制）",
+            "price": "月8.8万円",
+            "badge": "主戦場",
+            "note": "6ヶ月一括52.8万円",
+            "tone": "primary",
+            "highlight": true,
+            "features": [
+              "自ら実装・運用する人限定",
+              "自作ワークフローを共有",
+              "約30名・高密度議論"
+            ]
+          },
+          {
+            "name": "法人伴走型",
+            "price": "月30万〜",
+            "note": "個別開発・顧問契約",
+            "tone": "secondary",
+            "features": [
+              "業務フロー直接設計",
+              "セキュリティ・権限統制",
+              "経営成果へ直結"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "12-score-card",
+      "name": "多軸スコア評価カード",
+      "category": "比較・ポジショニング",
+      "countRange": "axes: 3〜5軸 (+総合判定)",
+      "defaultPalette": "editorial",
+      "motion": true,
+      "description": "総合判定バッジ＋3〜5評価軸のスコアゲージで案件や事業の強弱を一覧化。",
+      "sampleData": {
+        "tag": "案件買収チェック評価",
+        "source": "財務・事業デューデリ基準",
+        "headline": "価格は下がっても{{secondary:赤字リスクと在庫過多}}で総合評価D",
+        "palette": "editorial",
+        "motion": true,
+        "gradeLabel": "総合判定",
+        "gradeValue": "D（見送り）",
+        "gradeTone": "secondary",
+        "axes": [
+          {
+            "label": "足元黒字の持続性",
+            "score": 20,
+            "display": "2 / 10",
+            "tone": "secondary"
+          },
+          {
+            "label": "在庫の換金性",
+            "score": 30,
+            "display": "3 / 10",
+            "tone": "secondary"
+          },
+          {
+            "label": "買収価格の割安感",
+            "score": 70,
+            "display": "7 / 10",
+            "tone": "primary"
+          },
+          {
+            "label": "固定費圧縮の余地",
+            "score": 40,
+            "display": "4 / 10",
+            "tone": "neutral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "13-flywheel-loop",
+      "name": "成長循環フライホイール",
+      "category": "構造・ビジネスモデル",
+      "countRange": "nodes: 3〜4ノード",
+      "defaultPalette": "emerald",
+      "motion": true,
+      "description": "実践や収益が次の成長を呼ぶ自己強化ループを中央コア＋循環矢印で描画。",
+      "sampleData": {
+        "tag": "実践知見の循環モデル",
+        "source": "架空ビジネス循環例",
+        "headline": "現場の実装が{{primary:ゼミ・講演・動画の原資}}に回る最強ループ",
+        "palette": "emerald",
+        "motion": true,
+        "centerLabel": "業務実装の一次体験",
+        "nodes": [
+          {
+            "step": "1",
+            "title": "自社・支援で実装",
+            "note": "生きた失敗と成功",
+            "tone": "primary"
+          },
+          {
+            "step": "2",
+            "title": "ゼミで裏話を共有",
+            "note": "実践者同士が深掘り",
+            "tone": "primary"
+          },
+          {
+            "step": "3",
+            "title": "書籍・講演・動画化",
+            "note": "知見を信用資産化",
+            "tone": "secondary"
+          },
+          {
+            "step": "4",
+            "title": "次の濃い案件・会員",
+            "note": "実践層だけが自然流入",
+            "tone": "primary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "14-value-chain",
+      "name": "バリューチェーン工程",
+      "category": "構造・ビジネスモデル",
+      "countRange": "steps: 3〜5工程",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "集客→収益化→固定費→手残りの価値連鎖を横フローと強調工程で整理。",
+      "sampleData": {
+        "tag": "小規模ストック型の低固定費",
+        "source": "架空事業構造モデル",
+        "headline": "営業・広告・事務所ゼロで{{primary:少人数運営に利益が直結}}",
+        "palette": "paper",
+        "motion": true,
+        "steps": [
+          {
+            "num": "1",
+            "title": "無料記事・動画",
+            "detail": "自然検索で集客",
+            "tone": "neutral"
+          },
+          {
+            "num": "2",
+            "title": "動画講座ストック",
+            "detail": "過去教材が自動販売",
+            "tone": "primary",
+            "highlight": true
+          },
+          {
+            "num": "3",
+            "title": "固定費極小化",
+            "detail": "正社員・事務所ゼロ",
+            "tone": "primary"
+          },
+          {
+            "num": "4",
+            "title": "高利益の手残り",
+            "detail": "市場変化への転用課題",
+            "tone": "secondary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "15-layer-stack",
+      "name": "レイヤー階層アーキテクチャ",
+      "category": "構造・ビジネスモデル",
+      "countRange": "layers: 3〜4層",
+      "defaultPalette": "navy",
+      "motion": true,
+      "description": "顧客体験・業務統合・基盤モデルなどの積み上げ構造と主戦場レイヤーを明示。",
+      "sampleData": {
+        "tag": "法人AI市場の3層構造",
+        "source": "構造分析整理",
+        "headline": "競争が激しいモデル層より{{primary:業務権限・ワークフロー層}}が厚い",
+        "palette": "navy",
+        "motion": true,
+        "layers": [
+          {
+            "tier": "上層｜顧客体験",
+            "name": "自社専用アプリ・Agent UI",
+            "note": "現場の使いやすさ",
+            "tone": "secondary"
+          },
+          {
+            "tier": "中層｜主戦場",
+            "name": "社内権限×業務フロー統合",
+            "note": "乗り換え障壁が最も高い",
+            "tone": "primary",
+            "highlight": true
+          },
+          {
+            "tier": "下層｜基盤LLM",
+            "name": "汎用基盤モデル群（API）",
+            "note": "価格競争とAPI乗換が進む",
+            "tone": "neutral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "16-pillars-grid",
+      "name": "事業ポートフォリオ柱",
+      "category": "構造・ビジネスモデル",
+      "countRange": "pillars: 2〜4柱",
+      "defaultPalette": "warm",
+      "motion": true,
+      "description": "金のなる木・成長柱・先行投資など複数事業の役割と数字を並べて対比。",
+      "sampleData": {
+        "tag": "NovaCloud 3本柱の役割",
+        "source": "架空企業 2026 Q3モデル",
+        "headline": "広告の稼ぎで{{secondary:AI巨額投資}}を賄い、{{primary:Cloudで倍増}}",
+        "palette": "warm",
+        "motion": true,
+        "pillars": [
+          {
+            "role": "金のなる木",
+            "name": "検索・動画広告",
+            "metric": "+12%",
+            "note": "依然最大だが鈍化中",
+            "tone": "neutral"
+          },
+          {
+            "role": "次の柱",
+            "name": "クラウド基盤",
+            "metric": "+103%",
+            "note": "利益率36%で急伸",
+            "tone": "primary",
+            "highlight": true
+          },
+          {
+            "role": "先行投資",
+            "name": "次世代AI基盤",
+            "metric": "年3,000億",
+            "note": "FCF赤字の最大要因",
+            "tone": "secondary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "17-pros-cons",
+      "name": "強気vs懐疑（2極対決）",
+      "category": "判断・分析・リスク",
+      "countRange": "pros/cons: 各2〜4項目",
+      "defaultPalette": "editorial",
+      "motion": true,
+      "description": "強気根拠と懐疑死角を2列対照。スマホ幅は2タブ切替で縦伸びを防止。",
+      "sampleData": {
+        "tag": "NovaCloud・強気vs懐疑",
+        "source": "架空Q3決算の対立視点",
+        "headline": "Cloud絶好調の裏で{{secondary:AI回答が自社広告を食う}}ジレンマ",
+        "palette": "editorial",
+        "motion": true,
+        "prosTitle": "強気派の根拠",
+        "prosTone": "primary",
+        "pros": [
+          "クラウド成長+103%・利益率36%へ急騰",
+          "利用者1,200万人＆自社半導体で原価安",
+          "独立権限サンドボックスが現場に強い"
+        ],
+        "consTitle": "懐疑派の死角",
+        "consTone": "secondary",
+        "cons": [
+          "AI回答普及で主力の検索広告が+12%へ鈍化",
+          "年3,000億投資で現金収支が2期連続赤字",
+          "法人API金額シェアは専業大手Aに大差"
+        ]
+      }
+    },
+    {
+      "id": "18-reality-gap",
+      "name": "表の数字vs実態ギャップ",
+      "category": "判断・分析・リスク",
+      "countRange": "gaps: 2〜3組",
+      "defaultPalette": "mono",
+      "motion": true,
+      "description": "公称値・額面売上の裏にある実質規模や実態を対比カードで暴く監査図。",
+      "sampleData": {
+        "tag": "SaaS稼働率監査",
+        "source": "架空モデル（社内ログ）",
+        "headline": "契約{{neutral:1,200ID（年1.4億）}}に対し、実稼働は{{secondary:4割未満}}",
+        "palette": "mono",
+        "motion": true,
+        "gaps": [
+          {
+            "label": "利用ID数",
+            "surface": "契約 1,200 ID",
+            "reality": "週次稼働 440 ID (37%)",
+            "tone": "secondary"
+          },
+          {
+            "label": "年間費用",
+            "surface": "予算枠 1.4億円",
+            "reality": "未稼働分 8,800万円",
+            "tone": "secondary"
+          },
+          {
+            "label": "定着部門",
+            "surface": "全12部門へ配布",
+            "reality": "継続活用は4部門のみ",
+            "tone": "primary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "19-decision-tree",
+      "name": "判断分岐チャート",
+      "category": "判断・分析・リスク",
+      "countRange": "branches: 2〜3分岐",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "前提条件のYES/NO分岐から最適な導入・意思決定先へ導く即断フロー。",
+      "sampleData": {
+        "tag": "社内AIツール選定チャート",
+        "source": "導入実務チェック",
+        "headline": "既存環境の整理状況で{{primary:選ぶべきAIが真っ二つ}}",
+        "palette": "paper",
+        "motion": true,
+        "question": "社内の共有フォルダ権限は完全に整理済みか？",
+        "branches": [
+          {
+            "condition": "YES（整理済み）",
+            "outcome": "全社統合型AI",
+            "note": "全社横断検索の恩恵が大きい",
+            "tone": "primary"
+          },
+          {
+            "condition": "NO（混在・未整理）",
+            "outcome": "独立権限サンドボックス型",
+            "note": "権限ゼロから安全に現場投入",
+            "tone": "secondary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "20-risk-domino",
+      "name": "リスク波及ドミノ",
+      "category": "判断・分析・リスク",
+      "countRange": "chain: 3〜4段階",
+      "defaultPalette": "mono",
+      "motion": true,
+      "description": "引き金から財務・事業への連鎖衝撃までを段階ドミノで追うリスク図。",
+      "sampleData": {
+        "tag": "AI投資赤字の波及経路",
+        "source": "架空財務ショック分析",
+        "headline": "広告減速が長引くと{{secondary:年3,000億投資が財務を直撃}}",
+        "palette": "mono",
+        "motion": true,
+        "chain": [
+          {
+            "step": "引き金",
+            "title": "AI回答で広告クリック減",
+            "tone": "neutral"
+          },
+          {
+            "step": "連鎖①",
+            "title": "年3,000億投資の回収遅延",
+            "tone": "primary"
+          },
+          {
+            "step": "連鎖②",
+            "title": "手元現金減・社債発行増",
+            "tone": "secondary"
+          },
+          {
+            "step": "最終衝撃",
+            "title": "減価償却費が利益を圧迫",
+            "tone": "secondary",
+            "impact": "要警戒"
+          }
+        ]
+      }
+    },
+    {
+      "id": "21-story-stepper",
+      "name": "紙芝居モーション",
+      "category": "ストーリー・要約・実務",
+      "countRange": "chapters: 3〜5章",
+      "defaultPalette": "navy",
+      "motion": true,
+      "description": "固定高さステージ上で自動紙芝居（最終章停止・章タップ・一時停止対応）。",
+      "sampleData": {
+        "tag": "持株グループ 資金繰りの正体",
+        "source": "架空コングロマリット分析",
+        "headline": "本業黒字でも{{secondary:通信設備と子会社縛り}}で返済に追われる理由",
+        "palette": "navy",
+        "motion": true,
+        "chapters": [
+          {
+            "tab": "1. 稼ぎ",
+            "kicker": "本業は堅調",
+            "title": "ECモール・決済カードは毎年黒字",
+            "metric": "営業黒字",
+            "detail": "単体で見ればキャッシュを生む優良事業が土台にある。",
+            "tone": "primary"
+          },
+          {
+            "tab": "2. 出費",
+            "kicker": "巨額の先払い",
+            "title": "通信網投資で手元から先に現金流出",
+            "metric": "巨額設備",
+            "detail": "稼ぐスピードより基地局・開発費の支出が先に膨らむ。",
+            "tone": "secondary"
+          },
+          {
+            "tab": "3. 縛り",
+            "kicker": "使えない現金",
+            "title": "銀行・証券の預かり金は親に使えない",
+            "metric": "規制壁",
+            "detail": "連結上は大きく見えても、親会社の社債返済には回せない。",
+            "tone": "secondary"
+          },
+          {
+            "tab": "4. 結論",
+            "kicker": "構造の急所",
+            "title": "株売却や再編で親会社の現金を捻出",
+            "metric": "資本再編",
+            "detail": "議決権を過半未満に調整し、法的制約と資金確保を両立。",
+            "tone": "primary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "22-check-matrix",
+      "name": "○△× 比較チェック",
+      "category": "ストーリー・要約・実務",
+      "countRange": "columns: 2〜3社 × rows: 3〜4行",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "tableタグ不使用の純CSSグリッドで○△×の適性評価を色バッジ整理。",
+      "sampleData": {
+        "tag": "AI導入3パターン比較",
+        "source": "実務適合性チェック",
+        "headline": "安全・手軽・安さの三拍子は{{primary:独立アカウント型}}が優位",
+        "palette": "paper",
+        "motion": true,
+        "columns": [
+          {
+            "name": "専用アカウント",
+            "tone": "primary",
+            "highlight": true
+          },
+          {
+            "name": "社員権限継承",
+            "tone": "secondary"
+          },
+          {
+            "name": "独自開発API",
+            "tone": "neutral"
+          }
+        ],
+        "rows": [
+          {
+            "label": "情報漏えい防止",
+            "values": [
+              "○",
+              "▲",
+              "○"
+            ]
+          },
+          {
+            "label": "初期導入の手軽さ",
+            "values": [
+              "○",
+              "×",
+              "×"
+            ]
+          },
+          {
+            "label": "部門横断の網羅性",
+            "values": [
+              "△",
+              "○",
+              "○"
+            ]
+          },
+          {
+            "label": "維持コストの軽さ",
+            "values": [
+              "○",
+              "△",
+              "×"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "23-action-playbook",
+      "name": "実践打ち手・アクション",
+      "category": "ストーリー・要約・実務",
+      "countRange": "actions: 2〜4項目",
+      "defaultPalette": "emerald",
+      "motion": true,
+      "description": "優先度バッジ付きで「何をやり・何をやらないか」の次手を整理。",
+      "sampleData": {
+        "tag": "専門ゼミ 会員獲得戦略",
+        "source": "架空モデルからの打ち手",
+        "headline": "広い集客をやめ{{primary:既課金・実践層の溜まり場}}へ直撃する",
+        "palette": "emerald",
+        "motion": true,
+        "actions": [
+          {
+            "priority": "最優先",
+            "title": "他講座卒業の実践層へ接続",
+            "detail": "基礎卒業後の「次の実装環境」需要を拾う",
+            "tone": "primary"
+          },
+          {
+            "priority": "実践",
+            "title": "自作ツール・設計図を先出し",
+            "detail": "一般解説ではなく動く仕組みで実践層を惹きつける",
+            "tone": "primary"
+          },
+          {
+            "priority": "回避",
+            "title": "初心者向けの誇大広告は打たない",
+            "detail": "コミュニティ密度と議論水準を守る",
+            "tone": "secondary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "24-punch-quote",
+      "name": "結論パンチカード",
+      "category": "ストーリー・要約・実務",
+      "countRange": "quote + facts: 0〜2点",
+      "defaultPalette": "editorial",
+      "motion": true,
+      "description": "構造分析の核心メッセージを特大引用＋裏付け指標1〜2点で焼き付ける要約図。",
+      "sampleData": {
+        "tag": "企業分析の核心メモ",
+        "source": "構造洞察サマリー",
+        "headline": "「売上の大きさ」ではなく{{secondary:誰の権限と誰の財布}}かを見る",
+        "palette": "editorial",
+        "motion": true,
+        "quote": "売上が立っていても、広告CPAで初年度が消える構造か、子会社の財布に縛られている構造かで、会社の実力はまったく別物になる。",
+        "facts": [
+          {
+            "label": "確認すべき数字",
+            "value": "初年度回収＆手残り現金",
+            "tone": "primary"
+          },
+          {
+            "label": "最大の罠",
+            "value": "見かけの売上・累計会員数",
+            "tone": "secondary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "25-positioning-bubble",
+      "name": "戦略ポジショニング・バブルマップ",
+      "category": "戦略フレームワーク・高機能表",
+      "countRange": "bubbles: 3〜7社",
+      "defaultPalette": "navy",
+      "motion": true,
+      "description": "規模(円面積)・空白地帯・移動矢印を同時可視化する3幅文字量可変ポジショニング図。",
+      "sampleData": {
+        "tag": "学習サービス・戦略マップ",
+        "source": "架空規模・単価構造推計",
+        "headline": "大手が{{secondary:経営者層へ移動}}する中、X社は{{primary:実践者特化の空白}}を守る",
+        "palette": "navy",
+        "motion": true,
+        "xAxis": {
+          "left": "初心者・動画視聴",
+          "right": "自らコード実装"
+        },
+        "yAxis": {
+          "top": "高単価・少数精鋭",
+          "bottom": "低価格・大量集客"
+        },
+        "whitespace": {
+          "x": 80,
+          "y": 80,
+          "label": "高単価×実践者の空白"
+        },
+        "bubbles": [
+          {
+            "name": "大手スクールA",
+            "short": "大手A",
+            "x": 28,
+            "y": 46,
+            "size": 92,
+            "scaleText": "推計30〜40億",
+            "tone": "secondary",
+            "shiftTo": {
+              "x": 58,
+              "y": 78
+            }
+          },
+          {
+            "name": "一般動画講座群",
+            "short": "一般講座",
+            "x": 22,
+            "y": 24,
+            "size": 45,
+            "scaleText": "1〜8億帯",
+            "tone": "neutral"
+          },
+          {
+            "name": "AI受託開発",
+            "short": "受託",
+            "x": 76,
+            "y": 34,
+            "size": 38,
+            "scaleText": "労働集約",
+            "tone": "neutral"
+          },
+          {
+            "name": "実践ゼミX",
+            "short": "ゼミX",
+            "x": 82,
+            "y": 82,
+            "size": 52,
+            "scaleText": "少人数精鋭",
+            "tone": "primary",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "26-swot-matrix",
+      "name": "2×2戦略マトリックス（SWOT等）",
+      "category": "戦略フレームワーク・高機能表",
+      "countRange": "quadrants: 4象限 × 2〜3項目",
+      "defaultPalette": "editorial",
+      "motion": true,
+      "description": "SWOT・アンゾフ等の4象限を折りたたみ/PCは2×2、スマホは自動タブ＆短縮文で表示。",
+      "sampleData": {
+        "tag": "NovaCloud SWOT分析",
+        "source": "架空企業 Q3・市場構造整理",
+        "headline": "強い{{primary:クラウド基盤と社内導線}}を、{{secondary:法人APIの遅れ}}が追う構図",
+        "palette": "editorial",
+        "motion": true,
+        "quadrants": [
+          {
+            "code": "S",
+            "title": "強み（Strength）",
+            "shortTitle": "S 強み",
+            "tone": "primary",
+            "highlight": true,
+            "items": [
+              {
+                "text": "Cloud売上+103%＆利益率36%へ急成長",
+                "medium": "Cloud +103%・益率36%",
+                "short": "Cloud倍増・高利益"
+              },
+              {
+                "text": "自社半導体による推論原価の圧倒的優位",
+                "medium": "独自チップで原価優位",
+                "short": "独自チップで原価安"
+              }
+            ]
+          },
+          {
+            "code": "W",
+            "title": "弱み（Weakness）",
+            "shortTitle": "W 弱み",
+            "tone": "secondary",
+            "items": [
+              {
+                "text": "AI回答普及で検索売上が+12%へ減速",
+                "medium": "検索売上が+12%へ鈍化",
+                "short": "検索広告が減速(+12%)"
+              },
+              {
+                "text": "年3,000億投資で現金収支が2期連続赤字",
+                "medium": "年3,000億投資で赤字",
+                "short": "巨額投資で現金赤字"
+              }
+            ]
+          },
+          {
+            "code": "O",
+            "title": "機会（Opportunity）",
+            "shortTitle": "O 機会",
+            "tone": "primary",
+            "items": [
+              {
+                "text": "グループウェア直結の白紙権限ツール",
+                "medium": "独立権限ツールの安全導入",
+                "short": "独立権限で安全導入"
+              },
+              {
+                "text": "AI基盤1,200万人からの法人有料化",
+                "medium": "1,200万人の法人課金化",
+                "short": "無料利用者の有料化"
+              }
+            ]
+          },
+          {
+            "code": "T",
+            "title": "脅威（Threat）",
+            "shortTitle": "T 脅威",
+            "tone": "neutral",
+            "items": [
+              {
+                "text": "法人API売上は専業大手A(55%)が独占",
+                "medium": "法人APIは大手A 55%独走",
+                "short": "法人APIは大手A独走"
+              },
+              {
+                "text": "対抗の巨額設備投資が利益率を圧迫",
+                "medium": "投資競争の償却負担増",
+                "short": "設備投資の償却重荷"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "27-five-forces",
+      "name": "5フォース・競争圧力マップ",
+      "category": "戦略フレームワーク・高機能表",
+      "countRange": "forces: 3〜5要因 (+総合判定)",
+      "defaultPalette": "mono",
+      "motion": true,
+      "description": "業界の収益性と防波堤の強さを5つの圧力ゲージと3幅可変メモで整理。",
+      "sampleData": {
+        "tag": "法人AI導入支援の5フォース",
+        "source": "架空業界構造分析",
+        "headline": "参入は容易だが{{primary:業務権限の実装力}}が唯一の強い防波堤",
+        "palette": "mono",
+        "motion": true,
+        "center": {
+          "label": "総合魅力度",
+          "verdict": "実践層特化なら高収益",
+          "tone": "primary"
+        },
+        "forces": [
+          {
+            "name": "新規参入の脅威",
+            "short": "新規参入",
+            "level": "high",
+            "levelText": "強い",
+            "score": 85,
+            "note": "ツール解説系スクールが乱立",
+            "shortNote": "解説系が乱立",
+            "tone": "secondary"
+          },
+          {
+            "name": "既存競合の激しさ",
+            "short": "既存競合",
+            "level": "high",
+            "levelText": "強い",
+            "score": 78,
+            "note": "受託・コンサルが価格競争",
+            "shortNote": "受託が価格競争",
+            "tone": "secondary"
+          },
+          {
+            "name": "代替品（AI自前化）",
+            "short": "代替脅威",
+            "level": "mid",
+            "levelText": "中",
+            "score": 60,
+            "note": "汎用AI進化で単純代行消滅",
+            "shortNote": "単純代行は消滅",
+            "tone": "neutral"
+          },
+          {
+            "name": "顧客の交渉力",
+            "short": "顧客交渉力",
+            "level": "mid",
+            "levelText": "中",
+            "score": 48,
+            "note": "実践知見を持つ人材が希少",
+            "shortNote": "実践者が希少",
+            "tone": "primary"
+          },
+          {
+            "name": "基盤AIへの依存",
+            "short": "基盤依存",
+            "level": "low",
+            "levelText": "管理可",
+            "score": 35,
+            "note": "マルチモデル併用で切替容易",
+            "shortNote": "複数AI併用可",
+            "tone": "primary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "28-bcg-portfolio",
+      "name": "PPM事業ポートフォリオ（資金還流付き）",
+      "category": "戦略フレームワーク・高機能表",
+      "countRange": "quadrants: 4象限 (+資金還流帯)",
+      "defaultPalette": "emerald",
+      "motion": true,
+      "description": "花形・金のなる木・育成・転換の4象限と稼ぎ→投資への資金還流を一望。",
+      "sampleData": {
+        "tag": "NovaCloud ポートフォリオ",
+        "source": "架空Q3構造",
+        "headline": "検索の{{primary:現金}}を、成長するCloudと{{secondary:年3,000億のAI}}へ還流",
+        "palette": "emerald",
+        "motion": true,
+        "flowLabel": "資金還流：広告黒字 → AI・Cloudへ年3千億",
+        "quadrants": [
+          {
+            "key": "star",
+            "badge": "花形",
+            "title": "高成長×高シェア",
+            "shortTitle": "花形",
+            "tone": "primary",
+            "items": [
+              {
+                "name": "クラウド基盤",
+                "short": "Cloud",
+                "metric": "+103%"
+              }
+            ]
+          },
+          {
+            "key": "question",
+            "badge": "育成・投資",
+            "title": "高成長×先行赤字",
+            "shortTitle": "投資枠",
+            "tone": "secondary",
+            "items": [
+              {
+                "name": "次世代AI基盤",
+                "short": "AI基盤",
+                "metric": "年3,000億"
+              }
+            ]
+          },
+          {
+            "key": "cashcow",
+            "badge": "金のなる木",
+            "title": "安定収益×巨額現金",
+            "shortTitle": "稼ぎ頭",
+            "tone": "primary",
+            "items": [
+              {
+                "name": "検索・動画広告",
+                "short": "検索広告",
+                "metric": "+12%"
+              }
+            ]
+          },
+          {
+            "key": "dog",
+            "badge": "構造転換",
+            "title": "旧枠・縮小調整",
+            "shortTitle": "転換",
+            "tone": "neutral",
+            "items": [
+              {
+                "name": "従来型検索クリック",
+                "short": "旧クリック",
+                "metric": "鈍化"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "29-strategy-canvas",
+      "name": "ブルーオーシャン戦略キャンバス",
+      "category": "戦略フレームワーク・高機能表",
+      "countRange": "factors: 4〜6軸 × series: 2〜3社",
+      "defaultPalette": "warm",
+      "motion": true,
+      "description": "競争軸ごとの提供価値の差を価値曲線で比較し、独自集中ポイントを鮮明化。",
+      "sampleData": {
+        "tag": "ブルーオーシャン戦略キャンバス",
+        "source": "提供価値の差別化比較例",
+        "headline": "大衆スクールが競う軸を捨て{{primary:実践密度と実装力}}へ一点集中",
+        "palette": "warm",
+        "motion": true,
+        "factors": [
+          {
+            "label": "広告宣伝費",
+            "short": "広告費"
+          },
+          {
+            "label": "会員数の広さ",
+            "short": "会員数"
+          },
+          {
+            "label": "参加単価",
+            "short": "単価"
+          },
+          {
+            "label": "実践者比率",
+            "short": "実践率"
+          },
+          {
+            "label": "実装コード共有",
+            "short": "実装共有"
+          }
+        ],
+        "series": [
+          {
+            "name": "実践ゼミX",
+            "short": "ゼミX",
+            "tone": "primary",
+            "highlight": true,
+            "values": [
+              10,
+              18,
+              88,
+              96,
+              95
+            ]
+          },
+          {
+            "name": "大衆スクール群",
+            "short": "大衆型",
+            "tone": "secondary",
+            "values": [
+              92,
+              90,
+              48,
+              22,
+              18
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "30-smart-table",
+      "name": "3幅文字量可変・モダン比較表",
+      "category": "戦略フレームワーク・高機能表",
+      "countRange": "columns: 3〜5列 × rows: 3〜5行",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "tableタグ不使用の純CSS比較表。スマホ(short)→折りたたみ(medium)→PC(text)へ文字量が自動可変。",
+      "sampleData": {
+        "tag": "社内AI基盤 4方式比較",
+        "source": "架空アーキ評価モデル",
+        "headline": "導入初期費よりも{{primary:権限統制の軽さと年額コスト}}で差がつく",
+        "palette": "paper",
+        "motion": true,
+        "columns": [
+          {
+            "key": "org",
+            "label": "導入方式",
+            "short": "方式",
+            "align": "left",
+            "weight": 1.3
+          },
+          {
+            "key": "rev",
+            "label": "想定年額",
+            "short": "年額",
+            "align": "right",
+            "weight": 1
+          },
+          {
+            "key": "model",
+            "label": "権限・運用設計",
+            "short": "設計",
+            "align": "left",
+            "weight": 1.4
+          },
+          {
+            "key": "margin",
+            "label": "導入負荷",
+            "short": "負荷",
+            "align": "center",
+            "weight": 0.9
+          }
+        ],
+        "rows": [
+          {
+            "highlight": true,
+            "tone": "primary",
+            "cells": {
+              "org": {
+                "text": "専用サンドボックス型",
+                "medium": "独立型",
+                "short": "独立"
+              },
+              "rev": {
+                "text": "約360万円/年",
+                "medium": "360万円",
+                "short": "360万"
+              },
+              "model": {
+                "text": "白紙権限スタート（即導入可）",
+                "medium": "白紙権限・即導入",
+                "short": "白紙権限"
+              },
+              "margin": {
+                "text": "極小",
+                "badge": "極小",
+                "tone": "primary"
+              }
+            }
+          },
+          {
+            "cells": {
+              "org": {
+                "text": "マネージドSaaS型",
+                "medium": "SaaS型",
+                "short": "SaaS"
+              },
+              "rev": {
+                "text": "約600万円/年",
+                "medium": "600万円",
+                "short": "600万"
+              },
+              "model": {
+                "text": "部署単位で段階接続",
+                "medium": "部署別・段階接続",
+                "short": "段階接続"
+              },
+              "margin": {
+                "text": "小",
+                "badge": "小",
+                "tone": "primary"
+              }
+            }
+          },
+          {
+            "cells": {
+              "org": {
+                "text": "全社権限統合型",
+                "medium": "全社統合",
+                "short": "統合"
+              },
+              "rev": {
+                "text": "約1,200万円/年",
+                "medium": "1,200万円",
+                "short": "1,200万"
+              },
+              "model": {
+                "text": "社内ACL掃除・情シス前提",
+                "medium": "ACL整理が必要",
+                "short": "ACL整理"
+              },
+              "margin": {
+                "text": "中",
+                "badge": "中",
+                "tone": "neutral"
+              }
+            }
+          },
+          {
+            "tone": "secondary",
+            "cells": {
+              "org": {
+                "text": "独自モデル自社構築",
+                "medium": "自社構築",
+                "short": "自前"
+              },
+              "rev": {
+                "text": "約3,600万円/年",
+                "medium": "3,600万円",
+                "short": "3,600万"
+              },
+              "model": {
+                "text": "GPU確保・専任保守が必要",
+                "medium": "専任保守が必須",
+                "short": "専任保守"
+              },
+              "margin": {
+                "text": "高",
+                "badge": "高",
+                "tone": "secondary"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "31-driver-equation",
+      "name": "KPI因数分解・ドライバー式",
+      "category": "数値・財務",
+      "countRange": "factors: 2〜4因子（×÷＋−対応）",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "目標KPIを「単価×粗利率÷解約率」などの数式ドライバーへ分解し、最重要レバーを強調表示。3幅文字量可変対応。",
+      "sampleData": {
+        "tag": "KPI因数分解",
+        "source": "SaaS収益モデル試算",
+        "headline": "LTV {{primary:200万円}} の急所は{{secondary:解約率4.0%}}の圧縮にある",
+        "palette": "paper",
+        "motion": true,
+        "result": {
+          "label": {
+            "text": "顧客生涯価値（LTV）",
+            "medium": "顧客LTV",
+            "short": "LTV"
+          },
+          "value": "200",
+          "unit": "万円",
+          "delta": "+18% YoY",
+          "tone": "primary"
+        },
+        "factors": [
+          {
+            "op": "",
+            "label": {
+              "text": "平均月額単価（ARPU）",
+              "medium": "月額単価",
+              "short": "単価"
+            },
+            "value": "10",
+            "unit": "万円",
+            "delta": "+5%",
+            "note": {
+              "text": "上位プラン移行で微増",
+              "medium": "上位移行で増",
+              "short": "微増"
+            },
+            "tone": "primary"
+          },
+          {
+            "op": "×",
+            "label": {
+              "text": "売上総利益率（粗利率）",
+              "medium": "粗利率",
+              "short": "粗利率"
+            },
+            "value": "80",
+            "unit": "%",
+            "delta": "+2pt",
+            "note": {
+              "text": "推論最適化で原価圧縮",
+              "medium": "推論原価圧縮",
+              "short": "原価改善"
+            },
+            "tone": "primary"
+          },
+          {
+            "op": "÷",
+            "label": {
+              "text": "月次解約率（チャーン）",
+              "medium": "月次解約率",
+              "short": "解約率"
+            },
+            "value": "4.0",
+            "unit": "%",
+            "delta": "急所",
+            "highlight": true,
+            "tone": "secondary",
+            "note": {
+              "text": "1pt下げるとLTV+67万",
+              "medium": "1pt改善で+67万",
+              "short": "最重要"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "32-money-sankey",
+      "name": "お金・量の流れ（サンキー帯図）",
+      "category": "数値・財務",
+      "countRange": "left: 2〜4 × right: 2〜4（links: 最大8本）",
+      "defaultPalette": "editorial",
+      "motion": true,
+      "description": "収入元や予算から原価・投資・利益への合流・分岐を帯幅で可視化する2列サンキー図。タップで経路内訳を表示。",
+      "sampleData": {
+        "tag": "P&L 資金フロー",
+        "source": "AIクラウド事業 損益解剖",
+        "headline": "売上100億円から{{secondary:GPU・R&Dに62億}}を投じ{{primary:営業益22億}}を残す",
+        "palette": "editorial",
+        "motion": true,
+        "unit": "億円",
+        "leftTitle": {
+          "text": "収入チャネル",
+          "medium": "収入元",
+          "short": "収入"
+        },
+        "rightTitle": {
+          "text": "配分・手残り",
+          "medium": "配分先",
+          "short": "配分"
+        },
+        "left": [
+          {
+            "id": "ent",
+            "label": {
+              "text": "法人直販",
+              "medium": "法人直販",
+              "short": "法人"
+            },
+            "value": 65,
+            "tone": "primary"
+          },
+          {
+            "id": "partner",
+            "label": {
+              "text": "パートナー経由",
+              "medium": "代理店",
+              "short": "代理店"
+            },
+            "value": 35,
+            "tone": "neutral"
+          }
+        ],
+        "right": [
+          {
+            "id": "gpu",
+            "label": {
+              "text": "GPU・インフラ原価",
+              "medium": "GPU原価",
+              "short": "原価"
+            },
+            "value": 38,
+            "tone": "secondary"
+          },
+          {
+            "id": "rd",
+            "label": {
+              "text": "モデル研究開発(R&D)",
+              "medium": "R&D費",
+              "short": "R&D"
+            },
+            "value": 24,
+            "tone": "secondary"
+          },
+          {
+            "id": "sga",
+            "label": {
+              "text": "営業・管理費",
+              "medium": "販管費",
+              "short": "販管費"
+            },
+            "value": 16,
+            "tone": "neutral"
+          },
+          {
+            "id": "op",
+            "label": {
+              "text": "営業利益",
+              "medium": "営業益",
+              "short": "利益"
+            },
+            "value": 22,
+            "highlight": true,
+            "tone": "primary"
+          }
+        ],
+        "links": [
+          {
+            "from": "ent",
+            "to": "gpu",
+            "value": 24
+          },
+          {
+            "from": "ent",
+            "to": "rd",
+            "value": 16
+          },
+          {
+            "from": "ent",
+            "to": "sga",
+            "value": 9
+          },
+          {
+            "from": "ent",
+            "to": "op",
+            "value": 16,
+            "highlight": true
+          },
+          {
+            "from": "partner",
+            "to": "gpu",
+            "value": 14
+          },
+          {
+            "from": "partner",
+            "to": "rd",
+            "value": 8
+          },
+          {
+            "from": "partner",
+            "to": "sga",
+            "value": 7
+          },
+          {
+            "from": "partner",
+            "to": "op",
+            "value": 6,
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "33-roadmap-lanes",
+      "name": "並行ロードマップ・ガント",
+      "category": "推移・変化",
+      "countRange": "lanes: 2〜5 × columns: 4〜6列",
+      "defaultPalette": "navy",
+      "motion": true,
+      "description": "複数チーム・施策の並行期間、進捗状態（完了/進行/遅延/予定）、現在線、依存関係を1ブロックで可視化。",
+      "sampleData": {
+        "tag": "AIプロダクト工程",
+        "source": "2026年 開発ロードマップ",
+        "headline": "{{secondary:法務監査の遅延}}がQ3の{{primary:法人β公開}}のボトルネック",
+        "palette": "navy",
+        "motion": true,
+        "columns": [
+          {
+            "text": "Q1 基盤構築",
+            "medium": "Q1",
+            "short": "Q1"
+          },
+          {
+            "text": "Q2 安全検証",
+            "medium": "Q2",
+            "short": "Q2"
+          },
+          {
+            "text": "Q3 法人β",
+            "medium": "Q3",
+            "short": "Q3"
+          },
+          {
+            "text": "Q4 一般公開",
+            "medium": "Q4",
+            "short": "Q4"
+          }
+        ],
+        "today": 2.35,
+        "todayLabel": "現在",
+        "lanes": [
+          {
+            "id": "model",
+            "name": {
+              "text": "推論モデル開発",
+              "medium": "モデル",
+              "short": "モデル"
+            },
+            "start": 1,
+            "end": 2.4,
+            "status": "done",
+            "barText": {
+              "text": "学習・量子化完了",
+              "medium": "学習完了",
+              "short": "完了"
+            },
+            "note": {
+              "text": "予定通りQ2中盤で精度目標達成",
+              "medium": "Q2中盤に達成",
+              "short": "予定通り完了"
+            }
+          },
+          {
+            "id": "legal",
+            "name": {
+              "text": "法務・セキュリティ監査",
+              "medium": "法務監査",
+              "short": "監査"
+            },
+            "start": 1.6,
+            "end": 3.1,
+            "status": "late",
+            "highlight": true,
+            "after": "model",
+            "barText": {
+              "text": "SOC2再審査(+3週遅延)",
+              "medium": "再審査・遅延",
+              "short": "遅延中"
+            },
+            "note": {
+              "text": "外部監査の追加対応でQ3へズレ込み",
+              "medium": "外部監査で+3週遅れ",
+              "short": "+3週遅延（要注意）"
+            }
+          },
+          {
+            "id": "beta",
+            "name": {
+              "text": "法人先行βテスト",
+              "medium": "法人β",
+              "short": "法人β"
+            },
+            "start": 2.2,
+            "end": 3.6,
+            "status": "doing",
+            "after": "legal",
+            "barText": {
+              "text": "先行12社導入中",
+              "medium": "12社導入中",
+              "short": "導入中"
+            },
+            "note": {
+              "text": "法務完了待ちで契約切替が待機",
+              "medium": "監査完了待ち",
+              "short": "監査完了待ち"
+            }
+          },
+          {
+            "id": "ga",
+            "name": {
+              "text": "全社・一般公開(GA)",
+              "medium": "一般公開",
+              "short": "公開"
+            },
+            "start": 3.4,
+            "end": 4.9,
+            "status": "plan",
+            "milestone": true,
+            "after": "beta",
+            "barText": {
+              "text": "料金改定＋公開",
+              "medium": "公開予定",
+              "short": "公開◆"
+            },
+            "note": {
+              "text": "Q4初旬に一般提供開始予定",
+              "medium": "Q4初旬に開始予定",
+              "short": "Q4公開マイルストーン"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "34-runway-ladder",
+      "name": "資金余力・返済期限ラダー",
+      "category": "数値・財務",
+      "countRange": "periods: 3〜6期（積み上げ・累積モード対応）",
+      "defaultPalette": "mono",
+      "motion": true,
+      "description": "手元資金や融資枠ラインと期限別の償還・支出棒を重ね、資金が不足する「崖」を即座に特定。",
+      "sampleData": {
+        "tag": "償還・資金繰りラダー",
+        "source": "AIデータセンター社債・借入明細",
+        "headline": "手元資金{{primary:90億円}}に対し{{secondary:28年の115億償還}}で25億の崖",
+        "palette": "mono",
+        "motion": true,
+        "unit": "億円",
+        "cumulative": false,
+        "available": {
+          "label": {
+            "text": "手元現金・預金",
+            "medium": "手元資金",
+            "short": "手元資金"
+          },
+          "value": 90
+        },
+        "facility": {
+          "label": {
+            "text": "融資枠込み上限",
+            "medium": "融資枠込",
+            "short": "融資枠込"
+          },
+          "value": 120
+        },
+        "runwayBadge": {
+          "text": "危険年：2028年 (▲25億)",
+          "medium": "崖：'28 (▲25億)",
+          "short": "崖 '28 (▲25億)"
+        },
+        "periods": [
+          {
+            "label": {
+              "text": "2026年",
+              "medium": "'26",
+              "short": "'26"
+            },
+            "stacks": [
+              {
+                "kind": "社債",
+                "value": 15,
+                "tone": "neutral"
+              },
+              {
+                "kind": "長期借入",
+                "value": 10,
+                "tone": "primary"
+              }
+            ]
+          },
+          {
+            "label": {
+              "text": "2027年",
+              "medium": "'27",
+              "short": "'27"
+            },
+            "stacks": [
+              {
+                "kind": "社債",
+                "value": 30,
+                "tone": "neutral"
+              },
+              {
+                "kind": "長期借入",
+                "value": 15,
+                "tone": "primary"
+              }
+            ]
+          },
+          {
+            "label": {
+              "text": "2028年",
+              "medium": "'28",
+              "short": "'28"
+            },
+            "highlight": true,
+            "cliffText": "崖 ▲25",
+            "stacks": [
+              {
+                "kind": "社債",
+                "value": 85,
+                "tone": "secondary"
+              },
+              {
+                "kind": "長期借入",
+                "value": 30,
+                "tone": "secondary"
+              }
+            ]
+          },
+          {
+            "label": {
+              "text": "2029年",
+              "medium": "'29",
+              "short": "'29"
+            },
+            "stacks": [
+              {
+                "kind": "社債",
+                "value": 45,
+                "tone": "neutral"
+              },
+              {
+                "kind": "長期借入",
+                "value": 25,
+                "tone": "primary"
+              }
+            ]
+          },
+          {
+            "label": {
+              "text": "2030年",
+              "medium": "'30",
+              "short": "'30"
+            },
+            "stacks": [
+              {
+                "kind": "社債",
+                "value": 35,
+                "tone": "neutral"
+              },
+              {
+                "kind": "長期借入",
+                "value": 20,
+                "tone": "primary"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "35-sensitivity-tornado",
+      "name": "感応度トルネード・3シナリオ",
+      "category": "判断・分析・リスク",
+      "countRange": "drivers: 3〜5要因＋3シナリオピル",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "各前提の振れ幅による損益影響を左右の両翼バーで順位づけ。費用増の逆相関も自動整理し弱気/基本/強気を切替可能。",
+      "sampleData": {
+        "tag": "感応度・3シナリオ",
+        "source": "AI推論事業 営業利益シミュレーション",
+        "headline": "利益50億円は{{primary:GPU稼働率}}の振れに最も敏感で最大±22億動く",
+        "palette": "paper",
+        "motion": true,
+        "metric": {
+          "label": {
+            "text": "営業利益",
+            "medium": "営業利益",
+            "short": "利益"
+          },
+          "base": 50,
+          "unit": "億円"
+        },
+        "scenarios": {
+          "bear": {
+            "label": "弱気",
+            "value": "19億"
+          },
+          "base": {
+            "label": "基本",
+            "value": "50億"
+          },
+          "bull": {
+            "label": "強気",
+            "value": "84億"
+          }
+        },
+        "drivers": [
+          {
+            "label": {
+              "text": "GPU稼働率 (±10pt)",
+              "medium": "GPU稼働率",
+              "short": "稼働率"
+            },
+            "assumption": {
+              "text": "65% 〜 85%",
+              "medium": "65〜85%",
+              "short": "±10pt"
+            },
+            "low": 28,
+            "high": 72,
+            "highlight": true
+          },
+          {
+            "label": {
+              "text": "API販売単価 (±10%)",
+              "medium": "API単価",
+              "short": "単価"
+            },
+            "assumption": {
+              "text": "標準比 ±10%",
+              "medium": "±10%",
+              "short": "±10%"
+            },
+            "low": 35,
+            "high": 65
+          },
+          {
+            "label": {
+              "text": "電力・冷却単価 (±15%)",
+              "medium": "電力単価",
+              "short": "電力費"
+            },
+            "assumption": {
+              "text": "単価↑で利益減",
+              "medium": "単価↑で減",
+              "short": "逆相関"
+            },
+            "low": 58,
+            "high": 42
+          },
+          {
+            "label": {
+              "text": "人件費・開発体制",
+              "medium": "人件費",
+              "short": "人件費"
+            },
+            "assumption": {
+              "text": "採用±10名",
+              "medium": "±10名",
+              "short": "±10名"
+            },
+            "low": 54,
+            "high": 46
+          }
+        ]
+      }
+    },
+    {
+      "id": "36-cohort-heatmap",
+      "name": "コホート・ヒートマップ表",
+      "category": "比較・ポジショニング",
+      "countRange": "rows: 3〜5行 × cols: 4〜6列",
+      "defaultPalette": "emerald",
+      "motion": true,
+      "description": "tableタグ不使用の純CSS濃淡ヒートマップ。未観測セル斜線やスマホ5列以上の前後半タブ切替に対応。",
+      "sampleData": {
+        "tag": "継続率コホート",
+        "source": "SaaS月額プラン 契約世代別",
+        "headline": "6月のオンボ刷新で{{primary:+3ヶ月継続率が58%→76%}}へ急改善",
+        "palette": "emerald",
+        "motion": true,
+        "unit": "%",
+        "scale": {
+          "min": 40,
+          "max": 100
+        },
+        "cols": [
+          {
+            "text": "初月",
+            "medium": "初月",
+            "short": "初月"
+          },
+          {
+            "text": "+1ヶ月",
+            "medium": "+1M",
+            "short": "+1"
+          },
+          {
+            "text": "+2ヶ月",
+            "medium": "+2M",
+            "short": "+2"
+          },
+          {
+            "text": "+3ヶ月",
+            "medium": "+3M",
+            "short": "+3"
+          },
+          {
+            "text": "+4ヶ月",
+            "medium": "+4M",
+            "short": "+4"
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "text": "2026年4月組",
+              "medium": "4月組",
+              "short": "4月"
+            },
+            "n": 110,
+            "values": [
+              100,
+              74,
+              63,
+              58,
+              55
+            ]
+          },
+          {
+            "label": {
+              "text": "2026年5月組",
+              "medium": "5月組",
+              "short": "5月"
+            },
+            "n": 135,
+            "values": [
+              100,
+              76,
+              65,
+              60,
+              null
+            ]
+          },
+          {
+            "label": {
+              "text": "2026年6月組",
+              "medium": "6月組",
+              "short": "6月"
+            },
+            "n": 160,
+            "highlight": true,
+            "values": [
+              100,
+              88,
+              81,
+              76,
+              null
+            ]
+          },
+          {
+            "label": {
+              "text": "2026年7月組",
+              "medium": "7月組",
+              "short": "7月"
+            },
+            "n": 185,
+            "highlight": true,
+            "values": [
+              100,
+              91,
+              84,
+              null,
+              null
+            ]
+          }
+        ],
+        "legendNote": {
+          "text": "濃いほど高継続 ／ 斜線＝未観測期間",
+          "medium": "濃＝高継続／斜線＝未経過",
+          "short": "濃＝高継続／斜線＝未"
+        }
+      }
+    },
+    {
+      "id": "37-gap-trend",
+      "name": "2系列の開き・逆転トレンド",
+      "category": "推移・変化",
+      "countRange": "periods: 4〜6時点 × series: 2系列",
+      "defaultPalette": "warm",
+      "motion": true,
+      "description": "同単位の2系列と区間ごとの優位色塗り（クロスオーバー）で、逆転タイミングと最新スプレッドを直感表示。",
+      "sampleData": {
+        "tag": "2系列ギャップ推移",
+        "source": "SaaS損益成長バランス",
+        "headline": "Q3で{{primary:売上伸び}}が{{secondary:費用伸び}}を逆転し差は+14ptへ拡大",
+        "palette": "warm",
+        "motion": true,
+        "unit": "%",
+        "gapUnit": "pt",
+        "periods": [
+          {
+            "text": "25年Q1",
+            "medium": "'25 Q1",
+            "short": "Q1"
+          },
+          {
+            "text": "25年Q2",
+            "medium": "'25 Q2",
+            "short": "Q2"
+          },
+          {
+            "text": "25年Q3",
+            "medium": "'25 Q3",
+            "short": "Q3"
+          },
+          {
+            "text": "25年Q4",
+            "medium": "'25 Q4",
+            "short": "Q4"
+          },
+          {
+            "text": "26年Q1",
+            "medium": "'26 Q1",
+            "short": "'26Q1"
+          }
+        ],
+        "series": [
+          {
+            "name": {
+              "text": "売上成長率",
+              "medium": "売上増",
+              "short": "売上"
+            },
+            "values": [
+              12,
+              16,
+              21,
+              25,
+              28
+            ],
+            "tone": "primary"
+          },
+          {
+            "name": {
+              "text": "費用成長率",
+              "medium": "費用増",
+              "short": "費用"
+            },
+            "values": [
+              22,
+              20,
+              18,
+              16,
+              14
+            ],
+            "tone": "secondary"
+          }
+        ],
+        "crossNote": {
+          "text": "Q3で逆転（参考補間）",
+          "medium": "Q3で逆転",
+          "short": "Q3逆転"
+        }
+      }
+    },
+    {
+      "id": "38-target-pace",
+      "name": "目標進捗・達成ペース（ブレットバー）",
+      "category": "数値・財務",
+      "countRange": "items: 2〜4指標",
+      "defaultPalette": "navy",
+      "motion": true,
+      "description": "実績・標準ペース線・目標100%・着地見込みをブレットバーに重ね、先行/順調/遅れを判定ピル付きで即断。",
+      "sampleData": {
+        "tag": "業績進捗ブレット",
+        "source": "2026年 2Q累計実績（標準ペース 50%）",
+        "headline": "利益進捗は{{primary:62%の大幅先行}}だが新規AI投資が{{secondary:38%へ遅れ}}",
+        "palette": "navy",
+        "motion": true,
+        "paceLabel": "2Q標準 50%",
+        "defaultPacePct": 50,
+        "items": [
+          {
+            "label": {
+              "text": "全社売上高",
+              "medium": "全社売上",
+              "short": "売上"
+            },
+            "actual": 54,
+            "target": 100,
+            "unit": "億円",
+            "pacePct": 50,
+            "forecastPct": 106,
+            "status": "ahead",
+            "note": {
+              "text": "既存SaaSの解約抑制で上振れ着地見込み",
+              "medium": "既存SaaS堅調で上振れ",
+              "short": "上振れペース"
+            }
+          },
+          {
+            "label": {
+              "text": "営業利益",
+              "medium": "営業利益",
+              "short": "利益"
+            },
+            "actual": 12.4,
+            "target": 20,
+            "unit": "億円",
+            "pacePct": 50,
+            "forecastPct": 115,
+            "status": "ahead",
+            "highlight": true,
+            "note": {
+              "text": "計画比+12pt先行、上方修正余地あり",
+              "medium": "計画比+12pt、上方修正余地",
+              "short": "+12pt大幅先行"
+            }
+          },
+          {
+            "label": {
+              "text": "新規AI事業ARR",
+              "medium": "新規AI ARR",
+              "short": "AI新規"
+            },
+            "actual": 3.8,
+            "target": 10,
+            "unit": "億円",
+            "pacePct": 50,
+            "forecastPct": 82,
+            "status": "behind",
+            "note": {
+              "text": "大型PoCの検収が3Qへ後ろ倒し",
+              "medium": "大型検収が3Qへずれ込み",
+              "short": "検収ずれ込み"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

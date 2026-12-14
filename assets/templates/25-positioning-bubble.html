@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25-positioning-bubble</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+body {
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+}
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.paper-board * { box-sizing: border-box; }
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+}
+
+/* ---------- adaptive text ---------- */
+.v-adapt .v-sm { display: inline; }
+.v-adapt .v-md, .v-adapt .v-lg { display: none; }
+@media (min-width: 480px) and (max-width: 679.98px) {
+  .v-adapt .v-md { display: inline; }
+  .v-adapt .v-sm, .v-adapt .v-lg { display: none; }
+}
+@media (min-width: 680px) {
+  .v-adapt .v-lg { display: inline; }
+  .v-adapt .v-sm, .v-adapt .v-md { display: none; }
+}
+
+/* ---------- header ---------- */
+.v-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  min-width: 0;
+}
+.v-tag {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 62%;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--v-tag-bg);
+  color: var(--v-ink);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-src {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--v-sub);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-replay {
+  flex: 0 0 auto;
+  margin-left: auto;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v-replay:hover { border-color: var(--v-ink); }
+.v-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 2px; }
+.v-replay[disabled] { opacity: 0.5; cursor: default; }
+
+.v-head {
+  margin: 2px 0 0;
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--v-ink);
+  border-bottom: 2px solid var(--v-ink);
+  padding-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.v-hl {
+  color: var(--v-hl-c);
+  background-image: linear-gradient(var(--v-hl-soft), var(--v-hl-soft));
+  background-repeat: no-repeat;
+  background-position: 0 90%;
+  background-size: 100% 40%;
+  padding: 0 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------- canvas ---------- */
+.v-canvas {
+  position: relative;
+  margin-top: 5px;
+  height: 164px;
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+@media (min-width: 480px) {
+  .v-canvas { height: 184px; }
+}
+.v-plot {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 8px;
+  bottom: 26px;
+}
+.v-xbase {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 24px;
+  height: 0;
+  border-top: 1px solid var(--v-track);
+}
+@media (min-width: 480px) {
+  .v-plot { left: 16px; right: 16px; top: 10px; bottom: 28px; }
+  .v-xbase { left: 14px; right: 14px; bottom: 26px; }
+}
+.v-ax-h {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 0;
+  border-top: 1.5px dashed var(--v-muted);
+  transform-origin: 50% 50%;
+}
+.v-ax-v {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 0;
+  border-left: 1.5px dashed var(--v-muted);
+  transform-origin: 50% 50%;
+}
+.v-axl {
+  position: absolute;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--v-sub);
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--v-card), 0 0 3px var(--v-card);
+}
+.v-axl .v-arw { color: var(--v-muted); font-weight: 700; }
+.v-ytop { top: 1px; right: calc(50% + 6px); }
+.v-ybot { bottom: 1px; left: calc(50% + 6px); }
+.v-xl { bottom: 4px; left: 10px; }
+.v-xr { bottom: 4px; right: 10px; }
+@media (min-width: 480px) {
+  .v-xl { bottom: 5px; left: 14px; }
+  .v-xr { bottom: 5px; right: 14px; }
+}
+
+.v-zone {
+  position: absolute;
+  border: 1.5px dashed var(--v-primary);
+  border-radius: 8px;
+  background: var(--v-primary-soft);
+  background: color-mix(in srgb, var(--v-primary) 6%, transparent);
+  transform-origin: 50% 50%;
+}
+.v-zone-lab {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 800;
+  color: var(--v-primary);
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--v-card), 0 0 3px var(--v-card);
+}
+
+.v-svg {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.v-node {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.v-bubble, .v-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--v-d);
+  height: var(--v-d);
+  margin: calc(var(--v-d) / -2) 0 0 calc(var(--v-d) / -2);
+  border-radius: 50%;
+  transform-origin: 50% 50%;
+}
+.v-bubble {
+  background: var(--v-tone-soft);
+  background: color-mix(in srgb, var(--v-tone) 20%, transparent);
+  border: 1.5px solid var(--v-tone);
+}
+.v-node.is-hl .v-bubble {
+  background: color-mix(in srgb, var(--v-tone) 30%, transparent);
+  border-width: 2px;
+  box-shadow: 0 0 0 2.5px var(--v-card), 0 0 0 4px var(--v-tone);
+}
+.v-ghost {
+  border: 1.5px dashed var(--v-tone);
+  background: transparent;
+  opacity: 0.85;
+}
+.v-lab {
+  position: absolute;
+  top: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--v-ink);
+  text-shadow: 0 0 2px var(--v-card), 0 0 2px var(--v-card), 0 0 4px var(--v-card);
+}
+.v-lab.is-r { left: calc(var(--v-d) / 2 + 5px); text-align: left; }
+.v-lab.is-l { right: calc(var(--v-d) / 2 + 5px); text-align: right; }
+.v-node.is-hl .v-lab.is-r { left: calc(var(--v-d) / 2 + 8px); }
+.v-node.is-hl .v-lab.is-l { right: calc(var(--v-d) / 2 + 8px); }
+.v-node:not(.v-k-neutral) .v-name { color: var(--v-tone); }
+.v-node.is-hl .v-name { font-weight: 800; }
+.v-scale {
+  display: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--v-sub);
+}
+@media (min-width: 680px) {
+  .v-scale { display: block; }
+}
+
+/* ---------- motion (only while .is-anim) ---------- */
+@keyframes v-growx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes v-growy { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v-zone { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+@keyframes v-pop {
+  0% { transform: scale(0.15); opacity: 0; }
+  50% { opacity: 1; }
+  72% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes v-ghost { from { opacity: 0; transform: scale(0.6); } to { opacity: 0.85; transform: scale(1); } }
+@keyframes v-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes v-hl { from { background-size: 0% 40%; } to { background-size: 100% 40%; } }
+
+.paper-board.is-anim .v-ax-h { animation: v-growx 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
+.paper-board.is-anim .v-ax-v { animation: v-growy 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0.04s both; }
+.paper-board.is-anim .v-axl { animation: v-fade 0.3s ease-out 0.16s both; }
+.paper-board.is-anim .v-xbase { animation: v-growx 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
+.paper-board.is-anim .v-zone { animation: v-zone 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.26s both; }
+.paper-board.is-anim .v-hl { animation: v-hl 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both; }
+.paper-board.is-anim .v-bubble { animation: v-pop 0.42s cubic-bezier(0.3, 0.7, 0.3, 1.2) var(--v-delay, 0s) both; }
+.paper-board.is-anim .v-lab { animation: v-fade 0.3s ease-out var(--v-ldelay, 0s) both; }
+.paper-board.is-anim .v-ghost { animation: v-ghost 0.3s ease-out var(--v-delay, 0s) both; }
+.paper-board.is-anim .v-reveal { animation: v-draw 0.34s cubic-bezier(0.3, 0.7, 0.2, 1) var(--v-delay, 0s) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-board.is-anim * { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board"></div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "学習サービス・戦略マップ",
+  "source": "架空規模・単価構造推計",
+  "headline": "大手が{{secondary:経営者層へ移動}}する中、X社は{{primary:実践者特化の空白}}を守る",
+  "palette": "navy",
+  "motion": true,
+  "xAxis": {
+    "left": "初心者・動画視聴",
+    "right": "自らコード実装"
+  },
+  "yAxis": {
+    "top": "高単価・少数精鋭",
+    "bottom": "低価格・大量集客"
+  },
+  "whitespace": {
+    "x": 80,
+    "y": 80,
+    "label": "高単価×実践者の空白"
+  },
+  "bubbles": [
+    {
+      "name": "大手スクールA",
+      "short": "大手A",
+      "x": 28,
+      "y": 46,
+      "size": 92,
+      "scaleText": "推計30〜40億",
+      "tone": "secondary",
+      "shiftTo": {
+        "x": 58,
+        "y": 78
+      }
+    },
+    {
+      "name": "一般動画講座群",
+      "short": "一般講座",
+      "x": 22,
+      "y": 24,
+      "size": 45,
+      "scaleText": "1〜8億帯",
+      "tone": "neutral"
+    },
+    {
+      "name": "AI受託開発",
+      "short": "受託",
+      "x": 76,
+      "y": 34,
+      "size": 38,
+      "scaleText": "労働集約",
+      "tone": "neutral"
+    },
+    {
+      "name": "実践ゼミX",
+      "short": "ゼミX",
+      "x": 82,
+      "y": 82,
+      "size": 52,
+      "scaleText": "少人数精鋭",
+      "tone": "primary",
+      "highlight": true
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var board = document.getElementById("v-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var raw = document.getElementById("orca-data");
+    data = JSON.parse((raw && raw.textContent) || "{}") || {};
+  } catch (e) { data = {}; }
+  if (typeof data !== "object" || data === null) data = {};
+
+  /* ---------- theme ---------- */
+  var THEME_MAP = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted"
+  };
+  var theme = data._resolvedTheme || data.theme;
+  if (theme && typeof theme === "object") {
+    Object.keys(THEME_MAP).forEach(function (k) {
+      var v = theme[k];
+      if (typeof v === "string" && v.trim()) board.style.setProperty(THEME_MAP[k], v.trim());
+    });
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function svgEl(tag, attrs) {
+    var n = document.createElementNS(SVGNS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    return n;
+  }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+  function clampN(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function str(v) { return v == null ? "" : String(v); }
+
+  var HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+  function resolveTone(t) {
+    t = typeof t === "string" ? t.trim() : "";
+    if (HEX.test(t)) return { c: t, soft: "color-mix(in srgb, " + t + " 14%, var(--v-card))", kind: "hex" };
+    if (t === "primary" || t === "blue") return { c: "var(--v-primary)", soft: "var(--v-primary-soft)", kind: "primary" };
+    if (t === "secondary" || t === "red") return { c: "var(--v-secondary)", soft: "var(--v-secondary-soft)", kind: "secondary" };
+    return { c: "var(--v-sub)", soft: "var(--v-tag-bg)", kind: "neutral" };
+  }
+
+  function cut(s, n) {
+    var a = Array.from(s);
+    return a.length > n ? a.slice(0, Math.max(1, n)).join("") + "…" : s;
+  }
+  function makeAdaptiveText(val, maxSm, maxMd) {
+    var text, medium, short;
+    if (val && typeof val === "object") {
+      text = str(val.text);
+      medium = val.medium;
+      short = val.short;
+    } else {
+      text = str(val);
+    }
+    var stripped = text.replace(/（[^）]*）|\([^)]*\)/g, "").replace(/\s+/g, " ").trim() || text;
+    if (short == null || str(short).trim() === "") short = cut(stripped, maxSm);
+    if (medium == null || str(medium).trim() === "") {
+      medium = Array.from(text).length > maxMd ? cut(stripped, maxMd) : text;
+    }
+    var wrap = el("span", "v-adapt");
+    wrap.appendChild(el("span", "v-sm", short));
+    wrap.appendChild(el("span", "v-md", medium));
+    wrap.appendChild(el("span", "v-lg", text));
+    return wrap;
+  }
+
+  function appendHeadline(target, s) {
+    var re = /\{\{(primary|secondary|blue|red|neutral):([^{}]*)\}\}/g;
+    var last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) target.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var sp = el("span", "v-hl", m[2]);
+      var tn = resolveTone(m[1]);
+      sp.style.setProperty("--v-hl-c", tn.kind === "neutral" ? "var(--v-ink)" : tn.c);
+      sp.style.setProperty("--v-hl-soft", tn.soft);
+      target.appendChild(sp);
+      last = re.lastIndex;
+    }
+    if (last < s.length) target.appendChild(document.createTextNode(s.slice(last)));
+  }
+
+  /* ---------- header ---------- */
+  var meta = el("div", "v-meta");
+  var tagText = str(data.tag);
+  if (tagText) { var tg = el("span", "v-tag", tagText); tg.title = tagText; meta.appendChild(tg); }
+  var srcText = str(data.source);
+  var src = el("span", "v-src", srcText ? "出典｜" + srcText : "");
+  if (srcText) src.title = "出典｜" + srcText;
+  meta.appendChild(src);
+  var btn = el("button", "v-replay", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  board.appendChild(meta);
+
+  var headStr = str(data.headline);
+  var head = el("h2", "v-head");
+  appendHeadline(head, headStr);
+  board.appendChild(head);
+
+  /* ---------- canvas ---------- */
+  var canvas = el("div", "v-canvas");
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", headStr.replace(/\{\{[a-z]+:([^{}]*)\}\}/g, "$1"));
+  var plot = el("div", "v-plot");
+  canvas.appendChild(el("div", "v-xbase"));
+  canvas.appendChild(plot);
+
+  plot.appendChild(el("div", "v-ax-h"));
+  plot.appendChild(el("div", "v-ax-v"));
+
+  var xAxis = data.xAxis && typeof data.xAxis === "object" ? data.xAxis : {};
+  var yAxis = data.yAxis && typeof data.yAxis === "object" ? data.yAxis : {};
+
+  function axisLabel(cls, val, arrow, arrowFirst) {
+    var d = el("div", "v-axl " + cls);
+    var a = el("span", "v-arw", arrow);
+    var t = makeAdaptiveText(val, 8, 14);
+    if (arrowFirst) { d.appendChild(a); d.appendChild(document.createTextNode(" ")); d.appendChild(t); }
+    else { d.appendChild(t); d.appendChild(document.createTextNode(" ")); d.appendChild(a); }
+    return d;
+  }
+  if (yAxis.top) plot.appendChild(axisLabel("v-ytop", yAxis.top, "↑", true));
+  if (yAxis.bottom) plot.appendChild(axisLabel("v-ybot", yAxis.bottom, "↓", true));
+  if (xAxis.left) canvas.appendChild(axisLabel("v-xl", xAxis.left, "←", true));
+  if (xAxis.right) canvas.appendChild(axisLabel("v-xr", xAxis.right, "→", false));
+
+  /* whitespace zone */
+  var ws = data.whitespace;
+  if (ws && typeof ws === "object" && isFinite(Number(ws.x)) && isFinite(Number(ws.y))) {
+    var wx = clampN(num(ws.x, 80), 0, 100), wy = clampN(num(ws.y, 80), 0, 100);
+    var W = 40, H = 46;
+    var zl = clampN(wx - W / 2, 1, 99 - W);
+    var zt = clampN((100 - wy) - H / 2, 1, 99 - H);
+    var zone = el("div", "v-zone");
+    zone.style.left = zl + "%";
+    zone.style.top = zt + "%";
+    zone.style.width = W + "%";
+    zone.style.height = H + "%";
+    if (ws.label) {
+      var zlab = el("div", "v-zone-lab");
+      zlab.appendChild(makeAdaptiveText(ws.label, 7, 14));
+      zone.appendChild(zlab);
+    }
+    plot.appendChild(zone);
+  }
+
+  /* svg layer */
+  var svg = svgEl("svg", { "class": "v-svg", "aria-hidden": "true", focusable: "false" });
+  var defs = svgEl("defs");
+  svg.appendChild(defs);
+  plot.appendChild(svg);
+
+  /* bubbles */
+  var list = (Array.isArray(data.bubbles) ? data.bubbles : [])
+    .filter(function (b) { return b && typeof b === "object"; })
+    .slice(0, 7);
+  var n = list.length;
+  var order = list.map(function (b, i) { return { i: i, s: clampN(num(b.size, 50), 20, 100) }; })
+    .sort(function (a, b) { return a.s - b.s || a.i - b.i; });
+  var rank = [];
+  order.forEach(function (o, r) { rank[o.i] = r; });
+  var BASE = 0.34;
+  var STEP = n > 1 ? Math.min(0.1, 0.36 / (n - 1)) : 0;
+  var lastPop = BASE + STEP * Math.max(0, n - 1);
+  var ARROW_AT = lastPop + 0.2;
+
+  var uid = "v" + Math.random().toString(36).slice(2, 8);
+  var arrows = [];
+  var ghostLayer = el("div");
+  ghostLayer.style.position = "absolute";
+  ghostLayer.style.left = "0"; ghostLayer.style.top = "0";
+  ghostLayer.style.width = "100%"; ghostLayer.style.height = "100%";
+  plot.appendChild(ghostLayer);
+
+  list.forEach(function (b, i) {
+    var x = clampN(num(b.x, 50), 0, 100);
+    var y = clampN(num(b.y, 50), 0, 100);
+    var s = clampN(num(b.size, 50), 20, 100);
+    var d = 22 + 32 * Math.sqrt((s - 20) / 80);
+    var dStr = "clamp(22px, " + (d * 0.25).toFixed(2) + "vw, " + d.toFixed(1) + "px)";
+    var tn = resolveTone(b.tone);
+    var delay = BASE + STEP * rank[i];
+
+    var node = el("div", "v-node v-k-" + tn.kind + (b.highlight ? " is-hl" : ""));
+    node.style.left = x + "%";
+    node.style.top = (100 - y) + "%";
+    node.style.setProperty("--v-d", dStr);
+    node.style.setProperty("--v-tone", tn.c);
+    node.style.setProperty("--v-tone-soft", tn.soft);
+    node.style.setProperty("--v-delay", delay.toFixed(2) + "s");
+    node.style.setProperty("--v-ldelay", (delay + 0.12).toFixed(2) + "s");
+
+    var bub = el("div", "v-bubble");
+    node.appendChild(bub);
+
+    var st = b.shiftTo && typeof b.shiftTo === "object" &&
+      isFinite(Number(b.shiftTo.x)) && isFinite(Number(b.shiftTo.y)) ? b.shiftTo : null;
+    var sx = st ? clampN(num(st.x, x), 0, 100) : null;
+    var sy = st ? clampN(num(st.y, y), 0, 100) : null;
+
+    var leftSide = x > 65 || (st && sx > x && x >= 22);
+    var lab = el("div", "v-lab " + (leftSide ? "is-l" : "is-r"));
+    var nameWrap = el("span", "v-name");
+    nameWrap.appendChild(makeAdaptiveText({ text: str(b.name), short: b.short }, 5, 12));
+    lab.appendChild(nameWrap);
+    if (b.scaleText) lab.appendChild(el("span", "v-scale", b.scaleText));
+    node.appendChild(lab);
+    plot.appendChild(node);
+
+    if (st) {
+      var gnode = el("div", "v-node v-k-" + tn.kind);
+      gnode.style.left = sx + "%";
+      gnode.style.top = (100 - sy) + "%";
+      gnode.style.setProperty("--v-d", dStr);
+      gnode.style.setProperty("--v-tone", tn.c);
+      gnode.style.setProperty("--v-delay", (ARROW_AT + 0.16).toFixed(2) + "s");
+      gnode.appendChild(el("div", "v-ghost"));
+      ghostLayer.appendChild(gnode);
+
+      var mid = uid + "-m" + i;
+      var mask = svgEl("mask", { id: mid, maskUnits: "userSpaceOnUse", x: "0", y: "0", width: "100", height: "100" });
+      var mline = svgEl("line", {
+        "class": "v-reveal", stroke: "#fff", "stroke-width": "16",
+        pathLength: "1", "stroke-dasharray": "1 1", fill: "none"
+      });
+      mline.style.setProperty("--v-delay", ARROW_AT.toFixed(2) + "s");
+      mask.appendChild(mline);
+      defs.appendChild(mask);
+
+      var g = svgEl("g", { mask: "url(#" + mid + ")" });
+      var line = svgEl("line", {
+        "stroke-width": "2", "stroke-dasharray": "5 4", "stroke-linecap": "round", fill: "none"
+      });
+      line.style.setProperty("stroke", tn.c);
+      var headP = svgEl("path", {});
+      headP.style.setProperty("fill", tn.c);
+      g.appendChild(line);
+      g.appendChild(headP);
+      svg.appendChild(g);
+
+      arrows.push({ x: x, y: y, sx: sx, sy: sy, bub: bub, hl: !!b.highlight, g: g, line: line, head: headP, mline: mline, mask: mask });
+    }
+  });
+
+  board.appendChild(canvas);
+
+  /* ---------- arrow layout (px) ---------- */
+  function f(v) { return v.toFixed(1); }
+  function layout() {
+    var w = plot.clientWidth, h = plot.clientHeight;
+    if (!w || !h) return;
+    svg.setAttribute("width", String(w));
+    svg.setAttribute("height", String(h));
+    arrows.forEach(function (a) {
+      var px = a.x / 100 * w, py = (1 - a.y / 100) * h;
+      var qx = a.sx / 100 * w, qy = (1 - a.sy / 100) * h;
+      var dx = qx - px, dy = qy - py;
+      var L = Math.sqrt(dx * dx + dy * dy);
+      var r = (a.bub.offsetWidth || 30) / 2;
+      if (L < 2 * r + 16) { a.g.style.display = "none"; return; }
+      a.g.style.display = "";
+      var ux = dx / L, uy = dy / L;
+      var s0x = px + ux * (r + (a.hl ? 7 : 4)), s0y = py + uy * (r + (a.hl ? 7 : 4));
+      var ex = qx - ux * (r + 4), ey = qy - uy * (r + 4);
+      a.mask.setAttribute("width", String(w));
+      a.mask.setAttribute("height", String(h));
+      a.mline.setAttribute("x1", f(s0x)); a.mline.setAttribute("y1", f(s0y));
+      a.mline.setAttribute("x2", f(ex)); a.mline.setAttribute("y2", f(ey));
+      a.line.setAttribute("x1", f(s0x)); a.line.setAttribute("y1", f(s0y));
+      a.line.setAttribute("x2", f(ex - ux * 6)); a.line.setAttribute("y2", f(ey - uy * 6));
+      var bx = ex - ux * 8.5, by = ey - uy * 8.5;
+      var nx = -uy * 4.8, ny = ux * 4.8;
+      a.head.setAttribute("d",
+        "M" + f(ex) + " " + f(ey) +
+        " L" + f(bx + nx) + " " + f(by + ny) +
+        " L" + f(bx - nx) + " " + f(by - ny) + " Z");
+    });
+  }
+  layout();
+  if (typeof ResizeObserver === "function") {
+    try { new ResizeObserver(function () { layout(); }).observe(plot); } catch (e) { /* noop */ }
+  }
+  window.addEventListener("resize", layout);
+
+  /* ---------- motion ---------- */
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { reduce = false; }
+  var motionOn = data.motion !== false && !reduce;
+  if (!motionOn) btn.disabled = true;
+
+  var timer = null;
+  var played = false;
+  function play() {
+    if (!motionOn) return;
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 1800);
+  }
+  function autoPlay() {
+    if (played) return;
+    played = true;
+    play();
+  }
+  btn.addEventListener("click", function () { played = true; play(); });
+
+  if (motionOn) {
+    var io = null;
+    if (typeof IntersectionObserver === "function") {
+      try {
+        io = new IntersectionObserver(function (entries) {
+          if (entries.some(function (e) { return e.isIntersecting; })) {
+            autoPlay();
+            if (io) io.disconnect();
+          }
+        }, { threshold: 0.01 });
+        io.observe(board);
+      } catch (e) { io = null; }
+    }
+    try {
+      var rc = board.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (rc.bottom > 0 && rc.top < vh) autoPlay();
+    } catch (e) { /* noop */ }
+    setTimeout(autoPlay, 900);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+# BriefCard for Orca (`v0.1.0`)
+
+Orcaチャット向けの検証済みインラインHTML図解 **38型** ＋ **6色カラーパレット** を同梱し、AIの超軽量選定からチャット描画・案件フォルダへの再利用保存（`briefcard-files/`＋一覧 `index.html`）まで完結できる、**完全オフライン・外部通信ゼロ・npm依存ゼロ**のOrcaプラグインです。
+
+> **English Summary**: BriefCard brings 38 verified responsive inline HTML visual templates (mobile 320px / foldable 540px / desktop 760px) and 6 curated color palettes into Orca Chat via a local MCP server (`briefcard`), sidebar gallery/settings panel, safe declarative JSON presets, and optional lightweight agent skill (`SKILL.lite.md`). 100% offline — zero external telemetry or network calls.
+
+## 主な機能
+
+1. **カラーセット＆カスタムHEX設定（即座に反映）**
+   - 6つの標準カラーセット（`paper` / `navy` / `emerald` / `warm` / `editorial` / `mono`）に加え、主色・強調色・紙面背景色のHEX上書きや無音モーションON/OFFを管理パネルからワンクリックで設定できます。
+2. **ライブギャラリー（アイコン一覧＋3幅自動切替プレビュー）**
+   - サイドバーから全38型＋自作プリセットを検索・カテゴリ絞り込みでき、スマホ（320px）・折りたたみ（540px）・PC（760px）の3幅でリアルタイムプレビュー、JSON・指示プロンプト・HTML保存が可能です。
+   - **ダークテーマ対策済み**：チャット背景が暗くても見やすい上質紙カード基調と、13px以上の読みやすいコントラストを全型で統一しています。
+3. **AIエージェント主導の自作プリセット追加（安全JSON方式）**
+   - 「自作プリセット」タブの依頼文をAIへ渡すだけで、検証済み内蔵38型をベースにした専用プリセット（ID・ベース型・色設定・サンプルJSONデータ）を生成・取り込みできます。任意HTML/スクリプトの追加や実行は行わない安全な設計です。
+4. **超軽量AI連携・ローカルMCPサーバー（`briefcard`）**
+   - MCP接続時に約1,150文字の軽量選定メニューを共有し、AIは `get_visual_schemas` → `render_visual_template` / `render_visual_batch` でJSONを差し替えるだけで描画できます。
+   - 起動時にMCP説明書を自動で読まないエージェント向けに、`SKILL.lite.md` をワンクリックで配置する初期セットアップも備えています。
+5. **案件フォルダへの明示保存（`briefcard-files/`）**
+   - `saveToDir` で保存先フォルダを明示指定したときだけ、`<案件フォルダ>/briefcard-files/` 配下に日付付きHTMLと一覧ページ `index.html`（iframe `sandbox` 隔離付き）を生成します。OSシステム領域・ユーザーホーム直下・隠し設定フォルダ・ボット管理ホームへの保存はブロックされます。
+6. **完全オフライン・端末内ローカル履歴のみ**
+   - Orcaプラグイン掲載ポリシーに完全準拠し、**外部サーバーへの送信・テレメトリ収集は一切行いません**。設定パネルでは端末内だけの利用回数を確認・リセットできます。
+
+## テンプレート一覧（全38型）
+
+- **数値・財務（8型）**：`01-kpi-hero`, `02-rank-bars`, `03-bridge-delta`, `04-mix-breakdown`, `31-driver-equation`, `32-money-sankey`, `34-runway-ladder`, `38-target-pace`
+- **推移・変化（6型）**：`05-trend-steps`, `07-before-after`, `08-funnel-drop`, `09-timeline-alert`, `33-roadmap-lanes`, `37-gap-trend`
+- **比較・ポジショニング（5型）**：`06-versus-compare`, `10-quadrant-map`, `11-tier-pricing`, `12-score-card`, `36-cohort-heatmap`
+- **構造・ビジネスモデル（4型）**：`13-flywheel-loop`, `14-value-chain`, `15-layer-stack`, `16-pillars-grid`
+- **判断・分析・リスク（5型）**：`17-pros-cons`, `18-reality-gap`, `19-decision-tree`, `20-risk-domino`, `35-sensitivity-tornado`
+- **ストーリー・要約・実務（4型）**：`21-story-stepper`, `22-check-matrix`, `23-action-playbook`, `24-punch-quote`
+- **戦略フレームワーク・高機能表（6型）**：`25-positioning-bubble`, `26-swot-matrix`, `27-five-forces`, `28-bcg-portfolio`, `29-strategy-canvas`, `30-smart-table`
+
+## 権限とファイルアクセス
+
+- **Orca権限**: `settings:own`（設定の読み書き）、`storage:own`（プリセット・お気に入り・端末内履歴の保存）、ローカルMCPサーバー登録（`briefcard`）、バックグラウンドワーカー（`trusted-worker`：OSユーザー権限で動作し、シークレットや外部通信にはアクセスしません）
+- **ファイル読み書き範囲**:
+  - プラグイン状態・MCP設定同期：`~/.config/briefcard-orca/` 配下（`runtime-state.json`, `SKILL.lite.md`, `mcp-usage.json`）
+  - 初期セットアップ／設定ボタン押下時のみ：`~/.gemini/config/skills/briefcard-lite/SKILL.md`
+  - チャット描画HTML：`ORCA_CHAT_SCRATCH_DIR` 配下のみ
+  - 再利用アーカイブ：`saveToDir` 明示指定時かつ安全な案件フォルダ配下のみ（`<案件フォルダ>/briefcard-files/`）
+
+## 開発・型チェック
+
+```bash
+orca plugin types .
+npx tsc -p . --noEmit
+orca plugin validate . --json
+orca plugin test . --json
+node --test mcp/server.test.mjs
+```
+
+> `.orca/types/` は `.gitignore` 対象のため、クローン直後に型チェックを行う場合は `orca plugin types .` を実行してください。
+
+## Author
+
+**Tomohiro Ikeda（いけとも）** — CEO, Workstyle Evolution Inc.（株式会社Workstyle Evolution 代表取締役）
+
+- 起業9社・うち4社をM&Aでイグジット後、企業100社以上へのAI導入・研修・顧問およびAIエージェント実装を支援
+- 著書『ChatGPT最強の仕事術』『Gemini 最強のAI仕事術』『Claude 最強のAI自動化術』など多数
+- YouTube「いけともch（チャンネル）」運営（登録者20万人超）
+
+## License
+
+MIT

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コホート・ヒートマップ表</title>
+<style>
+  html, body { margin: 0; padding: 0; background: var(--background, #ffffff); color: var(--foreground, #171717); }
+  body {
+    font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+    font-size: 14px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  .paper-board, .paper-board * { box-sizing: border-box; }
+
+  .paper-board {
+    --v-bg: #F6F5F0; --v-card: #FFFFFF; --v-ink: #11151E; --v-sub: #525968; --v-line: #DCD9CE;
+    --v-tag-bg: #E7E4DA; --v-primary: #1D4ED8; --v-primary-soft: #E8F0FE; --v-secondary: #C81E1E;
+    --v-secondary-soft: #FDECEC; --v-track: #E4E1D6; --v-muted: #989EAC;
+    --v-heat: var(--v-primary);
+    position: relative;
+    padding: 16px;
+    border-radius: var(--radius, 12px);
+    border: 1px solid rgba(17, 21, 30, 0.12);
+    overflow: hidden;
+    background: var(--v-bg);
+    color: var(--v-ink);
+    font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+    font-size: 14px;
+    min-width: 0;
+  }
+  @media (min-width: 480px) { .paper-board { padding: 18px 20px; } }
+
+  /* adaptive text */
+  .v-adapt .v-sm { display: inline; }
+  .v-adapt .v-md, .v-adapt .v-lg { display: none; }
+  @media (min-width: 480px) and (max-width: 679px) {
+    .v-adapt .v-md { display: inline; }
+    .v-adapt .v-sm, .v-adapt .v-lg { display: none; }
+  }
+  @media (min-width: 680px) {
+    .v-adapt .v-lg { display: inline; }
+    .v-adapt .v-sm, .v-adapt .v-md { display: none; }
+  }
+
+  /* meta */
+  .v-meta { display: flex; align-items: center; gap: 8px; height: 24px; margin-bottom: 4px; min-width: 0; }
+  .v-tag {
+    flex: 0 0 auto; font-size: 13px; font-weight: 700; line-height: 22px; height: 22px; padding: 0 9px;
+    border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); white-space: nowrap; min-width: 0;
+  }
+  .v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-replay {
+    flex: 0 0 auto; font-family: inherit; font-size: 13px; line-height: 20px; height: 24px; padding: 0 9px;
+    border: 1px solid var(--v-line); border-radius: 999px; background: var(--v-card); color: var(--v-sub);
+    cursor: pointer; white-space: nowrap; min-width: 0;
+  }
+  .v-replay:hover { color: var(--v-ink); }
+  .v-replay[hidden] { display: none; }
+
+  /* headline */
+  .v-head { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--v-line); min-width: 0; }
+  .v-headline {
+    margin: 0; font-size: clamp(16px, 3.8vw, 21px); line-height: 1.24; font-weight: 800; letter-spacing: 0.01em;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0;
+  }
+  .v-hl { color: var(--v-tone, var(--v-primary)); background: linear-gradient(transparent 64%, var(--v-tone-soft, var(--v-primary-soft)) 64%); font-variant-numeric: tabular-nums; }
+
+  /* grid */
+  .v-grid {
+    --v-k: 5; --v-lw: 48px; --v-hh: 24px; --v-rh: 28px;
+    display: grid;
+    grid-template-columns: var(--v-lw) repeat(var(--v-k), minmax(0, 1fr));
+    grid-template-rows: var(--v-hh);
+    grid-auto-rows: var(--v-rh);
+    gap: 2px;
+    min-width: 0;
+  }
+  .v-grid[data-rows="3"] { --v-rh: 34px; }
+  .v-grid[data-rows="5"] { --v-rh: 23px; }
+  @media (min-width: 480px) {
+    .v-grid { --v-lw: 112px; --v-hh: 26px; --v-rh: 32px; }
+    .v-grid[data-rows="3"] { --v-rh: 38px; }
+    .v-grid[data-rows="5"] { --v-rh: 26px; }
+  }
+  @media (min-width: 680px) { .v-grid { --v-lw: 168px; } }
+
+  .v-corner, .v-ch {
+    display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap;
+    font-size: 13px; color: var(--v-sub); font-weight: 600; line-height: 1;
+  }
+  .v-corner { justify-content: flex-start; padding-left: 2px; }
+  .v-ch { justify-content: center; font-variant-numeric: tabular-nums; }
+  .v-ch > .v-adapt { overflow: hidden; text-overflow: ellipsis; }
+
+  .v-rl {
+    display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 5px 0 7px;
+    background: var(--v-card); border-radius: 6px; font-size: 13px; font-weight: 600; line-height: 1;
+    color: var(--v-ink); cursor: pointer; overflow: hidden; white-space: nowrap;
+  }
+  .v-rl.is-hl { box-shadow: inset 3px 0 0 var(--v-tone, var(--v-primary)); background: var(--v-tone-soft, var(--v-primary-soft)); font-weight: 800; }
+  .v-rl-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .v-n {
+    display: none; flex: 0 0 auto; font-size: 13px; font-weight: 500; color: var(--v-sub);
+    font-variant-numeric: tabular-nums; padding: 2px 5px; border-radius: 999px; background: var(--v-bg); line-height: 1.1;
+  }
+  @media (min-width: 480px) { .v-n { display: inline-flex; } }
+
+  .v-cell {
+    position: relative; display: flex; align-items: center; justify-content: center; min-width: 0;
+    border-radius: 5px; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; overflow: hidden;
+    font-variant-numeric: tabular-nums; color: var(--v-ink); background: var(--v-card); cursor: pointer;
+    text-shadow: none;
+  }
+  @media (min-width: 480px) { .v-cell { font-size: 14px; } }
+  .v-cell.is-dark { color: #ffffff; text-shadow: none; }
+  .v-cell .v-u { font-size: 13px; font-weight: 600; opacity: 0.82; margin-left: 1px; }
+  .v-cell.is-null {
+    background: repeating-linear-gradient(-45deg, var(--v-track) 0 3px, var(--v-card) 3px 8px);
+    color: var(--v-sub); font-weight: 500;
+  }
+  .v-cell.is-sel { box-shadow: inset 0 0 0 2px var(--v-ink), inset 0 0 0 3px var(--v-card); }
+  .v-rl.is-sel { outline: 2px solid var(--v-ink); outline-offset: -2px; }
+  .v-cell:focus-visible, .v-rl:focus-visible, .v-pg:focus-visible, .v-replay:focus-visible { outline: 2px solid var(--v-ink); outline-offset: -2px; }
+  .v-off { display: none !important; }
+
+  .v-grid.is-play .v-cell {
+    animation: v-pop 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--v-d, 0ms);
+  }
+  @keyframes v-pop {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v-grid.is-play .v-cell { animation: none !important; }
+  }
+
+  /* footer */
+  .v-foot { display: flex; align-items: center; gap: 6px; height: 24px; margin-top: 6px; min-width: 0; }
+  .v-status {
+    flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; height: 24px;
+    font-size: 13px; color: var(--v-sub); white-space: nowrap; overflow: hidden; line-height: 1.2;
+  }
+  .v-ramp { flex: 0 0 36px; height: 10px; border-radius: 3px; border: 1px solid var(--v-line); }
+  .v-hatch {
+    display: none; flex: 0 0 12px; width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--v-line);
+    background: repeating-linear-gradient(-45deg, var(--v-track) 0 2px, var(--v-card) 2px 5px);
+  }
+  @media (min-width: 480px) { .v-hatch { display: block; } }
+  .v-note, .v-sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v-sum { color: var(--v-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .v-dot { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--v-line); }
+  .v-pager { flex: 0 0 auto; display: flex; gap: 2px; padding: 1px; border-radius: 999px; background: var(--v-tag-bg); min-width: 0; }
+  .v-pager[hidden] { display: none; }
+  .v-pg {
+    font-family: inherit; font-size: 13px; line-height: 20px; height: 22px; padding: 0 9px; border: 0;
+    border-radius: 999px; background: transparent; color: var(--v-sub); cursor: pointer; white-space: nowrap;
+  }
+  .v-pg[aria-pressed="true"] { background: var(--v-card); color: var(--v-ink); font-weight: 700; box-shadow: 0 1px 2px rgba(17, 21, 30, 0.14); }
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board">
+  <div class="v-meta">
+    <span class="v-tag" id="v-tag"></span>
+    <span class="v-source" id="v-source"></span>
+    <button type="button" class="v-replay" id="v-replay" aria-label="アニメーションを再生">↻ 再生</button>
+  </div>
+  <div class="v-head"><h2 class="v-headline" id="v-headline"></h2></div>
+  <div class="v-grid" id="v-grid" data-rows="4"></div>
+  <div class="v-foot">
+    <div class="v-status" id="v-status" aria-live="polite"></div>
+    <div class="v-pager" id="v-pager" hidden>
+      <button type="button" class="v-pg" data-page="0" aria-pressed="true">前半</button>
+      <button type="button" class="v-pg" data-page="1" aria-pressed="false">後半</button>
+    </div>
+  </div>
+</div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "継続率コホート",
+  "source": "SaaS月額プラン 契約世代別",
+  "headline": "6月のオンボ刷新で{{primary:+3ヶ月継続率が58%→76%}}へ急改善",
+  "palette": "emerald",
+  "motion": true,
+  "unit": "%",
+  "scale": {
+    "min": 40,
+    "max": 100
+  },
+  "cols": [
+    {
+      "text": "初月",
+      "medium": "初月",
+      "short": "初月"
+    },
+    {
+      "text": "+1ヶ月",
+      "medium": "+1M",
+      "short": "+1"
+    },
+    {
+      "text": "+2ヶ月",
+      "medium": "+2M",
+      "short": "+2"
+    },
+    {
+      "text": "+3ヶ月",
+      "medium": "+3M",
+      "short": "+3"
+    },
+    {
+      "text": "+4ヶ月",
+      "medium": "+4M",
+      "short": "+4"
+    }
+  ],
+  "rows": [
+    {
+      "label": {
+        "text": "2026年4月組",
+        "medium": "4月組",
+        "short": "4月"
+      },
+      "n": 110,
+      "values": [
+        100,
+        74,
+        63,
+        58,
+        55
+      ]
+    },
+    {
+      "label": {
+        "text": "2026年5月組",
+        "medium": "5月組",
+        "short": "5月"
+      },
+      "n": 135,
+      "values": [
+        100,
+        76,
+        65,
+        60,
+        null
+      ]
+    },
+    {
+      "label": {
+        "text": "2026年6月組",
+        "medium": "6月組",
+        "short": "6月"
+      },
+      "n": 160,
+      "highlight": true,
+      "values": [
+        100,
+        88,
+        81,
+        76,
+        null
+      ]
+    },
+    {
+      "label": {
+        "text": "2026年7月組",
+        "medium": "7月組",
+        "short": "7月"
+      },
+      "n": 185,
+      "highlight": true,
+      "values": [
+        100,
+        91,
+        84,
+        null,
+        null
+      ]
+    }
+  ],
+  "legendNote": {
+    "text": "濃いほど高継続 ／ 斜線＝未観測期間",
+    "medium": "濃＝高継続／斜線＝未経過",
+    "short": "濃＝高継続／斜線＝未"
+  }
+}
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var board = document.getElementById('v-board');
+  var grid = document.getElementById('v-grid');
+  var statusEl = document.getElementById('v-status');
+  var pager = document.getElementById('v-pager');
+  var replayBtn = document.getElementById('v-replay');
+
+  var data = {};
+  try {
+    var raw = document.getElementById('orca-data');
+    data = JSON.parse((raw && raw.textContent) || '{}') || {};
+  } catch (e) { data = {}; }
+  if (typeof data !== 'object') data = {};
+
+  /* ---------- Theme ---------- */
+  var THEME_KEYS = {
+    bg: '--v-bg', card: '--v-card', ink: '--v-ink', sub: '--v-sub', line: '--v-line', tagBg: '--v-tag-bg',
+    primary: '--v-primary', primarySoft: '--v-primary-soft', secondary: '--v-secondary',
+    secondarySoft: '--v-secondary-soft', track: '--v-track', muted: '--v-muted'
+  };
+  var PALETTES = {
+    paper: { bg: '#F6F5F0', card: '#FFFFFF', ink: '#11151E', sub: '#525968', line: '#DCD9CE', tagBg: '#E7E4DA', primary: '#1D4ED8', primarySoft: '#E8F0FE', secondary: '#C81E1E', secondarySoft: '#FDECEC', track: '#E4E1D6', muted: '#989EAC' },
+    navy: { bg: '#F3F5F9', card: '#FFFFFF', ink: '#0F172A', sub: '#4B5563', line: '#D5DBE6', tagBg: '#E2E8F2', primary: '#1E3A8A', primarySoft: '#E3E9F7', secondary: '#B91C1C', secondarySoft: '#FBE9E9', track: '#E1E6EF', muted: '#94A0B4' },
+    emerald: { bg: '#F3F6F2', card: '#FFFFFF', ink: '#0F1A16', sub: '#4A5A53', line: '#D3DDD6', tagBg: '#E1EAE3', primary: '#047857', primarySoft: '#E3F4EC', secondary: '#B42318', secondarySoft: '#FCEBEA', track: '#DEE7E0', muted: '#8FA198' },
+    warm: { bg: '#FAF5EE', card: '#FFFDF9', ink: '#2A1A10', sub: '#6B5546', line: '#E6D9C8', tagBg: '#F1E5D5', primary: '#9A4508', primarySoft: '#FCEEDD', secondary: '#9F1239', secondarySoft: '#FCE7EE', track: '#EDE2D3', muted: '#A8968A' },
+    editorial: { bg: '#F7F4EF', card: '#FFFFFF', ink: '#161616', sub: '#555049', line: '#DDD6CB', tagBg: '#ECE6DC', primary: '#1F3A5F', primarySoft: '#E6ECF4', secondary: '#A3242F', secondarySoft: '#F8E7E8', track: '#E7E1D7', muted: '#9C968C' },
+    mono: { bg: '#F4F4F4', card: '#FFFFFF', ink: '#111111', sub: '#555555', line: '#D9D9D9', tagBg: '#E6E6E6', primary: '#222222', primarySoft: '#EBEBEB', secondary: '#6B6B6B', secondarySoft: '#EFEFEF', track: '#E3E3E3', muted: '#999999' }
+  };
+  var COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([^()]*\)|hsla?\([^()]*\)|[a-zA-Z]+)$/;
+  var HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+  function applyThemeObj(obj) {
+    if (!obj || typeof obj !== 'object') return;
+    Object.keys(THEME_KEYS).forEach(function (k) {
+      var v = obj[k];
+      if (typeof v === 'string' && COLOR_RE.test(v.trim())) board.style.setProperty(THEME_KEYS[k], v.trim());
+    });
+  }
+  if (typeof data.palette === 'string' && PALETTES[data.palette]) applyThemeObj(PALETTES[data.palette]);
+  applyThemeObj(data._resolvedTheme || data.theme);
+
+  /* ---------- Tone ---------- */
+  function toneColor(tone) {
+    if (tone == null) return null;
+    var t = String(tone).trim();
+    var l = t.toLowerCase();
+    if (l === 'primary' || l === 'blue') return 'var(--v-primary)';
+    if (l === 'secondary' || l === 'red') return 'var(--v-secondary)';
+    if (l === 'neutral') return 'var(--v-sub)';
+    if (HEX_RE.test(t)) return t;
+    return null;
+  }
+  function applyTone(el, tone, fallback) {
+    var c = toneColor(tone) || fallback || 'var(--v-primary)';
+    el.style.setProperty('--v-tone', c);
+    el.style.setProperty('--v-tone-soft', 'color-mix(in srgb, ' + c + ' 14%, var(--v-card))');
+    return c;
+  }
+  if (data.tone && toneColor(data.tone)) board.style.setProperty('--v-heat', toneColor(data.tone));
+
+  /* ---------- Adaptive text ---------- */
+  function stripParen(s) {
+    return String(s).replace(/\s*[（(][^（）()]*[）)]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function trunc(s, max) {
+    var a = Array.from(String(s));
+    if (!max || a.length <= max) return String(s);
+    return a.slice(0, Math.max(1, max - 1)).join('') + '…';
+  }
+  function makeAdaptiveText(val, maxSm, maxMd) {
+    var text = '', medium = null, short = null;
+    if (val && typeof val === 'object') {
+      text = String(val.text != null ? val.text : (val.medium != null ? val.medium : (val.short != null ? val.short : '')));
+      if (val.medium != null) medium = String(val.medium);
+      if (val.short != null) short = String(val.short);
+    } else {
+      text = val == null ? '' : String(val);
+    }
+    var base = stripParen(text) || text;
+    if (medium == null) medium = trunc(base, maxMd);
+    if (short == null) short = trunc(stripParen(medium) || base, maxSm);
+    return { lg: text, md: medium, sm: short };
+  }
+  function adaptNode(val, maxSm, maxMd) {
+    var a = (val && typeof val === 'object' && 'lg' in val && 'sm' in val) ? val : makeAdaptiveText(val, maxSm, maxMd);
+    var wrap = document.createElement('span');
+    wrap.className = 'v-adapt';
+    [['v-sm', a.sm], ['v-md', a.md], ['v-lg', a.lg]].forEach(function (p) {
+      var s = document.createElement('span');
+      s.className = p[0];
+      s.textContent = p[1];
+      wrap.appendChild(s);
+    });
+    return wrap;
+  }
+
+  /* ---------- Header ---------- */
+  document.getElementById('v-tag').textContent = data.tag ? String(data.tag) : 'ヒートマップ';
+  var srcEl = document.getElementById('v-source');
+  srcEl.textContent = data.source ? String(data.source) : '';
+
+  function renderMarkup(str, parent) {
+    var s = String(str || '');
+    var re = /\{\{(primary|secondary|blue|red):([^{}]*)\}\}/g;
+    var last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) parent.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var sp = document.createElement('span');
+      sp.className = 'v-hl';
+      applyTone(sp, m[1]);
+      sp.textContent = m[2];
+      parent.appendChild(sp);
+      last = re.lastIndex;
+    }
+    if (last < s.length) parent.appendChild(document.createTextNode(s.slice(last)));
+  }
+  renderMarkup(data.headline || '', document.getElementById('v-headline'));
+
+  /* ---------- Data ---------- */
+  var cols = Array.isArray(data.cols) ? data.cols.slice(0, 6) : [];
+  var rows = Array.isArray(data.rows) ? data.rows.slice(0, 5) : [];
+  if (!cols.length) cols = ['A', 'B', 'C', 'D'];
+  var unit = data.unit != null ? String(data.unit) : '';
+  var scale = (data.scale && typeof data.scale === 'object') ? data.scale : {};
+  var diverging = !!scale.diverging;
+
+  function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
+  var allVals = [];
+  rows.forEach(function (r) {
+    (Array.isArray(r.values) ? r.values : []).slice(0, cols.length).forEach(function (v) { if (num(v) !== null) allVals.push(v); });
+  });
+  var sMin = num(scale.min), sMax = num(scale.max);
+  if (sMin === null) sMin = allVals.length ? Math.min.apply(null, allVals) : 0;
+  if (sMax === null) sMax = allVals.length ? Math.max.apply(null, allVals) : 1;
+  if (sMax === sMin) sMax = sMin + 1;
+
+  function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function ratio(v) {
+    if (diverging) {
+      var m = Math.max(Math.abs(sMin), Math.abs(sMax)) || 1;
+      return clamp01(Math.abs(v) / m);
+    }
+    return clamp01((v - sMin) / (sMax - sMin));
+  }
+  function mixPct(t) {
+    if (t >= 0.79) return 94;
+    if (t >= 0.58) return 78;
+    if (t >= 0.44) return 50;
+    if (t >= 0.30) return 36;
+    if (t >= 0.15) return 22;
+    return 10;
+  }
+  function fmt(v) {
+    var s = Number.isInteger(v) ? String(v) : (Math.round(v * 10) / 10).toFixed(1);
+    if (diverging && v > 0) s = '+' + s;
+    return s;
+  }
+
+  var colTexts = cols.map(function (c) { return makeAdaptiveText(c, 3, 5); });
+  var rowInfo = rows.map(function (r) {
+    return {
+      label: makeAdaptiveText(r.label != null ? r.label : '', 3, 5),
+      n: num(r.n),
+      hl: !!r.highlight,
+      tone: r.tone,
+      values: cols.map(function (_, i) { var v = Array.isArray(r.values) ? r.values[i] : null; return num(v); })
+    };
+  });
+
+  /* ---------- Grid ---------- */
+  grid.setAttribute('data-rows', String(Math.max(3, Math.min(5, rowInfo.length || 4))));
+  var corner = document.createElement('div');
+  corner.className = 'v-corner';
+  corner.appendChild(adaptNode(data.cornerLabel != null ? data.cornerLabel : { text: 'コホート', medium: '世代', short: '世代' }, 3, 6));
+  grid.appendChild(corner);
+
+  var colHeads = [];
+  colTexts.forEach(function (ct, ci) {
+    var h = document.createElement('div');
+    h.className = 'v-ch';
+    h.setAttribute('data-c', String(ci));
+    h.appendChild(adaptNode(ct));
+    grid.appendChild(h);
+    colHeads.push(h);
+  });
+
+  var cellEls = [];
+  var labelEls = [];
+  rowInfo.forEach(function (r, ri) {
+    var lab = document.createElement('div');
+    lab.className = 'v-rl' + (r.hl ? ' is-hl' : '');
+    lab.setAttribute('data-r', String(ri));
+    lab.setAttribute('tabindex', '0');
+    lab.setAttribute('role', 'button');
+    lab.setAttribute('aria-label', r.label.lg + (r.n !== null ? '（n=' + r.n + '）' : ''));
+    if (r.hl || r.tone) applyTone(lab, r.tone || 'primary');
+    var name = document.createElement('span');
+    name.className = 'v-rl-name';
+    name.appendChild(adaptNode(r.label));
+    lab.appendChild(name);
+    if (r.n !== null) {
+      var nb = document.createElement('span');
+      nb.className = 'v-n';
+      nb.textContent = 'n=' + r.n;
+      lab.appendChild(nb);
+    }
+    grid.appendChild(lab);
+    labelEls.push(lab);
+
+    var rowCells = [];
+    r.values.forEach(function (v, ci) {
+      var c = document.createElement('div');
+      c.className = 'v-cell';
+      c.setAttribute('data-r', String(ri));
+      c.setAttribute('data-c', String(ci));
+      c.setAttribute('tabindex', '0');
+      c.setAttribute('role', 'button');
+      c.style.setProperty('--v-d', ((ri + ci) * 45) + 'ms');
+      if (v === null) {
+        c.classList.add('is-null');
+        c.textContent = '—';
+        c.setAttribute('aria-label', r.label.lg + ' ' + colTexts[ci].lg + '：未観測');
+      } else {
+        var t = ratio(v);
+        var tone = (diverging && v < 0) ? 'var(--v-secondary)' : 'var(--v-heat)';
+        c.style.background = 'color-mix(in srgb, ' + tone + ' ' + mixPct(t) + '%, var(--v-card))';
+        if (t >= 0.58) c.classList.add('is-dark');
+        var nv = document.createElement('span');
+        nv.textContent = fmt(v);
+        c.appendChild(nv);
+        if (unit) {
+          var u = document.createElement('span');
+          u.className = 'v-u';
+          u.textContent = unit;
+          c.appendChild(u);
+        }
+        c.setAttribute('aria-label', r.label.lg + ' ' + colTexts[ci].lg + '：' + fmt(v) + unit);
+      }
+      grid.appendChild(c);
+      rowCells.push(c);
+    });
+    cellEls.push(rowCells);
+  });
+
+  /* ---------- Status / Legend ---------- */
+  var sel = null; // {r, c, row:boolean}
+
+  function legendView() {
+    statusEl.textContent = '';
+    var ramp = document.createElement('span');
+    ramp.className = 'v-ramp';
+    ramp.setAttribute('aria-hidden', 'true');
+    ramp.style.background = diverging
+      ? 'linear-gradient(90deg, color-mix(in srgb, var(--v-secondary) 94%, var(--v-card)), var(--v-card), color-mix(in srgb, var(--v-heat) 94%, var(--v-card)))'
+      : 'linear-gradient(90deg, color-mix(in srgb, var(--v-heat) 10%, var(--v-card)), color-mix(in srgb, var(--v-heat) 94%, var(--v-card)))';
+    statusEl.appendChild(ramp);
+    var hatch = document.createElement('span');
+    hatch.className = 'v-hatch';
+    hatch.setAttribute('aria-hidden', 'true');
+    statusEl.appendChild(hatch);
+    var note = document.createElement('span');
+    note.className = 'v-note';
+    note.appendChild(adaptNode(data.legendNote != null ? data.legendNote
+      : { text: '濃いほど高い ／ 斜線＝未観測', medium: '濃＝高／斜線＝未観測', short: '濃＝高／斜線＝未' }, 12, 18));
+    statusEl.appendChild(note);
+  }
+
+  function summaryView(ri, ci) {
+    var r = rowInfo[ri];
+    var v = r.values[ci];
+    var ct = colTexts[ci];
+    var vs = v === null ? '未観測' : fmt(v) + unit;
+    var nL = r.n !== null ? ' (n=' + r.n + ')' : '';
+    var nS = r.n !== null ? ' n=' + r.n : '';
+    statusEl.textContent = '';
+    var dot = document.createElement('span');
+    dot.className = 'v-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    var cell = cellEls[ri][ci];
+    if (v === null) {
+      dot.style.background = 'repeating-linear-gradient(-45deg, var(--v-track) 0 2px, var(--v-card) 2px 5px)';
+    } else {
+      dot.style.background = cell.style.background;
+    }
+    statusEl.appendChild(dot);
+    var sum = document.createElement('span');
+    sum.className = 'v-sum';
+    sum.appendChild(adaptNode({
+      lg: r.label.lg + nL + '：' + ct.lg + ' ' + vs,
+      md: r.label.md + nL + '：' + ct.md + ' ' + vs,
+      sm: r.label.sm + nS + '：' + ct.sm + ' ' + vs
+    }));
+    statusEl.appendChild(sum);
+  }
+
+  function clearSel() {
+    grid.querySelectorAll('.is-sel').forEach(function (el) { el.classList.remove('is-sel'); });
+  }
+  function lastObserved(ri) {
+    var vals = rowInfo[ri].values;
+    for (var i = vals.length - 1; i >= 0; i--) if (vals[i] !== null) return i;
+    return 0;
+  }
+  function select(ri, ci, isRow) {
+    if (sel && sel.r === ri && sel.c === ci && sel.row === isRow) {
+      sel = null; clearSel(); legendView(); return;
+    }
+    sel = { r: ri, c: ci, row: isRow };
+    clearSel();
+    if (isRow) labelEls[ri].classList.add('is-sel');
+    if (cellEls[ri] && cellEls[ri][ci]) cellEls[ri][ci].classList.add('is-sel');
+    summaryView(ri, ci);
+  }
+  function handleActivate(target) {
+    var cell = target.closest ? target.closest('.v-cell, .v-rl') : null;
+    if (!cell || !grid.contains(cell)) return;
+    var ri = parseInt(cell.getAttribute('data-r'), 10);
+    if (isNaN(ri) || !rowInfo[ri]) return;
+    if (cell.classList.contains('v-rl')) {
+      var ci = lastObserved(ri);
+      var vis = visibleCols();
+      if (vis.indexOf(ci) < 0) { for (var k = vis.length - 1; k >= 0; k--) { if (rowInfo[ri].values[vis[k]] !== null) { ci = vis[k]; break; } } }
+      select(ri, ci, true);
+    } else {
+      var c = parseInt(cell.getAttribute('data-c'), 10);
+      if (isNaN(c)) return;
+      select(ri, c, false);
+    }
+  }
+  grid.addEventListener('click', function (e) { handleActivate(e.target); });
+  grid.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleActivate(e.target); }
+  });
+  legendView();
+
+  /* ---------- Mobile column paging ---------- */
+  var page = 0;
+  var mq = window.matchMedia ? window.matchMedia('(max-width: 479px)') : null;
+  function isMobile() { return mq ? mq.matches : (window.innerWidth < 480); }
+  function visibleCols() {
+    var n = cols.length, out = [], i;
+    if (isMobile() && n > 4) {
+      var start = page === 0 ? 0 : n - 4;
+      for (i = start; i < start + 4; i++) out.push(i);
+    } else {
+      for (i = 0; i < n; i++) out.push(i);
+    }
+    return out;
+  }
+  function layout() {
+    var vis = visibleCols();
+    var paging = isMobile() && cols.length > 4;
+    grid.style.setProperty('--v-k', String(vis.length));
+    colHeads.forEach(function (h, ci) { h.classList.toggle('v-off', vis.indexOf(ci) < 0); });
+    cellEls.forEach(function (rc) { rc.forEach(function (c, ci) { c.classList.toggle('v-off', vis.indexOf(ci) < 0); }); });
+    pager.hidden = !paging;
+    pager.querySelectorAll('.v-pg').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(parseInt(b.getAttribute('data-page'), 10) === page));
+    });
+    if (sel && vis.indexOf(sel.c) < 0) { sel = null; clearSel(); legendView(); }
+  }
+  pager.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.v-pg') : null;
+    if (!b) return;
+    var p = parseInt(b.getAttribute('data-page'), 10);
+    if (p === page) return;
+    page = p;
+    layout();
+    play();
+  });
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', layout);
+    else if (mq.addListener) mq.addListener(layout);
+  } else {
+    window.addEventListener('resize', layout);
+  }
+  layout();
+
+  /* ---------- Motion ---------- */
+  var motionOn = data.motion !== false;
+  var reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+  if (!motionOn) replayBtn.hidden = true;
+
+  function play() {
+    if (!motionOn || reduced) return;
+    grid.classList.remove('is-play');
+    void grid.offsetWidth;
+    grid.classList.add('is-play');
+  }
+  replayBtn.addEventListener('click', function () {
+    reduced = false;
+    play();
+  });
+
+  if (motionOn && !reduced) {
+    var played = false;
+    var once = function () { if (played) return; played = true; play(); };
+    if ('IntersectionObserver' in window) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { once(); io.disconnect(); }
+          });
+        }, { threshold: 0.3 });
+        io.observe(board);
+      } catch (e) { setTimeout(once, 120); }
+    } else {
+      setTimeout(once, 120);
+    }
+  }
+})();
+</script>
+</body>
+</html>

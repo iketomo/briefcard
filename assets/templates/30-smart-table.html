@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30-smart-table</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+*, *::before, *::after { box-sizing: border-box; }
+
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--radius, 12px);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 13px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+}
+
+/* ---- adaptive text ---- */
+.v-adapt .v-sm { display: inline; }
+.v-adapt .v-md, .v-adapt .v-lg { display: none; }
+@media (min-width: 480px) and (max-width: 679px) {
+  .v-adapt .v-md { display: inline; }
+  .v-adapt .v-sm, .v-adapt .v-lg { display: none; }
+}
+@media (min-width: 680px) {
+  .v-adapt .v-lg { display: inline; }
+  .v-adapt .v-sm, .v-adapt .v-md { display: none; }
+}
+
+/* ---- header ---- */
+.v-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  margin-bottom: 5px;
+  min-width: 0;
+}
+.v-tag {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 58%;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--v-tag-bg);
+  color: var(--v-ink);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-src {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-replay {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--v-line);
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v-replay:hover { border-color: var(--v-ink); }
+.v-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 2px; }
+
+.v-headline {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--v-ink);
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  color: var(--v-ink);
+}
+.v-hl {
+  background-image: linear-gradient(transparent 60%, var(--v-hl-soft, var(--v-primary-soft)) 60%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  color: var(--v-hl-ink, var(--v-primary));
+  padding: 0 1px;
+}
+.v-hl--secondary { --v-hl-ink: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+.v-hl--neutral { --v-hl-ink: var(--v-ink); --v-hl-soft: var(--v-tag-bg); }
+
+/* ---- grid table ---- */
+.v-table { width: 100%; min-width: 0; }
+.v-hrow, .v-row {
+  display: grid;
+  grid-template-columns: var(--v-cols);
+  column-gap: 6px;
+  align-items: center;
+  padding: 0 6px;
+  border-left: 5px solid transparent;
+  min-width: 0;
+}
+.v-hrow {
+  height: 28px;
+  margin-bottom: 3px;
+  background: var(--v-ink);
+  color: #ffffff;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  transform-origin: left center;
+}
+.v-row {
+  height: 34px;
+  border-bottom: 1px solid var(--v-line);
+  font-size: 13px;
+  color: var(--v-ink);
+  position: relative;
+}
+.v-row:nth-child(even) {
+  background: color-mix(in srgb, var(--v-track) 42%, transparent);
+}
+.v-row:last-child { border-bottom-color: transparent; }
+.v-row.is-hl {
+  background: var(--v-card);
+  border-left-color: var(--v-tone, var(--v-primary));
+  border-bottom-color: transparent;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 0 4px 14px rgba(17, 21, 30, 0.10), 0 1px 2px rgba(17, 21, 30, 0.08);
+  z-index: 1;
+}
+.v-table.rows-5 .v-row { height: 28px; }
+@media (min-width: 480px) {
+  .v-hrow { height: 30px; column-gap: 8px; padding: 0 8px; }
+  .v-row { height: 35px; font-size: 14px; column-gap: 8px; padding: 0 8px; }
+  .v-table.rows-5 .v-row { height: 28px; }
+}
+.v-table.cols-5 .v-hrow, .v-table.cols-5 .v-row { column-gap: 4px; padding: 0 4px; }
+
+.v-cell, .v-hcell {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-al-left { text-align: left; }
+.v-al-center { text-align: center; }
+.v-al-right { text-align: right; }
+.v-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.v-first { font-weight: 800; }
+.v-row.is-toned .v-first { color: var(--v-tone); }
+.v-row.is-hl .v-num { color: var(--v-ink); font-weight: 800; }
+.v-row:not(.is-hl) .v-cell:not(.v-first):not(.v-num) { color: var(--v-sub); }
+.v-row.is-hl .v-cell { color: var(--v-ink); }
+.v-row.is-hl .v-first { color: var(--v-tone, var(--v-primary)); }
+
+.v-badge {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.38;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--v-tone-soft, var(--v-tag-bg));
+  color: var(--v-tone, var(--v-sub));
+  border: 1px solid color-mix(in srgb, var(--v-tone, var(--v-sub)) 28%, transparent);
+  letter-spacing: 0.04em;
+}
+.v-badge.is-lit {
+  background: var(--v-tone, var(--v-primary));
+  color: #ffffff;
+  border-color: var(--v-tone, var(--v-primary));
+}
+.v-badge.is-lit::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  border: 2px solid var(--v-tone, var(--v-primary));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- motion (only while .is-anim) ---- */
+.is-anim .v-hl { animation: v-mark 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.18s both; }
+.is-anim .v-hrow { animation: v-bar 0.42s cubic-bezier(0.2, 0.85, 0.2, 1) both; }
+.is-anim .v-hrow .v-hcell { animation: v-fade 0.26s ease-out 0.3s both; }
+.is-anim .v-row {
+  animation: v-slide 0.42s cubic-bezier(0.2, 0.85, 0.2, 1) both;
+  animation-delay: calc(0.34s + var(--v-i, 0) * 0.11s);
+}
+.is-anim .v-badge.is-lit { animation: v-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.94s both; }
+.is-anim .v-badge.is-lit::after { animation: v-ring 0.5s ease-out 1.0s both; }
+
+@keyframes v-mark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes v-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v-slide {
+  from { opacity: 0; transform: translate3d(-14px, -6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes v-pop {
+  0% { opacity: 0.25; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes v-ring {
+  0% { opacity: 0.7; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-anim *, .is-anim *::after { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board"></div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "社内AI基盤 4方式比較",
+  "source": "架空アーキ評価モデル",
+  "headline": "導入初期費よりも{{primary:権限統制の軽さと年額コスト}}で差がつく",
+  "palette": "paper",
+  "motion": true,
+  "columns": [
+    {
+      "key": "org",
+      "label": "導入方式",
+      "short": "方式",
+      "align": "left",
+      "weight": 1.3
+    },
+    {
+      "key": "rev",
+      "label": "想定年額",
+      "short": "年額",
+      "align": "right",
+      "weight": 1
+    },
+    {
+      "key": "model",
+      "label": "権限・運用設計",
+      "short": "設計",
+      "align": "left",
+      "weight": 1.4
+    },
+    {
+      "key": "margin",
+      "label": "導入負荷",
+      "short": "負荷",
+      "align": "center",
+      "weight": 0.9
+    }
+  ],
+  "rows": [
+    {
+      "highlight": true,
+      "tone": "primary",
+      "cells": {
+        "org": {
+          "text": "専用サンドボックス型",
+          "medium": "独立型",
+          "short": "独立"
+        },
+        "rev": {
+          "text": "約360万円/年",
+          "medium": "360万円",
+          "short": "360万"
+        },
+        "model": {
+          "text": "白紙権限スタート（即導入可）",
+          "medium": "白紙権限・即導入",
+          "short": "白紙権限"
+        },
+        "margin": {
+          "text": "極小",
+          "badge": "極小",
+          "tone": "primary"
+        }
+      }
+    },
+    {
+      "cells": {
+        "org": {
+          "text": "マネージドSaaS型",
+          "medium": "SaaS型",
+          "short": "SaaS"
+        },
+        "rev": {
+          "text": "約600万円/年",
+          "medium": "600万円",
+          "short": "600万"
+        },
+        "model": {
+          "text": "部署単位で段階接続",
+          "medium": "部署別・段階接続",
+          "short": "段階接続"
+        },
+        "margin": {
+          "text": "小",
+          "badge": "小",
+          "tone": "primary"
+        }
+      }
+    },
+    {
+      "cells": {
+        "org": {
+          "text": "全社権限統合型",
+          "medium": "全社統合",
+          "short": "統合"
+        },
+        "rev": {
+          "text": "約1,200万円/年",
+          "medium": "1,200万円",
+          "short": "1,200万"
+        },
+        "model": {
+          "text": "社内ACL掃除・情シス前提",
+          "medium": "ACL整理が必要",
+          "short": "ACL整理"
+        },
+        "margin": {
+          "text": "中",
+          "badge": "中",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "tone": "secondary",
+      "cells": {
+        "org": {
+          "text": "独自モデル自社構築",
+          "medium": "自社構築",
+          "short": "自前"
+        },
+        "rev": {
+          "text": "約3,600万円/年",
+          "medium": "3,600万円",
+          "short": "3,600万"
+        },
+        "model": {
+          "text": "GPU確保・専任保守が必要",
+          "medium": "専任保守が必須",
+          "short": "専任保守"
+        },
+        "margin": {
+          "text": "高",
+          "badge": "高",
+          "tone": "secondary"
+        }
+      }
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var board = document.getElementById("v-board");
+  var data = {};
+  try {
+    var raw = document.getElementById("orca-data");
+    data = JSON.parse(raw ? raw.textContent : "{}") || {};
+  } catch (e) { data = {}; }
+
+  /* ---------- theme ---------- */
+  var THEME_MAP = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted"
+  };
+  var theme = data._resolvedTheme || data.theme;
+  if (theme && typeof theme === "object") {
+    Object.keys(THEME_MAP).forEach(function (k) {
+      if (typeof theme[k] === "string" && theme[k].trim()) {
+        board.style.setProperty(THEME_MAP[k], theme[k].trim());
+      }
+    });
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  var HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+  function applyTone(node, tone) {
+    if (!tone) return false;
+    var t = String(tone).trim();
+    if (HEX_RE.test(t)) {
+      node.style.setProperty("--v-tone", t);
+      node.style.setProperty("--v-tone-soft", "color-mix(in srgb, " + t + " 14%, var(--v-card))");
+      return true;
+    }
+    if (t === "primary" || t === "blue") {
+      node.style.setProperty("--v-tone", "var(--v-primary)");
+      node.style.setProperty("--v-tone-soft", "var(--v-primary-soft)");
+      return true;
+    }
+    if (t === "secondary" || t === "red") {
+      node.style.setProperty("--v-tone", "var(--v-secondary)");
+      node.style.setProperty("--v-tone-soft", "var(--v-secondary-soft)");
+      return true;
+    }
+    if (t === "neutral") {
+      node.style.setProperty("--v-tone", "var(--v-sub)");
+      node.style.setProperty("--v-tone-soft", "var(--v-tag-bg)");
+      return true;
+    }
+    return false;
+  }
+
+  function chars(s) { return Array.from(String(s)); }
+  function stripParens(s) {
+    return String(s).replace(/（[^）]*）/g, "").replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+  }
+  function truncate(s, n) {
+    var a = chars(s);
+    if (a.length <= n) return a.join("");
+    return a.slice(0, Math.max(1, n - 1)).join("") + "…";
+  }
+
+  function makeAdaptiveText(val, maxSm, maxMd) {
+    var full = "", med = null, sht = null;
+    if (val === null || val === undefined) {
+      full = "";
+    } else if (typeof val === "object") {
+      full = val.text != null ? String(val.text) : (val.badge != null ? String(val.badge) : "");
+      if (val.medium != null && String(val.medium) !== "") med = String(val.medium);
+      if (val.short != null && String(val.short) !== "") sht = String(val.short);
+    } else {
+      full = String(val);
+    }
+    if (med === null) {
+      med = chars(full).length <= maxMd ? full : truncate(stripParens(full) || full, maxMd);
+    }
+    if (sht === null) {
+      var base = stripParens(full) || full;
+      sht = truncate(base, maxSm);
+    }
+    var wrap = el("span", "v-adapt");
+    wrap.appendChild(el("span", "v-sm", sht));
+    wrap.appendChild(el("span", "v-md", med));
+    wrap.appendChild(el("span", "v-lg", full));
+    wrap.title = full;
+    return wrap;
+  }
+
+  function buildHeadline(target, str) {
+    var re = /\{\{(primary|secondary|blue|red|neutral):([^}]*)\}\}/g;
+    var last = 0, m, s = String(str || "");
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) target.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var kind = m[1] === "blue" ? "primary" : (m[1] === "red" ? "secondary" : m[1]);
+      target.appendChild(el("span", "v-hl v-hl--" + kind, m[2]));
+      last = re.lastIndex;
+    }
+    if (last < s.length) target.appendChild(document.createTextNode(s.slice(last)));
+  }
+
+  /* ---------- header ---------- */
+  var meta = el("div", "v-meta");
+  if (data.tag) meta.appendChild(el("span", "v-tag", data.tag));
+  meta.appendChild(el("span", "v-src", data.source ? "出典｜" + data.source : ""));
+  var btn = el("button", "v-replay", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  board.appendChild(meta);
+
+  var h = el("h2", "v-headline");
+  buildHeadline(h, data.headline);
+  board.appendChild(h);
+
+  /* ---------- table ---------- */
+  var cols = Array.isArray(data.columns) ? data.columns.slice(0, 5) : [];
+  var rows = Array.isArray(data.rows) ? data.rows.slice(0, 5) : [];
+
+  var table = el("div", "v-table");
+  table.setAttribute("role", "table");
+  if (cols.length >= 5) table.classList.add("cols-5");
+  if (rows.length >= 5) table.classList.add("rows-5");
+
+  var shrink = cols.length >= 5;
+  var tpl = cols.map(function (c) {
+    var w = Number(c && c.weight);
+    if (!isFinite(w) || w <= 0) w = 1;
+    if (shrink) w = Math.max(0.7, Math.min(w, 1.25));
+    return "minmax(0, " + w + "fr)";
+  }).join(" ");
+  table.style.setProperty("--v-cols", tpl || "minmax(0, 1fr)");
+
+  function alignCls(a) {
+    return a === "right" ? "v-al-right" : (a === "center" ? "v-al-center" : "v-al-left");
+  }
+
+  var hrow = el("div", "v-hrow");
+  hrow.setAttribute("role", "row");
+  cols.forEach(function (c) {
+    var hc = el("div", "v-hcell " + alignCls(c.align));
+    hc.setAttribute("role", "columnheader");
+    hc.appendChild(makeAdaptiveText({ text: c.label || "", short: c.short || null }, 6, 12));
+    hrow.appendChild(hc);
+  });
+  table.appendChild(hrow);
+
+  var body = el("div", "v-body");
+  body.setAttribute("role", "rowgroup");
+  rows.forEach(function (r, i) {
+    r = r || {};
+    var row = el("div", "v-row");
+    row.setAttribute("role", "row");
+    row.style.setProperty("--v-i", String(i));
+    if (r.highlight) {
+      row.classList.add("is-hl");
+      applyTone(row, r.tone || "primary");
+    } else if (r.tone && applyTone(row, r.tone)) {
+      row.classList.add("is-toned");
+    }
+    var cells = r.cells || {};
+    cols.forEach(function (c, ci) {
+      var v = cells[c.key];
+      if (v === undefined || v === null) v = "—";
+      var cell = el("div", "v-cell " + alignCls(c.align));
+      cell.setAttribute("role", "cell");
+      if (ci === 0) cell.classList.add("v-first");
+      if (c.align === "right") cell.classList.add("v-num");
+      if (typeof v === "object" && v.badge != null && String(v.badge) !== "") {
+        var pill = el("span", "v-badge");
+        applyTone(pill, v.tone || r.tone || "neutral");
+        if (r.highlight) pill.classList.add("is-lit");
+        pill.appendChild(makeAdaptiveText({ text: String(v.badge) }, 6, 12));
+        cell.appendChild(pill);
+      } else {
+        cell.appendChild(makeAdaptiveText(v, 6, 12));
+      }
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+  table.appendChild(body);
+  board.appendChild(table);
+
+  /* ---------- motion ---------- */
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var motionOn = data.motion !== false && !reduce;
+  var played = false;
+  var timer = null;
+
+  function play() {
+    if (!motionOn) return;
+    played = true;
+    if (timer) clearTimeout(timer);
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 1450);
+  }
+  function autoPlay() { if (!played) play(); }
+
+  btn.addEventListener("click", play);
+  if (!motionOn) {
+    btn.disabled = false;
+    return;
+  }
+
+  var io = null;
+  if ("IntersectionObserver" in window) {
+    io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) {
+        autoPlay();
+        if (io) io.disconnect();
+      }
+    }, { threshold: 0.01 });
+    io.observe(board);
+  }
+  try {
+    var rect = board.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (rect.bottom > 0 && rect.top < vh) autoPlay();
+  } catch (e) {}
+  setTimeout(autoPlay, 900);
+})();
+</script>
+</body>
+</html>

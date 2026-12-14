@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19-decision-tree</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+body {
+  font-family: var(--font-sans, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 262px;
+  padding: 16px;
+  border-radius: var(--radius, 12px);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: var(--font-sans, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  overflow: hidden;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+
+/* ---------- header ---------- */
+.dt-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  min-width: 0;
+}
+.dt-tag {
+  flex: 0 1 auto;
+  max-width: 58%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 22px;
+  padding: 0 8px;
+  background: var(--v-tag-bg);
+  color: var(--v-ink);
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.02em;
+}
+.dt-src {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dt-replay {
+  flex: none;
+  margin-left: auto;
+  height: 26px;
+  font-size: 13px;
+  line-height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dt-replay:hover { border-color: var(--v-ink); }
+.dt-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 1px; }
+.dt-head {
+  margin: 4px 0 0;
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  border-bottom: 2px solid var(--v-ink);
+  padding-bottom: 6px;
+  overflow-wrap: anywhere;
+  font-feature-settings: "palt";
+  letter-spacing: 0.01em;
+}
+.dt-hl {
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 100%;
+  padding: 0 1px;
+}
+.dt-hl.is-primary {
+  color: var(--v-primary);
+  background-image: linear-gradient(transparent 64%, var(--v-primary-soft) 64%);
+}
+.dt-hl.is-secondary {
+  color: var(--v-secondary);
+  background-image: linear-gradient(transparent 64%, var(--v-secondary-soft) 64%);
+}
+
+/* ---------- tree ---------- */
+.dt-tree {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+  min-width: 0;
+}
+.dt-q {
+  position: relative;
+  z-index: 1;
+  border: 1.5px solid var(--v-ink);
+  background: var(--v-card);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-feature-settings: "palt";
+  transform-origin: 50% 100%;
+}
+.dt-gap { flex: 1 1 auto; min-height: 18px; }
+.dt-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.dt-path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dt-dot { transform-box: fill-box; transform-origin: center; }
+
+.dt-cards {
+  display: grid;
+  grid-template-columns: repeat(var(--v-n, 2), minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+.dt-card {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--v-tone-soft);
+  border-top: 3px solid var(--v-tone);
+  border-radius: 0 0 6px 6px;
+  padding: 6px 7px;
+}
+.dt-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.75) 50%, transparent 80%);
+  opacity: 0;
+  pointer-events: none;
+}
+.dt-cond {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  min-width: 0;
+}
+.dt-pill {
+  flex: none;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 18px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--v-tone);
+  color: #ffffff;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  transform-origin: 0 50%;
+}
+.dt-sub {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--v-tone);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dt-out {
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--v-ink);
+  overflow-wrap: anywhere;
+  font-feature-settings: "palt";
+}
+.dt-note {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--v-sub);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; min-height: 278px; }
+  .dt-q { padding: 7px 14px; }
+  .dt-cards { gap: 10px; }
+  .dt-card { padding: 9px 12px 10px; }
+  .dt-out { margin-top: 5px; font-size: 19px; }
+  .dt-cards.is-n3 .dt-out { font-size: 16.5px; }
+  .dt-note { margin-top: 4px; }
+}
+
+/* 3分岐・スマホ：スリム横行 */
+@media (max-width: 479px) {
+  .dt-cards.is-n3 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-left: 18px;
+  }
+  .dt-tree.is-slim .dt-gap { min-height: 10px; }
+  .dt-cards.is-n3 .dt-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border-top: 0;
+    border-left: 3px solid var(--v-tone);
+    border-radius: 0 5px 5px 0;
+    padding: 5px 8px;
+  }
+  .dt-cards.is-n3 .dt-cond { flex: none; }
+  .dt-cards.is-n3 .dt-sub { display: none; }
+  .dt-cards.is-n3 .dt-out {
+    margin: 0;
+    flex: 0 1 auto;
+    max-width: 54%;
+    min-width: 0;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dt-cards.is-n3 .dt-note {
+    margin: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ---------- motion (is-anim 中のみ) ---------- */
+@keyframes dtRise {
+  from { opacity: 0; transform: translateY(10px) scaleY(0.86); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dtDraw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes dtPop {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes dtLight {
+  0% { opacity: 0; transform: translateY(8px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes dtShine {
+  0% { opacity: 1; transform: translateX(-100%); }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+@keyframes dtMark {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+@keyframes dtFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.paper-board.is-anim .dt-meta { animation: dtFade 260ms ease-out both; }
+.paper-board.is-anim .dt-hl { animation: dtMark 520ms cubic-bezier(.4, 0, .2, 1) 160ms both; }
+.paper-board.is-anim .dt-q { animation: dtRise 420ms cubic-bezier(.2, .8, .2, 1) both; }
+.paper-board.is-anim .dt-path { stroke-dasharray: 1; }
+.paper-board.is-anim .dt-trunk { animation: dtDraw 260ms cubic-bezier(.5, 0, .5, 1) 300ms both; }
+.paper-board.is-anim .dt-fork { animation: dtPop 200ms cubic-bezier(.3, 1.6, .5, 1) 520ms both; }
+.paper-board.is-anim .dt-branch { animation: dtDraw 380ms cubic-bezier(.4, 0, .2, 1) calc(540ms + var(--v-i, 0) * 80ms) both; }
+.paper-board.is-anim .dt-end { animation: dtPop 200ms cubic-bezier(.3, 1.6, .5, 1) calc(860ms + var(--v-i, 0) * 80ms) both; }
+.paper-board.is-anim .dt-card { animation: dtLight 420ms cubic-bezier(.2, .8, .2, 1) calc(820ms + var(--v-i, 0) * 100ms) both; }
+.paper-board.is-anim .dt-card::after { animation: dtShine 360ms ease-out calc(940ms + var(--v-i, 0) * 90ms) both; }
+.paper-board.is-anim .dt-pill { animation: dtPop 240ms cubic-bezier(.3, 1.5, .5, 1) calc(900ms + var(--v-i, 0) * 100ms) both; }
+@media (prefers-reduced-motion: reduce) {
+  .paper-board.is-anim *, .paper-board.is-anim *::after { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board"></div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "社内AIツール選定チャート",
+  "source": "導入実務チェック",
+  "headline": "既存環境の整理状況で{{primary:選ぶべきAIが真っ二つ}}",
+  "palette": "paper",
+  "motion": true,
+  "question": "社内の共有フォルダ権限は完全に整理済みか？",
+  "branches": [
+    {
+      "condition": "YES（整理済み）",
+      "outcome": "全社統合型AI",
+      "note": "全社横断検索の恩恵が大きい",
+      "tone": "primary"
+    },
+    {
+      "condition": "NO（混在・未整理）",
+      "outcome": "独立権限サンドボックス型",
+      "note": "権限ゼロから安全に現場投入",
+      "tone": "secondary"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var data = {};
+  try {
+    data = JSON.parse(document.getElementById("orca-data").textContent) || {};
+  } catch (e) { data = {}; }
+
+  var board = document.getElementById("v-board");
+
+  /* ---- theme override ---- */
+  var themeMap = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted"
+  };
+  var theme = data._resolvedTheme || data.theme;
+  if (theme && typeof theme === "object") {
+    Object.keys(themeMap).forEach(function (k) {
+      if (typeof theme[k] === "string" && theme[k].trim()) {
+        board.style.setProperty(themeMap[k], theme[k].trim());
+      }
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+
+  function resolveTone(t, i) {
+    var s = String(t == null ? "" : t).trim();
+    var low = s.toLowerCase();
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s)) {
+      return { c: s, soft: "color-mix(in srgb, " + s + " 14%, var(--v-card))" };
+    }
+    if (low === "primary" || low === "blue") return { c: "var(--v-primary)", soft: "var(--v-primary-soft)" };
+    if (low === "secondary" || low === "red") return { c: "var(--v-secondary)", soft: "var(--v-secondary-soft)" };
+    if (low === "neutral") return { c: "var(--v-ink)", soft: "var(--v-tag-bg)" };
+    var d = ["primary", "secondary", "neutral"][i % 3];
+    return resolveTone(d, 0);
+  }
+
+  function buildHeadline(target, text) {
+    var src = String(text || "");
+    var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+    var last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      if (m.index > last) target.appendChild(document.createTextNode(src.slice(last, m.index)));
+      var kind = (m[1] === "primary" || m[1] === "blue") ? "is-primary" : "is-secondary";
+      target.appendChild(el("span", "dt-hl " + kind, m[2]));
+      last = re.lastIndex;
+    }
+    if (last < src.length) target.appendChild(document.createTextNode(src.slice(last)));
+  }
+
+  /* ---- header ---- */
+  var meta = el("div", "dt-meta");
+  if (data.tag) meta.appendChild(el("span", "dt-tag", data.tag));
+  meta.appendChild(el("span", "dt-src", data.source ? "出典｜" + data.source : ""));
+  var btn = el("button", "dt-replay", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  board.appendChild(meta);
+
+  var head = el("h2", "dt-head");
+  buildHeadline(head, data.headline);
+  board.appendChild(head);
+
+  /* ---- tree ---- */
+  var tree = el("div", "dt-tree");
+  var qBox = el("div", "dt-q", data.question || "");
+  tree.appendChild(qBox);
+  tree.appendChild(el("div", "dt-gap"));
+
+  var branches = Array.isArray(data.branches) ? data.branches.slice(0, 3) : [];
+  var n = Math.max(1, branches.length);
+  var cardsWrap = el("div", "dt-cards" + (n === 3 ? " is-n3" : ""));
+  cardsWrap.style.setProperty("--v-n", String(n));
+
+  var tones = [];
+  var cards = [];
+  branches.forEach(function (b, i) {
+    b = b || {};
+    var tn = resolveTone(b.tone, i);
+    tones.push(tn);
+    var card = el("div", "dt-card");
+    card.style.setProperty("--v-tone", tn.c);
+    card.style.setProperty("--v-tone-soft", tn.soft);
+    card.style.setProperty("--v-i", String(i));
+
+    var cond = String(b.condition == null ? "" : b.condition);
+    var mm = cond.match(/^\s*([^（(]+?)\s*[（(]\s*(.+?)\s*[）)]\s*$/);
+    var condRow = el("div", "dt-cond");
+    condRow.appendChild(el("span", "dt-pill", mm ? mm[1] : cond));
+    if (mm) condRow.appendChild(el("span", "dt-sub", mm[2]));
+    if (cond) card.setAttribute("title", cond);
+    card.appendChild(condRow);
+    card.appendChild(el("div", "dt-out", b.outcome || ""));
+    if (b.note) card.appendChild(el("div", "dt-note", b.note));
+    cardsWrap.appendChild(card);
+    cards.push(card);
+  });
+  tree.appendChild(cardsWrap);
+
+  var svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("class", "dt-svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("preserveAspectRatio", "xMinYMin meet");
+  tree.appendChild(svg);
+  board.appendChild(tree);
+
+  /* ---- SVG branch drawing (pixel exact, no stretching) ---- */
+  function mkPath(d, cls, stroke, i) {
+    var p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", d);
+    p.setAttribute("class", "dt-path " + cls);
+    p.setAttribute("pathLength", "1");
+    p.style.stroke = stroke;
+    p.style.setProperty("--v-i", String(i || 0));
+    return p;
+  }
+  function mkDot(x, y, r, fill, cls, i) {
+    var c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("cx", x.toFixed(1));
+    c.setAttribute("cy", y.toFixed(1));
+    c.setAttribute("r", String(r));
+    c.setAttribute("class", "dt-dot " + cls);
+    c.style.fill = fill;
+    c.style.stroke = "var(--v-bg)";
+    c.style.strokeWidth = "2";
+    c.style.setProperty("--v-i", String(i || 0));
+    return c;
+  }
+
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = tree.clientWidth, H = tree.clientHeight;
+    if (!W || !H || !cards.length) return;
+    svg.setAttribute("width", String(W));
+    svg.setAttribute("height", String(H));
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+    var qx = qBox.offsetLeft + qBox.offsetWidth / 2;
+    var qb = qBox.offsetTop + qBox.offsetHeight;
+    var slim = cards.length > 1 &&
+      Math.abs(cards[0].offsetLeft - cards[1].offsetLeft) < 2 &&
+      cards[1].offsetTop > cards[0].offsetTop + 2;
+    tree.classList.toggle("is-slim", slim);
+
+    var ink = "var(--v-ink)";
+    if (slim) {
+      var tx = Math.max(6, cards[0].offsetLeft - 11);
+      var r = 6;
+      var lastC = cards[cards.length - 1];
+      var lastMid = lastC.offsetTop + lastC.offsetHeight / 2;
+      svg.appendChild(mkPath("M" + tx + " " + qb + " V" + (lastMid - r).toFixed(1), "dt-trunk", ink, 0));
+      cards.forEach(function (c, i) {
+        var mid = c.offsetTop + c.offsetHeight / 2;
+        var cl = c.offsetLeft;
+        var d = "M" + tx + " " + (mid - r).toFixed(1) + " Q" + tx + " " + mid.toFixed(1) + " " + (tx + r) + " " + mid.toFixed(1) + " H" + cl;
+        svg.appendChild(mkPath(d, "dt-branch", tones[i].c, i));
+      });
+      svg.appendChild(mkDot(tx, qb, 3.5, ink, "dt-fork", 0));
+      cards.forEach(function (c, i) {
+        svg.appendChild(mkDot(c.offsetLeft, c.offsetTop + c.offsetHeight / 2, 3.5, tones[i].c, "dt-end", i));
+      });
+      return;
+    }
+
+    var ct = Infinity;
+    cards.forEach(function (c) { ct = Math.min(ct, c.offsetTop); });
+    var my = qb + (ct - qb) * 0.5;
+    svg.appendChild(mkPath("M" + qx.toFixed(1) + " " + qb + " V" + my.toFixed(1), "dt-trunk", ink, 0));
+    cards.forEach(function (c, i) {
+      var cx = c.offsetLeft + c.offsetWidth / 2;
+      var top = c.offsetTop;
+      var d;
+      if (Math.abs(cx - qx) < 2) {
+        d = "M" + qx.toFixed(1) + " " + my.toFixed(1) + " V" + top;
+      } else {
+        var dir = cx > qx ? 1 : -1;
+        var rr = Math.max(0, Math.min(8, top - my - 2, Math.abs(cx - qx) / 2));
+        d = "M" + qx.toFixed(1) + " " + my.toFixed(1) +
+            " H" + (cx - dir * rr).toFixed(1) +
+            " Q" + cx.toFixed(1) + " " + my.toFixed(1) + " " + cx.toFixed(1) + " " + (my + rr).toFixed(1) +
+            " V" + top;
+      }
+      svg.appendChild(mkPath(d, "dt-branch", tones[i].c, i));
+    });
+    svg.appendChild(mkDot(qx, my, 4, ink, "dt-fork", 0));
+    cards.forEach(function (c, i) {
+      svg.appendChild(mkDot(c.offsetLeft + c.offsetWidth / 2, c.offsetTop, 3.5, tones[i].c, "dt-end", i));
+    });
+  }
+
+  draw();
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(function () { draw(); }).observe(tree);
+  } else {
+    window.addEventListener("resize", draw);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(draw).catch(function () {});
+  }
+
+  /* ---- motion ---- */
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var canAnim = data.motion !== false && !reduce;
+  var played = false, timer = null;
+
+  function play() {
+    played = true;
+    if (!canAnim) return;
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    clearTimeout(timer);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 1650);
+  }
+
+  btn.addEventListener("click", function () {
+    if (!canAnim) return;
+    draw();
+    play();
+  });
+
+  if (canAnim) {
+    var io = null;
+    if (typeof IntersectionObserver === "function") {
+      io = new IntersectionObserver(function (entries) {
+        if (!played && entries.some(function (e) { return e.isIntersecting; })) {
+          play();
+          io.disconnect();
+        }
+      }, { threshold: 0.01 });
+      io.observe(board);
+    }
+    var rect = board.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (!played && rect.top < vh && rect.bottom > 0) {
+      play();
+      if (io) io.disconnect();
+    }
+    setTimeout(function () {
+      if (!played) {
+        play();
+        if (io) io.disconnect();
+      }
+    }, 900);
+  }
+})();
+</script>
+</body>
+</html>

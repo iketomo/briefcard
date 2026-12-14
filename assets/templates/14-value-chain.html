@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14-value-chain</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+body {
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.paper-board, .paper-board * { box-sizing: border-box; }
+
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  overflow: hidden;
+}
+
+/* ===== Header ===== */
+.vc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  min-width: 0;
+}
+.vc-tag {
+  flex: 0 1 auto;
+  max-width: 58%;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--v-tag-bg);
+  color: var(--v-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vc-src {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 26px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vc-replay {
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vc-replay:hover { border-color: var(--v-ink); }
+.vc-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 2px; }
+.vc-replay:disabled { opacity: 0.5; cursor: default; }
+
+.vc-head {
+  margin: 6px 0 0;
+  padding: 0 0 6px;
+  border-bottom: 2px solid var(--v-ink);
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--v-ink);
+  overflow-wrap: anywhere;
+}
+.vc-hl {
+  color: var(--v-hl);
+  background-image: linear-gradient(var(--v-hl-soft), var(--v-hl-soft));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% 40%;
+}
+.vc-hl.is-p { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
+.vc-hl.is-s { --v-hl: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+
+/* ===== Flow (mobile: vertical) ===== */
+.vc-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 8px;
+  min-width: 0;
+}
+.vc-flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.vc-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  column-gap: 6px;
+  min-width: 0;
+}
+.vc-rail { position: relative; }
+.vc-rail-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--v-tone);
+  box-shadow: 0 0 0 2px var(--v-bg);
+}
+.vc-rail-seg {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 5px);
+  width: 2px;
+  height: calc(100% - 7px);
+  margin-left: -1px;
+  background: var(--v-tone);
+  opacity: 0.55;
+  transform-origin: 50% 0;
+}
+.vc-rail-seg::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  margin-left: -4px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--v-tone);
+}
+
+.vc-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--v-tone-soft);
+  box-shadow: inset 0 0 0 1px rgba(17, 21, 30, 0.06);
+  overflow: hidden;
+}
+.vc-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-110%);
+}
+.vc-step.is-hl .vc-card {
+  background: var(--v-card);
+  box-shadow: inset 3px 0 0 var(--v-tone), inset 0 0 0 1px var(--v-line), 0 3px 10px rgba(17, 21, 30, 0.08);
+}
+.vc-top { display: contents; }
+.vc-num {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--v-tone);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.vc-key { display: none; }
+.vc-title {
+  flex: 0 1 auto;
+  max-width: 62%;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--v-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vc-detail {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--v-sub);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vc-bar, .vc-arrow { display: none; }
+
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+}
+
+/* ===== Flow (>=540: horizontal stage) ===== */
+@media (min-width: 540px) {
+  .paper-board { min-height: 272px; }
+  .vc-body { padding-top: 14px; }
+  .vc-flow {
+    display: grid;
+    grid-template-columns: var(--v-cols, repeat(4, minmax(0, 1fr)));
+    column-gap: 20px;
+    height: 146px;
+  }
+  .vc-step { display: block; height: 100%; }
+  .vc-rail { display: none; }
+  .vc-card {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+    height: 100%;
+    padding: 14px 12px 10px;
+    border-radius: 10px;
+  }
+  .vc-step.is-hl .vc-card {
+    top: -4px;
+    background: var(--v-card);
+    box-shadow: inset 0 0 0 1px var(--v-line), 0 10px 22px rgba(17, 21, 30, 0.11);
+  }
+  .vc-bar {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--v-tone);
+    transform-origin: 0 50%;
+  }
+  .vc-step.is-hl .vc-bar { height: 4px; }
+  .vc-card::after {
+    top: 0;
+    bottom: 0;
+    width: 70%;
+  }
+  .vc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+  .vc-num {
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+  }
+  .vc-step.is-hl .vc-key {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--v-tone-soft);
+    color: var(--v-tone);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vc-title {
+    flex: 0 0 auto;
+    max-width: 100%;
+    font-size: 15px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .vc-detail {
+    flex: 0 0 auto;
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .vc-arrow {
+    display: flex;
+    position: absolute;
+    top: 50%;
+    right: -20px;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--v-tone);
+  }
+}
+
+/* ===== Motion (only while .is-anim) ===== */
+.paper-board.is-anim .vc-hl {
+  animation: v-hl 0.62s cubic-bezier(0.6, 0, 0.2, 1) 0.12s both;
+}
+.paper-board.is-anim .vc-card {
+  animation: v-lit-y 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) var(--v-d, 0s) both;
+}
+.paper-board.is-anim .vc-card::after {
+  animation: v-spark 0.52s cubic-bezier(0.4, 0, 0.2, 1) var(--v-d, 0s) both;
+}
+.paper-board.is-anim .vc-num,
+.paper-board.is-anim .vc-rail-dot {
+  animation: v-pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) var(--v-d, 0s) both;
+}
+.paper-board.is-anim .vc-rail-seg {
+  animation: v-seg 0.3s cubic-bezier(0.5, 0, 0.3, 1) var(--v-d2, 0s) both;
+}
+.paper-board.is-anim .vc-bar {
+  animation: v-bar 0.5s cubic-bezier(0.6, 0, 0.2, 1) var(--v-d, 0s) both;
+}
+.paper-board.is-anim .vc-arrow {
+  animation: v-arr 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) var(--v-d2, 0s) both;
+}
+@media (max-width: 539.98px) {
+  .paper-board.is-anim .vc-card {
+    animation-name: v-lit-x;
+  }
+}
+
+@keyframes v-hl {
+  from { background-size: 0% 40%; }
+  to { background-size: 100% 40%; }
+}
+@keyframes v-lit-y {
+  0% { opacity: 0.14; transform: translateY(6px); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes v-lit-x {
+  0% { opacity: 0.14; transform: translateX(-6px); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes v-spark {
+  0% { opacity: 0; transform: translateX(-110%); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(170%); }
+}
+@keyframes v-pop {
+  0% { opacity: 0; transform: scale(0.3); }
+  60% { opacity: 1; transform: scale(1.16); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes v-seg {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes v-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes v-arr {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-board.is-anim *,
+  .paper-board.is-anim *::after {
+    animation: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board"></div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "小規模ストック型の低固定費",
+  "source": "架空事業構造モデル",
+  "headline": "営業・広告・事務所ゼロで{{primary:少人数運営に利益が直結}}",
+  "palette": "paper",
+  "motion": true,
+  "steps": [
+    {
+      "num": "1",
+      "title": "無料記事・動画",
+      "detail": "自然検索で集客",
+      "tone": "neutral"
+    },
+    {
+      "num": "2",
+      "title": "動画講座ストック",
+      "detail": "過去教材が自動販売",
+      "tone": "primary",
+      "highlight": true
+    },
+    {
+      "num": "3",
+      "title": "固定費極小化",
+      "detail": "正社員・事務所ゼロ",
+      "tone": "primary"
+    },
+    {
+      "num": "4",
+      "title": "高利益の手残り",
+      "detail": "市場変化への転用課題",
+      "tone": "secondary"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var board = document.getElementById("v-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var rawEl = document.getElementById("orca-data");
+    data = JSON.parse((rawEl && rawEl.textContent) || "{}") || {};
+  } catch (err) {
+    data = {};
+  }
+  if (typeof data !== "object" || data === null) data = {};
+
+  function str(v) {
+    return v === undefined || v === null ? "" : String(v);
+  }
+
+  /* ---- Theme override ---- */
+  var themeMap = {
+    bg: "--v-bg",
+    card: "--v-card",
+    ink: "--v-ink",
+    sub: "--v-sub",
+    line: "--v-line",
+    tagBg: "--v-tag-bg",
+    primary: "--v-primary",
+    primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary",
+    secondarySoft: "--v-secondary-soft",
+    track: "--v-track",
+    muted: "--v-muted"
+  };
+  var theme = data._resolvedTheme || data.theme;
+  if (theme && typeof theme === "object") {
+    Object.keys(themeMap).forEach(function (k) {
+      if (theme[k] !== undefined && theme[k] !== null && String(theme[k]).trim() !== "") {
+        board.style.setProperty(themeMap[k], String(theme[k]).trim());
+      }
+    });
+  }
+
+  /* ---- Tone resolver ---- */
+  var HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+  function applyTone(el, tone) {
+    var t = str(tone).trim();
+    var lower = t.toLowerCase();
+    var c, s;
+    if (lower === "primary" || lower === "blue") {
+      c = "var(--v-primary)";
+      s = "var(--v-primary-soft)";
+    } else if (lower === "secondary" || lower === "red") {
+      c = "var(--v-secondary)";
+      s = "var(--v-secondary-soft)";
+    } else if (HEX.test(t)) {
+      c = t;
+      s = "color-mix(in srgb, " + t + " 14%, var(--v-card))";
+    } else {
+      c = "var(--v-sub)";
+      s = "color-mix(in srgb, var(--v-tag-bg) 70%, var(--v-card))";
+    }
+    el.style.setProperty("--v-tone", c);
+    el.style.setProperty("--v-tone-soft", s);
+  }
+
+  function mk(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  /* ---- Header ---- */
+  var meta = mk("div", "vc-meta");
+  var tagText = str(data.tag);
+  if (tagText) meta.appendChild(mk("span", "vc-tag", tagText));
+  var srcText = str(data.source);
+  var src = mk("span", "vc-src", srcText ? "出典｜" + srcText : "");
+  meta.appendChild(src);
+  var replay = mk("button", "vc-replay", "↻ 再生");
+  replay.type = "button";
+  replay.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(replay);
+  board.appendChild(meta);
+
+  var head = mk("h2", "vc-head");
+  var hl = str(data.headline);
+  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var last = 0, m;
+  while ((m = re.exec(hl)) !== null) {
+    if (m.index > last) head.appendChild(document.createTextNode(hl.slice(last, m.index)));
+    var kind = (m[1] === "primary" || m[1] === "blue") ? "is-p" : "is-s";
+    head.appendChild(mk("span", "vc-hl " + kind, m[2]));
+    last = re.lastIndex;
+  }
+  if (last < hl.length) head.appendChild(document.createTextNode(hl.slice(last)));
+  board.appendChild(head);
+
+  /* ---- Steps ---- */
+  var steps = Array.isArray(data.steps) ? data.steps.filter(function (s) {
+    return s && typeof s === "object";
+  }).slice(0, 5) : [];
+  var n = steps.length;
+
+  var body = mk("div", "vc-body");
+  var flow = mk("ol", "vc-flow");
+  flow.style.setProperty("--v-cols", "repeat(" + Math.max(1, n) + ", minmax(0, 1fr))");
+
+  var stride = n > 1 ? Math.min(0.3, 0.78 / (n - 1)) : 0;
+  var base = 0.1;
+  var stepDur = 0.52;
+
+  steps.forEach(function (s, i) {
+    var li = mk("li", "vc-step" + (s.highlight === true ? " is-hl" : ""));
+    applyTone(li, s.tone);
+    var d = base + i * stride;
+    li.style.setProperty("--v-d", d.toFixed(3) + "s");
+    li.style.setProperty("--v-d2", (d + 0.22).toFixed(3) + "s");
+
+    var rail = mk("span", "vc-rail");
+    rail.setAttribute("aria-hidden", "true");
+    rail.appendChild(mk("span", "vc-rail-dot"));
+    if (i < n - 1) rail.appendChild(mk("span", "vc-rail-seg"));
+    li.appendChild(rail);
+
+    var card = mk("div", "vc-card");
+    var bar = mk("span", "vc-bar");
+    bar.setAttribute("aria-hidden", "true");
+    card.appendChild(bar);
+
+    var top = mk("div", "vc-top");
+    top.appendChild(mk("span", "vc-num", str(s.num !== undefined ? s.num : i + 1)));
+    if (s.highlight === true) top.appendChild(mk("span", "vc-key", "核心"));
+    card.appendChild(top);
+
+    card.appendChild(mk("span", "vc-title", str(s.title)));
+    var det = str(s.detail);
+    if (det) card.appendChild(mk("span", "vc-detail", det));
+    li.appendChild(card);
+
+    if (i < n - 1) {
+      var arr = mk("span", "vc-arrow", "→");
+      arr.setAttribute("aria-hidden", "true");
+      li.appendChild(arr);
+    }
+    flow.appendChild(li);
+  });
+
+  body.appendChild(flow);
+  board.appendChild(body);
+
+  /* ---- Motion ---- */
+  var reduced = false;
+  try {
+    reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  } catch (e) { reduced = false; }
+  var canMotion = data.motion !== false && !reduced;
+  if (!canMotion) replay.disabled = true;
+
+  var totalMs = Math.ceil((base + Math.max(0, n - 1) * stride + Math.max(stepDur, 0.22 + 0.32)) * 1000) + 120;
+  totalMs = Math.max(totalMs, 900);
+  var timer = null;
+
+  function play() {
+    if (!canMotion) return;
+    if (timer) clearTimeout(timer);
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    timer = setTimeout(function () {
+      board.classList.remove("is-anim");
+      timer = null;
+    }, totalMs);
+  }
+
+  var started = false;
+  var io = null;
+  function startOnce() {
+    if (started) return;
+    started = true;
+    if (io) { try { io.disconnect(); } catch (e) {} }
+    play();
+  }
+
+  replay.addEventListener("click", function () {
+    started = true;
+    play();
+  });
+
+  if (canMotion) {
+    if ("IntersectionObserver" in window) {
+      try {
+        io = new IntersectionObserver(function (entries) {
+          if (entries.some(function (e) { return e.isIntersecting; })) startOnce();
+        }, { threshold: 0.01 });
+        io.observe(board);
+      } catch (e) { io = null; }
+    }
+    try {
+      var r = board.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+      if (r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw) startOnce();
+    } catch (e) {}
+    setTimeout(startOnce, 900);
+  }
+})();
+</script>
+</body>
+</html>

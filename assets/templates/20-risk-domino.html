@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20-risk-domino</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  -webkit-text-size-adjust: 100%;
+}
+*, *::before, *::after { box-sizing: border-box; }
+
+.paper-board {
+  --v-bg: #F6F5F0; --v-card: #FFFFFF; --v-ink: #11151E; --v-sub: #525968; --v-line: #DCD9CE; --v-tag-bg: #E7E4DA; --v-primary: #1D4ED8; --v-primary-soft: #E8F0FE; --v-secondary: #C81E1E; --v-secondary-soft: #FDECEC; --v-track: #E4E1D6; --v-muted: #989EAC;
+  --v-rot: 1.6deg;
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ===== Header ===== */
+.v-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  margin-bottom: 6px;
+  min-width: 0;
+}
+.v-tag {
+  flex: 0 1 auto;
+  max-width: 56%;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 8px;
+  background: var(--v-ink);
+  color: var(--v-card);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border-radius: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-source {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-replay {
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 24px;
+  color: var(--v-ink);
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v-replay:hover { border-color: var(--v-ink); }
+.v-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 2px; }
+
+.v-headline {
+  margin: 0 0 10px;
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--v-ink);
+  word-break: break-word;
+}
+.v-hl {
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% 38%;
+  padding: 0 1px;
+}
+.v-hl-primary { color: var(--v-primary); background-image: linear-gradient(var(--v-primary-soft), var(--v-primary-soft)); }
+.v-hl-secondary { color: var(--v-secondary); background-image: linear-gradient(var(--v-secondary-soft), var(--v-secondary-soft)); }
+
+/* ===== Chain (mobile: vertical slim rows) ===== */
+.v-chain {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+  gap: 5px;
+  height: 159px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v-dom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 6px 0 calc(var(--v-bw, 4px) + 8px);
+  background: var(--v-tone-soft);
+  border-radius: 4px;
+  transform-origin: 0% 100%;
+  overflow: visible;
+}
+.v-dom::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: var(--v-bw, 4px);
+  background: var(--v-edge, var(--v-tone));
+  border-radius: 2px 0 0 2px;
+  transform: skewY(-14deg);
+  transform-origin: 0 0;
+}
+.v-bar {
+  position: absolute;
+  left: var(--v-bw, 4px); right: 0; bottom: 0;
+  height: 3px;
+  background: var(--v-edge, var(--v-tone));
+  opacity: 0.55;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--v-sev, 1));
+  border-radius: 0 0 3px 0;
+}
+.v-step {
+  flex: 0 0 auto;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--v-card);
+  background: var(--v-tone);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.v-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.v-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--v-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-note { display: none; }
+.v-num { display: none; }
+.v-impact {
+  flex: 0 0 auto;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #FFFFFF;
+  background: var(--v-secondary);
+  border-radius: 3px;
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px var(--v-secondary-soft);
+}
+
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+}
+
+/* ===== PC / fold: left→right tilted cards ===== */
+@media (min-width: 540px) {
+  .paper-board { --v-rot: 5deg; }
+  .v-headline { margin-bottom: 12px; }
+  .v-chain {
+    grid-template-columns: repeat(var(--v-n, 4), 1fr);
+    grid-auto-rows: auto;
+    height: 160px;
+    gap: 14px;
+  }
+  .v-dom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 10px 12px calc(var(--v-bw, 4px) + 10px);
+    border-radius: 6px;
+  }
+  .v-dom::before { transform: skewY(-6deg); border-radius: 3px 0 0 3px; }
+  .v-dom:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -12px;
+    width: 0; height: 0;
+    margin-top: -6px;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 8px solid var(--v-ink);
+  }
+  .v-bar { height: 4px; border-radius: 0 0 6px 0; }
+  .v-num {
+    display: block;
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--v-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .v-body { flex: 0 1 auto; gap: 3px; width: 100%; }
+  .v-title {
+    font-size: 15px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+  .v-note {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--v-sub);
+  }
+  .v-impact { margin-top: auto; height: 24px; line-height: 24px; padding: 0 8px; }
+}
+
+/* ===== Motion (only while .is-anim) ===== */
+@keyframes v-tip {
+  0%   { opacity: 0; transform: translateY(-6px); }
+  25%  { opacity: 1; transform: none; }
+  60%  { transform: rotate(var(--v-rot)); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes v-push {
+  0%   { opacity: 0; transform: translateX(-16px) rotate(calc(var(--v-rot) * -1)); }
+  55%  { opacity: 1; transform: translateX(3px) rotate(calc(var(--v-rot) * 0.45)); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes v-fill { from { transform: scaleX(0); } to { transform: scaleX(var(--v-sev, 1)); } }
+@keyframes v-lamp {
+  0%   { opacity: 0; transform: scale(0.6); background: var(--v-muted); box-shadow: 0 0 0 0 var(--v-secondary-soft); }
+  55%  { opacity: 1; transform: scale(1.16); background: var(--v-secondary); box-shadow: 0 0 0 6px var(--v-secondary-soft); }
+  100% { opacity: 1; transform: scale(1); background: var(--v-secondary); box-shadow: 0 0 0 2px var(--v-secondary-soft); }
+}
+@keyframes v-mark { from { background-size: 0% 38%; } to { background-size: 100% 38%; } }
+@keyframes v-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.is-anim .v-headline { animation: v-fade 0.32s cubic-bezier(.2,.7,.2,1) both; }
+.is-anim .v-hl { animation: v-mark 0.5s cubic-bezier(.3,.7,.2,1) 0.62s both; }
+.is-anim .v-dom { animation: v-push 0.44s cubic-bezier(.25,.8,.25,1) var(--v-d, 0s) both; }
+.is-anim .v-dom:first-child { animation: v-tip 0.5s cubic-bezier(.4,.1,.3,1) var(--v-d, 0s) both; }
+.is-anim .v-bar { animation: v-fill 0.42s cubic-bezier(.3,.7,.2,1) calc(var(--v-d, 0s) + 0.16s) both; }
+.is-anim .v-impact { animation: v-lamp 0.38s cubic-bezier(.3,.7,.3,1) var(--v-ld, 1s) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-anim .v-headline, .is-anim .v-hl, .is-anim .v-dom, .is-anim .v-bar, .is-anim .v-impact { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board"></div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "AI投資赤字の波及経路",
+  "source": "架空財務ショック分析",
+  "headline": "広告減速が長引くと{{secondary:年3,000億投資が財務を直撃}}",
+  "palette": "mono",
+  "motion": true,
+  "chain": [
+    {
+      "step": "引き金",
+      "title": "AI回答で広告クリック減",
+      "tone": "neutral"
+    },
+    {
+      "step": "連鎖①",
+      "title": "年3,000億投資の回収遅延",
+      "tone": "primary"
+    },
+    {
+      "step": "連鎖②",
+      "title": "手元現金減・社債発行増",
+      "tone": "secondary"
+    },
+    {
+      "step": "最終衝撃",
+      "title": "減価償却費が利益を圧迫",
+      "tone": "secondary",
+      "impact": "要警戒"
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  "use strict";
+  var board = document.getElementById("v-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var raw = document.getElementById("orca-data");
+    data = JSON.parse((raw && raw.textContent) || "{}") || {};
+  } catch (e) { data = {}; }
+
+  /* ---- theme ---- */
+  var theme = data._resolvedTheme || data.theme;
+  var map = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft", track: "--v-track", muted: "--v-muted"
+  };
+  if (theme && typeof theme === "object") {
+    Object.keys(map).forEach(function (k) {
+      if (typeof theme[k] === "string" && theme[k].trim()) board.style.setProperty(map[k], theme[k].trim());
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function str(v) { return v == null ? "" : String(v); }
+
+  var HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+  function applyTone(node, tone) {
+    var t = str(tone).trim();
+    var c, s;
+    if (HEX.test(t)) {
+      c = t; s = "color-mix(in srgb, " + t + " 14%, var(--v-card))";
+    } else if (t === "primary" || t === "blue") {
+      c = "var(--v-primary)"; s = "var(--v-primary-soft)";
+    } else if (t === "secondary" || t === "red") {
+      c = "var(--v-secondary)"; s = "var(--v-secondary-soft)";
+    } else {
+      c = "var(--v-sub)"; s = "color-mix(in srgb, var(--v-tag-bg) 70%, var(--v-card))";
+    }
+    node.style.setProperty("--v-tone", c);
+    node.style.setProperty("--v-tone-soft", s);
+  }
+
+  /* ---- header ---- */
+  var meta = el("div", "v-meta");
+  if (str(data.tag)) meta.appendChild(el("span", "v-tag", data.tag));
+  var src = el("span", "v-source", str(data.source) ? "出典｜" + str(data.source) : "");
+  meta.appendChild(src);
+  var btn = el("button", "v-replay", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  board.appendChild(meta);
+
+  var h = el("h2", "v-headline");
+  var text = str(data.headline);
+  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) h.appendChild(document.createTextNode(text.slice(last, m.index)));
+    var kind = (m[1] === "primary" || m[1] === "blue") ? "primary" : "secondary";
+    h.appendChild(el("span", "v-hl v-hl-" + kind, m[2]));
+    last = re.lastIndex;
+  }
+  if (last < text.length) h.appendChild(document.createTextNode(text.slice(last)));
+  board.appendChild(h);
+
+  /* ---- chain ---- */
+  var chain = Array.isArray(data.chain) ? data.chain.filter(function (x) { return x && typeof x === "object"; }).slice(0, 4) : [];
+  var n = chain.length || 1;
+  var list = el("ol", "v-chain");
+  list.style.setProperty("--v-n", String(n));
+  list.setAttribute("aria-label", "リスク波及の連鎖");
+  var STEP = 0.2;
+  var lastDelay = (n - 1) * STEP;
+
+  chain.forEach(function (item, i) {
+    var li = el("li", "v-dom");
+    applyTone(li, item.tone);
+    var ratio = n > 1 ? i / (n - 1) : 1;
+    li.style.setProperty("--v-bw", (4 + 2 * ratio).toFixed(2) + "px");
+    li.style.setProperty("--v-edge", "color-mix(in srgb, var(--v-tone) " + Math.round(100 - 32 * ratio) + "%, var(--v-ink))");
+    li.style.setProperty("--v-sev", ((i + 1) / n).toFixed(3));
+    li.style.setProperty("--v-d", (i * STEP).toFixed(2) + "s");
+
+    li.appendChild(el("span", "v-step", str(item.step) || ("STEP " + (i + 1))));
+    var num = el("span", "v-num", (i + 1 < 10 ? "0" : "") + (i + 1));
+    num.setAttribute("aria-hidden", "true");
+    li.appendChild(num);
+
+    var body = el("div", "v-body");
+    body.appendChild(el("span", "v-title", item.title));
+    if (str(item.note)) body.appendChild(el("span", "v-note", item.note));
+    li.appendChild(body);
+    if (str(item.title)) li.title = str(item.title) + (str(item.note) ? " — " + str(item.note) : "");
+
+    if (str(item.impact)) {
+      var b = el("span", "v-impact", item.impact);
+      var ld = i === n - 1 ? lastDelay + 0.4 : i * STEP + 0.36;
+      b.style.setProperty("--v-ld", ld.toFixed(2) + "s");
+      li.appendChild(b);
+    }
+    var bar = el("span", "v-bar");
+    bar.setAttribute("aria-hidden", "true");
+    li.appendChild(bar);
+    list.appendChild(li);
+  });
+  board.appendChild(list);
+
+  /* ---- motion ---- */
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var motionOn = data.motion !== false && !reduce;
+  var played = false, timer = null;
+
+  function play() {
+    if (!motionOn) return;
+    played = true;
+    if (timer) clearTimeout(timer);
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 1450);
+  }
+  btn.addEventListener("click", play);
+  if (!motionOn) { btn.disabled = true; btn.style.opacity = "0.5"; btn.style.cursor = "default"; return; }
+
+  function visible() {
+    var r = board.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    return r.bottom > 0 && r.top < vh && r.width > 0;
+  }
+  var io = null;
+  if ("IntersectionObserver" in window) {
+    io = new IntersectionObserver(function (entries) {
+      if (!played && entries.some(function (e) { return e.isIntersecting; })) {
+        play();
+        if (io) io.disconnect();
+      }
+    }, { threshold: 0.01 });
+    io.observe(board);
+  }
+  if (visible()) { play(); if (io) io.disconnect(); }
+  setTimeout(function () { if (!played) { play(); if (io) io.disconnect(); } }, 900);
+})();
+</script>
+</body>
+</html>

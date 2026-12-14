@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11-tier-pricing</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.paper-board {
+  --v-bg: #F6F5F0; --v-card: #FFFFFF; --v-ink: #11151E; --v-sub: #525968; --v-line: #DCD9CE; --v-tag-bg: #E7E4DA; --v-primary: #1D4ED8; --v-primary-soft: #E8F0FE; --v-secondary: #C81E1E; --v-secondary-soft: #FDECEC; --v-track: #E4E1D6; --v-muted: #989EAC;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.4;
+  font-feature-settings: "palt" 1;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+@media (min-width: 480px) { .paper-board { padding: 18px 22px; } }
+
+/* ---- meta row ---- */
+.v-meta { display: flex; align-items: center; gap: 8px; height: 26px; min-width: 0; }
+.v-tag {
+  flex: 0 1 auto; max-width: 48%; min-width: 0;
+  height: 22px; line-height: 22px; padding: 0 8px;
+  font-size: 13px; font-weight: 700; letter-spacing: .02em;
+  background: var(--v-tag-bg); color: var(--v-ink); border-radius: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v-src {
+  flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--v-sub);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v-replay {
+  flex: none; margin-left: auto; height: 26px; padding: 0 10px;
+  font-size: 13px; line-height: 24px; font-family: inherit; font-weight: 600;
+  color: var(--v-ink); background: var(--v-card);
+  border: 1px solid var(--v-line); border-radius: 999px; cursor: pointer;
+  white-space: nowrap;
+}
+.v-replay:hover { border-color: var(--v-ink); }
+.v-replay:focus-visible, .v-tab:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 1px; }
+
+/* ---- headline ---- */
+.v-hd {
+  position: relative; margin: 6px 0 10px; padding-bottom: 6px;
+  border-bottom: 2px solid var(--v-ink);
+}
+.v-hd::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
+  background: var(--v-bg); transform: scaleX(0); transform-origin: right center;
+}
+.v-h {
+  margin: 0; font-size: clamp(16.5px, 4.1vw, 22px); line-height: 1.26; font-weight: 800;
+  letter-spacing: .01em; color: var(--v-ink);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.v-hl {
+  color: var(--v-hl); padding: 0 2px;
+  background-image: linear-gradient(var(--v-hl-soft), var(--v-hl-soft));
+  background-repeat: no-repeat; background-position: 0 90%; background-size: 100% 42%;
+}
+.v-hl.is-p { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
+.v-hl.is-s { --v-hl: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+
+/* ---- tabs (mobile) ---- */
+.v-tabs {
+  display: flex; gap: 3px; height: 32px; padding: 3px; margin-bottom: 8px;
+  background: var(--v-tag-bg); border-radius: 9px;
+}
+.v-tab {
+  flex: 1 1 0; min-width: 0; height: 26px; padding: 0 6px;
+  font-family: inherit; font-size: 13px; line-height: 26px; font-weight: 600;
+  color: var(--v-sub); background: transparent; border: 0; border-radius: 6px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v-tab[aria-selected="true"] {
+  color: var(--v-tone); font-weight: 800;
+  background: linear-gradient(var(--v-tone), var(--v-tone)) center bottom / 100% 2px no-repeat, var(--v-card);
+}
+.v-tab.is-hi::before { content: "● "; color: var(--v-tone); font-size: 13px; }
+
+/* ---- cards ---- */
+.v-grid { display: block; }
+.v-card {
+  --v-bar: 3px;
+  position: relative; height: 122px; overflow: hidden;
+  padding: calc(var(--v-bar) + 8px) 12px 8px;
+  background: var(--v-card); border: 1px solid var(--v-line); border-radius: 8px;
+}
+.v-card.is-hi { background: linear-gradient(180deg, var(--v-tone-soft) 0%, var(--v-card) 72%); border-color: color-mix(in srgb, var(--v-tone) 35%, var(--v-line)); }
+.v-card::before {
+  content: ""; position: absolute; top: -1px; left: -1px; right: -1px; height: var(--v-bar);
+  background: var(--v-tone); border-radius: 8px 8px 0 0; transform-origin: left center;
+}
+.v-card:not(.is-active) { display: none; }
+.v-name, .v-ribbon { display: none; }
+.v-prow { display: flex; align-items: center; gap: 10px; height: 34px; min-width: 0; }
+.v-price {
+  flex: none; font-size: 30px; line-height: 34px; height: 34px; font-weight: 800; letter-spacing: -.01em;
+  color: var(--v-tone); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.v-card:not(.is-hi) .v-price { color: var(--v-ink); }
+.v-unit { font-size: max(13px, .5em); font-weight: 700; margin: 0 1px; }
+.v-side { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+.v-badge-m {
+  height: 17px; line-height: 17px; padding: 0 6px; font-size: 13px; font-weight: 700;
+  color: #fff; background: var(--v-tone); border-radius: 4px; white-space: nowrap;
+}
+.v-note { max-width: 100%; font-size: 13px; line-height: 17px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-feats {
+  list-style: none; margin: 5px 0 0; padding: 5px 0 0; border-top: 1px dashed var(--v-line);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.v-li {
+  position: relative; display: block; padding-left: 13px;
+  font-size: 13px; line-height: 17px; color: var(--v-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v-li::before {
+  content: ""; position: absolute; left: 1px; top: 6px; width: 6px; height: 6px;
+  background: var(--v-tone); border-radius: 1px;
+}
+
+@media (max-width: 519.98px) {
+  .v-card { --v-i: 0 !important; }
+  .v-h { min-height: calc(1.26em * 2); }
+}
+
+/* ---- desktop / fold ---- */
+@media (min-width: 520px) {
+  .v-hd { margin-bottom: 14px; }
+  .v-tabs { display: none; }
+  .v-grid { display: grid; grid-template-columns: repeat(var(--v-n, 3), minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+  .v-card, .v-card:not(.is-active) {
+    display: block; height: auto; overflow: visible; --v-bar: 2px;
+    padding: calc(var(--v-bar) + 8px) 10px 8px;
+  }
+  .v-card.is-hi { --v-bar: 5px; }
+  .v-name {
+    display: block; height: 18px; line-height: 18px; margin-bottom: 2px;
+    font-size: 13px; font-weight: 800; color: var(--v-tone);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .v-ribbon {
+    display: block; position: absolute; top: -11px; right: 10px;
+    height: 20px; line-height: 20px; padding: 0 9px;
+    font-size: 13px; font-weight: 800; color: #fff; background: var(--v-tone);
+    border-radius: 999px; white-space: nowrap; letter-spacing: .04em;
+  }
+  .v-prow { display: block; height: auto; }
+  .v-price { display: block; height: 32px; line-height: 32px; font-size: clamp(18px, 2.9vw, 22px); overflow: hidden; }
+  .v-card.is-hi .v-price { font-size: clamp(24px, 4.2vw, 32px); }
+  .v-side { display: block; }
+  .v-badge-m { display: none; }
+  .v-note { display: block; }
+  .v-feats { margin-top: 6px; padding-top: 6px; gap: 3px; }
+  .v-li {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    white-space: normal; text-overflow: clip;
+  }
+}
+
+/* ---- motion (only while .is-anim) ---- */
+.paper-board.is-anim .v-hd::after { animation: v-wipe .55s cubic-bezier(.65,0,.35,1) .05s both; }
+.paper-board.is-anim .v-hl { animation: v-mark .5s cubic-bezier(.3,.7,.2,1) .38s both; }
+.paper-board.is-anim .v-tab { animation: v-fade .3s ease both; animation-delay: calc(.22s + var(--v-j, 0) * .05s); }
+.paper-board.is-anim .v-card { animation: v-rise .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.32s + var(--v-i, 0) * .09s); }
+.paper-board.is-anim .v-card::before { animation: v-bar .5s cubic-bezier(.65,0,.35,1) both; animation-delay: calc(.46s + var(--v-i, 0) * .09s); }
+.paper-board.is-anim .v-price { animation: v-pop .45s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(.52s + var(--v-i, 0) * .09s); }
+.paper-board.is-anim .v-ribbon, .paper-board.is-anim .v-badge-m { animation: v-fade .3s ease both; animation-delay: calc(.7s + var(--v-i, 0) * .09s); }
+.paper-board.is-anim .v-li { animation: v-li .35s ease-out both; animation-delay: calc(.62s + var(--v-i, 0) * .09s + var(--v-j, 0) * .07s); }
+.paper-board .v-card.is-swap { animation: v-swap .26s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes v-wipe { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes v-mark { from { background-size: 0% 42%; } to { background-size: 100% 42%; } }
+@keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes v-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes v-pop { from { opacity: 0; transform: translateY(6px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes v-li { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes v-swap { from { opacity: .3; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .paper-board *, .paper-board *::before, .paper-board *::after { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board"></div>
+<script id="orca-data" type="application/json">
+{
+  "tag": "専門コミュニティ価格設計",
+  "source": "架空プラン構成比較",
+  "headline": "月額8.8万の{{primary:実践者限定枠}}と大衆型の決定的差",
+  "palette": "warm",
+  "motion": true,
+  "tiers": [
+    {
+      "name": "入門・大衆型",
+      "price": "月2〜3万円",
+      "note": "動画＋質問掲示板",
+      "tone": "neutral",
+      "features": [
+        "誰でも参加OK",
+        "既成ツール解説中心",
+        "会員数で稼ぐ構造"
+      ]
+    },
+    {
+      "name": "実践ゼミX（審査制）",
+      "price": "月8.8万円",
+      "badge": "主戦場",
+      "note": "6ヶ月一括52.8万円",
+      "tone": "primary",
+      "highlight": true,
+      "features": [
+        "自ら実装・運用する人限定",
+        "自作ワークフローを共有",
+        "約30名・高密度議論"
+      ]
+    },
+    {
+      "name": "法人伴走型",
+      "price": "月30万〜",
+      "note": "個別開発・顧問契約",
+      "tone": "secondary",
+      "features": [
+        "業務フロー直接設計",
+        "セキュリティ・権限統制",
+        "経営成果へ直結"
+      ]
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  "use strict";
+  var board = document.getElementById("v-board");
+  if (!board) return;
+  var data = {};
+  try {
+    var srcNode = document.getElementById("orca-data");
+    data = JSON.parse((srcNode && srcNode.textContent) || "{}") || {};
+  } catch (e) { data = {}; }
+  if (typeof data !== "object" || data === null) data = {};
+
+  /* theme override */
+  var theme = data._resolvedTheme || data.theme;
+  var map = { bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line", tagBg: "--v-tag-bg",
+    primary: "--v-primary", primarySoft: "--v-primary-soft", secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted" };
+  if (theme && typeof theme === "object") {
+    Object.keys(map).forEach(function (k) {
+      var v = theme[k];
+      if (typeof v === "string" && v.trim() && !/[;{}<>]/.test(v)) board.style.setProperty(map[k], v.trim());
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function str(v) { return (v == null) ? "" : String(v); }
+
+  var HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+  function applyTone(node, tone) {
+    var t = typeof tone === "string" ? tone.trim() : "";
+    var lt = t.toLowerCase();
+    var c, s;
+    if (HEX.test(t)) { c = t; s = "color-mix(in srgb, " + t + " 14%, var(--v-card))"; }
+    else if (lt === "primary" || lt === "blue") { c = "var(--v-primary)"; s = "var(--v-primary-soft)"; }
+    else if (lt === "secondary" || lt === "red") { c = "var(--v-secondary)"; s = "var(--v-secondary-soft)"; }
+    else { c = "var(--v-ink)"; s = "var(--v-tag-bg)"; }
+    node.style.setProperty("--v-tone", c);
+    node.style.setProperty("--v-tone-soft", s);
+  }
+
+  /* ---- header ---- */
+  var meta = el("div", "v-meta");
+  if (str(data.tag)) meta.appendChild(el("span", "v-tag", data.tag));
+  if (str(data.source)) meta.appendChild(el("span", "v-src", "出典｜" + data.source));
+  else meta.appendChild(el("span", "v-src", ""));
+  var btn = el("button", "v-replay", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  board.appendChild(meta);
+
+  var hd = el("div", "v-hd");
+  var h = el("h2", "v-h");
+  var text = str(data.headline);
+  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) h.appendChild(document.createTextNode(text.slice(last, m.index)));
+    var k = m[1];
+    var span = el("span", "v-hl " + ((k === "primary" || k === "blue") ? "is-p" : "is-s"), m[2]);
+    h.appendChild(span);
+    last = re.lastIndex;
+  }
+  if (last < text.length) h.appendChild(document.createTextNode(text.slice(last)));
+  hd.appendChild(h);
+  board.appendChild(hd);
+
+  /* ---- tiers ---- */
+  var tiers = Array.isArray(data.tiers) ? data.tiers.filter(function (t) { return t && typeof t === "object"; }).slice(0, 4) : [];
+  var active = -1;
+  tiers.forEach(function (t, i) { if (active < 0 && t.highlight === true) active = i; });
+  if (active < 0) active = 0;
+
+  var tablist = el("div", "v-tabs");
+  tablist.setAttribute("role", "tablist");
+  tablist.setAttribute("aria-label", "プラン切替");
+  var grid = el("div", "v-grid");
+  grid.style.setProperty("--v-n", String(Math.max(1, tiers.length)));
+  var tabs = [], cards = [];
+
+  function priceNode(p) {
+    var wrap = el("div", "v-price");
+    var parts = str(p).split(/(\d[\d,.]*)/);
+    parts.forEach(function (part) {
+      if (!part) return;
+      if (/^\d/.test(part)) wrap.appendChild(document.createTextNode(part));
+      else wrap.appendChild(el("span", "v-unit", part));
+    });
+    return wrap;
+  }
+
+  tiers.forEach(function (t, i) {
+    var hi = t.highlight === true;
+    var tab = el("button", "v-tab" + (hi ? " is-hi" : ""), str(t.name));
+    tab.type = "button";
+    tab.id = "v-tab-" + i;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", "v-card-" + i);
+    tab.style.setProperty("--v-j", String(i));
+    applyTone(tab, t.tone);
+    tablist.appendChild(tab);
+    tabs.push(tab);
+
+    var card = el("div", "v-card" + (hi ? " is-hi" : ""));
+    card.id = "v-card-" + i;
+    card.setAttribute("role", "tabpanel");
+    card.setAttribute("aria-labelledby", "v-tab-" + i);
+    card.style.setProperty("--v-i", String(i));
+    applyTone(card, t.tone);
+
+    if (hi && str(t.badge)) card.appendChild(el("span", "v-ribbon", t.badge));
+    else if (str(t.badge)) card.appendChild(el("span", "v-ribbon", t.badge));
+    card.appendChild(el("div", "v-name", str(t.name)));
+
+    var prow = el("div", "v-prow");
+    prow.appendChild(priceNode(t.price));
+    var side = el("div", "v-side");
+    if (str(t.badge)) side.appendChild(el("span", "v-badge-m", t.badge));
+    if (str(t.note)) side.appendChild(el("span", "v-note", t.note));
+    prow.appendChild(side);
+    card.appendChild(prow);
+
+    var ul = el("ul", "v-feats");
+    var feats = Array.isArray(t.features) ? t.features.slice(0, 3) : [];
+    feats.forEach(function (f, j) {
+      var li = el("li", "v-li", str(f));
+      li.style.setProperty("--v-j", String(j));
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    grid.appendChild(card);
+    cards.push(card);
+  });
+
+  function select(idx, focus, animate) {
+    if (idx < 0 || idx >= cards.length) return;
+    active = idx;
+    tabs.forEach(function (tb, i) {
+      var on = i === idx;
+      tb.setAttribute("aria-selected", on ? "true" : "false");
+      tb.tabIndex = on ? 0 : -1;
+    });
+    cards.forEach(function (c, i) { c.classList.toggle("is-active", i === idx); });
+    if (focus) tabs[idx].focus();
+    if (animate && !reduced) {
+      var c = cards[idx];
+      c.classList.remove("is-swap");
+      void c.offsetWidth;
+      c.classList.add("is-swap");
+    }
+  }
+  cards.forEach(function (c) {
+    c.addEventListener("animationend", function (ev) {
+      if (ev.target === c && ev.animationName === "v-swap") c.classList.remove("is-swap");
+    });
+  });
+  tabs.forEach(function (tb, i) {
+    tb.addEventListener("click", function () { if (i !== active) select(i, false, true); });
+    tb.addEventListener("keydown", function (ev) {
+      var n = tabs.length, to = -1;
+      if (ev.key === "ArrowRight") to = (active + 1) % n;
+      else if (ev.key === "ArrowLeft") to = (active - 1 + n) % n;
+      else if (ev.key === "Home") to = 0;
+      else if (ev.key === "End") to = n - 1;
+      if (to >= 0) { ev.preventDefault(); select(to, true, true); }
+    });
+  });
+
+  if (tabs.length) board.appendChild(tablist);
+  board.appendChild(grid);
+
+  var reduced = false;
+  try { reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { reduced = false; }
+  select(active, false, false);
+
+  /* ---- motion ---- */
+  var timer = null, played = false;
+  function play() {
+    if (reduced) return;
+    played = true;
+    if (timer) clearTimeout(timer);
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 1450);
+  }
+  btn.addEventListener("click", play);
+
+  var autoplay = data.motion !== false && !reduced;
+  if (autoplay) {
+    var io = null;
+    var tryPlay = function () {
+      if (played) return;
+      play();
+      if (io) { io.disconnect(); io = null; }
+    };
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) tryPlay();
+      }, { threshold: 0.01 });
+      io.observe(board);
+    }
+    var r = board.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (r.bottom > 0 && r.top < vh) tryPlay();
+    setTimeout(tryPlay, 900);
+  }
+})();
+</script>
+</body>
+</html>

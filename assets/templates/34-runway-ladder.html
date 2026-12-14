@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>34-runway-ladder 資金余力・返済期限ラダー</title>
+<style>
+html, body { margin: 0; padding: 0; background: var(--background, #ffffff); color: var(--foreground, #171717); }
+*, *::before, *::after { box-sizing: border-box; }
+.paper-board {
+  --v-bg: #F6F5F0; --v-card: #FFFFFF; --v-ink: #11151E; --v-sub: #525968; --v-line: #DCD9CE; --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8; --v-primary-soft: #E8F0FE; --v-secondary: #C81E1E; --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6; --v-muted: #989EAC;
+  --v-gut: 40px; --v-n: 5;
+  position: relative; padding: 16px; border-radius: var(--radius, 12px); border: 1px solid rgba(17, 21, 30, 0.12);
+  overflow: hidden; background: var(--v-bg); color: var(--v-ink);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 14px; min-width: 0;
+}
+@media (min-width: 480px) { .paper-board { padding: 18px 20px; --v-gut: 46px; } }
+@media (min-width: 680px) { .paper-board { --v-gut: 108px; } }
+
+.v-adapt .v-sm { display: inline; } .v-adapt .v-md, .v-adapt .v-lg { display: none; }
+@media (min-width: 480px) and (max-width: 679px) { .v-adapt .v-md { display: inline; } .v-adapt .v-sm, .v-adapt .v-lg { display: none; } }
+@media (min-width: 680px) { .v-adapt .v-lg { display: inline; } .v-adapt .v-sm, .v-adapt .v-md { display: none; } }
+
+.v-meta { display: flex; align-items: center; gap: 8px; height: 24px; margin-bottom: 4px; min-width: 0; }
+.v-tag { flex: 0 1 auto; min-width: 0; font-size: 13px; line-height: 22px; padding: 0 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-src { flex: 1 1 0; min-width: 0; font-size: 13px; line-height: 22px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-replay { flex: 0 0 auto; font-family: inherit; font-size: 13px; line-height: 20px; height: 24px; padding: 0 9px; border: 1px solid var(--v-line); border-radius: 999px; background: var(--v-card); color: var(--v-sub); cursor: pointer; }
+.v-replay:hover { color: var(--v-ink); border-color: var(--v-muted); }
+.v-replay[hidden] { display: none; }
+
+.v-head { padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--v-line); min-width: 0; }
+.v-headline { margin: 0; font-size: clamp(16px, 3.8vw, 21px); line-height: 1.24; font-weight: 800; letter-spacing: 0.01em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-variant-numeric: tabular-nums; }
+.v-hl-p { color: var(--v-primary); background: linear-gradient(transparent 64%, var(--v-primary-soft) 64%); }
+.v-hl-s { color: var(--v-secondary); background: linear-gradient(transparent 64%, var(--v-secondary-soft) 64%); }
+
+.v-stage { min-width: 0; }
+.v-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 24px; margin-bottom: 2px; min-width: 0; }
+.v-legend { display: flex; align-items: center; gap: 9px; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+.v-lg-item { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; font-size: 13px; line-height: 18px; color: var(--v-sub); }
+.v-sw { width: 9px; height: 9px; border-radius: 2px; background: var(--v-tone, var(--v-muted)); flex: 0 0 auto; }
+.v-sw-line { width: 16px; height: 0; border-top: 2px dashed var(--v-ink); flex: 0 0 auto; }
+.v-sw-line.v-dot { border-top: 2px dotted var(--v-muted); }
+.v-lg-line { display: none; }
+@media (min-width: 480px) { .v-lg-line { display: inline-flex; } }
+.v-badge { flex: 0 1 auto; min-width: 0; max-width: 62%; font-size: 13px; font-weight: 800; line-height: 20px; padding: 0 9px;
+  color: var(--v-secondary); background: var(--v-secondary-soft); border: 1px solid var(--v-secondary); border-radius: 999px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.v-badge.is-safe { color: var(--v-primary); background: var(--v-primary-soft); border-color: var(--v-primary); }
+
+.v-chart { position: relative; height: 118px; min-width: 0; }
+@media (min-width: 480px) { .v-chart { height: 136px; } }
+.v-area { position: absolute; left: 0; top: 20px; bottom: 0; right: var(--v-gut); border-bottom: 2px solid var(--v-ink); }
+.v-cols { position: absolute; inset: 0; display: flex; min-width: 0; }
+.v-col { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; justify-content: center; align-items: flex-end; cursor: pointer; outline: none; }
+.v-col::before { content: ""; position: absolute; left: 2px; right: 2px; top: -20px; bottom: 0; border-radius: 6px; background: transparent; transition: background .2s; }
+.v-col.is-sel::before { background: rgba(17, 21, 30, 0.07); }
+.v-col:focus-visible::before { box-shadow: inset 0 0 0 2px var(--v-primary); }
+.v-bar { position: relative; width: min(62%, 46px); display: flex; flex-direction: column-reverse; border-radius: 3px 3px 0 0; overflow: hidden; transform-origin: 50% 100%; z-index: 1; }
+.v-col.is-sel .v-bar { box-shadow: 0 0 0 2px var(--v-ink); }
+.v-col.is-cliff.is-sel .v-bar { box-shadow: 0 0 0 2px var(--v-secondary); }
+.v-seg { flex: 0 0 auto; width: 100%; background: var(--v-tone, var(--v-muted)); }
+.v-seg + .v-seg { box-shadow: inset 0 -1.5px 0 rgba(255, 255, 255, 0.9); }
+.v-seg.v-base { background: var(--v-track); }
+.v-cliffin { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); font-size: 13px; line-height: 16px; font-weight: 800; padding: 0 3px; border-radius: 3px; background: var(--v-card); color: var(--v-secondary); white-space: nowrap; z-index: 2; }
+@media (min-width: 680px) { .v-cliffin { display: none; } }
+.v-val { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font-size: 13px; line-height: 16px; font-weight: 700; font-variant-numeric: tabular-nums; z-index: 3; pointer-events: none; }
+.v-val > span.v-num { background: var(--v-bg); padding: 0 2px; border-radius: 3px; }
+.v-col.is-cliff .v-val { color: var(--v-secondary); font-weight: 800; }
+.v-cliffpill { display: none; margin-left: 3px; font-size: 13px; line-height: 16px; padding: 0 5px; border-radius: 999px; background: var(--v-secondary); color: #ffffff; font-weight: 800; }
+@media (min-width: 680px) { .v-cliffpill { display: inline-block; } }
+
+.v-line { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--v-ink); z-index: 2; pointer-events: none; transform-origin: 0 50%; }
+.v-line.v-fac { border-top: 2px dotted var(--v-muted); }
+.v-lnlab { position: absolute; left: 100%; width: var(--v-gut); padding-left: 3px; text-align: right; font-size: 13px; line-height: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; z-index: 3; color: var(--v-ink); }
+.v-lnlab.v-avl { transform: translateY(100%); }
+.v-lnlab.v-fcl { color: var(--v-sub); }
+
+.v-xrow { display: flex; height: 17px; padding-right: var(--v-gut); min-width: 0; }
+.v-xl { flex: 1 1 0; min-width: 0; text-align: center; font-size: 13px; line-height: 17px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.v-xl.is-cliff { color: var(--v-secondary); font-weight: 800; }
+.v-xl.is-sel { color: var(--v-ink); font-weight: 800; }
+.v-xl.is-cliff.is-sel { color: var(--v-secondary); }
+
+.v-sum { margin-top: 2px; height: 24px; line-height: 22px; font-size: 13px; padding: 0 8px; border-radius: 6px; background: var(--v-card); border: 1px solid var(--v-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; min-width: 0; }
+.v-sum.is-cliff { border-color: var(--v-secondary); }
+.v-sum .v-strong { font-weight: 800; }
+.v-sum.is-cliff .v-strong { color: var(--v-secondary); }
+
+@keyframes v-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes v-pulse { 0% { box-shadow: 0 0 0 0 rgba(200, 30, 30, 0.0); } 35% { box-shadow: 0 0 0 4px rgba(200, 30, 30, 0.55); } 100% { box-shadow: 0 0 0 0 rgba(200, 30, 30, 0); } }
+.v-anim .v-bar { animation: v-grow .55s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--v-i, 0) * 110ms); }
+.v-anim .v-col.is-cliff .v-bar { animation-name: v-grow, v-pulse; animation-duration: .55s, .9s; animation-timing-function: cubic-bezier(.2, .7, .2, 1), ease-out; animation-fill-mode: both, none; animation-iteration-count: 1, 1; animation-delay: calc(var(--v-i, 0) * 110ms), calc(var(--v-n) * 110ms + 1250ms); }
+.v-anim .v-val, .v-anim .v-cliffin { animation: v-fade .3s ease-out both; animation-delay: calc(var(--v-i, 0) * 110ms + 380ms); }
+.v-anim .v-line { animation: v-draw .6s ease-out both; animation-delay: calc(var(--v-n) * 110ms + 450ms); }
+.v-anim .v-line.v-fac { animation-delay: calc(var(--v-n) * 110ms + 700ms); }
+.v-anim .v-lnlab { animation: v-fade .3s ease-out both; animation-delay: calc(var(--v-n) * 110ms + 950ms); }
+@media (prefers-reduced-motion: reduce) {
+  .v-anim .v-bar, .v-anim .v-val, .v-anim .v-cliffin, .v-anim .v-line, .v-anim .v-lnlab, .v-anim .v-col.is-cliff .v-bar { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board">
+  <div class="v-meta">
+    <span class="v-tag" id="v-tag"></span>
+    <span class="v-src" id="v-src"></span>
+    <button type="button" class="v-replay" id="v-replay" aria-label="アニメーションを再生">↻ 再生</button>
+  </div>
+  <div class="v-head"><h2 class="v-headline" id="v-headline"></h2></div>
+  <div class="v-stage">
+    <div class="v-strip">
+      <div class="v-legend" id="v-legend"></div>
+      <div class="v-badge" id="v-badge"></div>
+    </div>
+    <div class="v-chart">
+      <div class="v-area" id="v-area"><div class="v-cols" id="v-cols"></div></div>
+    </div>
+    <div class="v-xrow" id="v-xrow"></div>
+    <div class="v-sum" id="v-sum" aria-live="polite"></div>
+  </div>
+</div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "償還・資金繰りラダー",
+  "source": "AIデータセンター社債・借入明細",
+  "headline": "手元資金{{primary:90億円}}に対し{{secondary:28年の115億償還}}で25億の崖",
+  "palette": "mono",
+  "motion": true,
+  "unit": "億円",
+  "cumulative": false,
+  "available": {
+    "label": {
+      "text": "手元現金・預金",
+      "medium": "手元資金",
+      "short": "手元資金"
+    },
+    "value": 90
+  },
+  "facility": {
+    "label": {
+      "text": "融資枠込み上限",
+      "medium": "融資枠込",
+      "short": "融資枠込"
+    },
+    "value": 120
+  },
+  "runwayBadge": {
+    "text": "危険年：2028年 (▲25億)",
+    "medium": "崖：'28 (▲25億)",
+    "short": "崖 '28 (▲25億)"
+  },
+  "periods": [
+    {
+      "label": {
+        "text": "2026年",
+        "medium": "'26",
+        "short": "'26"
+      },
+      "stacks": [
+        {
+          "kind": "社債",
+          "value": 15,
+          "tone": "neutral"
+        },
+        {
+          "kind": "長期借入",
+          "value": 10,
+          "tone": "primary"
+        }
+      ]
+    },
+    {
+      "label": {
+        "text": "2027年",
+        "medium": "'27",
+        "short": "'27"
+      },
+      "stacks": [
+        {
+          "kind": "社債",
+          "value": 30,
+          "tone": "neutral"
+        },
+        {
+          "kind": "長期借入",
+          "value": 15,
+          "tone": "primary"
+        }
+      ]
+    },
+    {
+      "label": {
+        "text": "2028年",
+        "medium": "'28",
+        "short": "'28"
+      },
+      "highlight": true,
+      "cliffText": "崖 ▲25",
+      "stacks": [
+        {
+          "kind": "社債",
+          "value": 85,
+          "tone": "secondary"
+        },
+        {
+          "kind": "長期借入",
+          "value": 30,
+          "tone": "secondary"
+        }
+      ]
+    },
+    {
+      "label": {
+        "text": "2029年",
+        "medium": "'29",
+        "short": "'29"
+      },
+      "stacks": [
+        {
+          "kind": "社債",
+          "value": 45,
+          "tone": "neutral"
+        },
+        {
+          "kind": "長期借入",
+          "value": 25,
+          "tone": "primary"
+        }
+      ]
+    },
+    {
+      "label": {
+        "text": "2030年",
+        "medium": "'30",
+        "short": "'30"
+      },
+      "stacks": [
+        {
+          "kind": "社債",
+          "value": 35,
+          "tone": "neutral"
+        },
+        {
+          "kind": "長期借入",
+          "value": 20,
+          "tone": "primary"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  "use strict";
+  var board = document.getElementById("v-board");
+  var data = {};
+  try { data = JSON.parse(document.getElementById("orca-data").textContent || "{}") || {}; } catch (e) { data = {}; }
+
+  /* ---------- theme ---------- */
+  var THEME_KEYS = { bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line", tagBg: "--v-tag-bg",
+    primary: "--v-primary", primarySoft: "--v-primary-soft", secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted" };
+  var theme = data._resolvedTheme || data.theme;
+  if (theme && typeof theme === "object") {
+    Object.keys(THEME_KEYS).forEach(function (k) {
+      if (typeof theme[k] === "string" && theme[k]) board.style.setProperty(THEME_KEYS[k], theme[k]);
+    });
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function stripParen(s) { return String(s).replace(/\s*[（(][^）)]*[）)]\s*/g, "").trim() || String(s); }
+  function trunc(s, max) {
+    var arr = Array.from(String(s));
+    if (!max || arr.length <= max) return arr.join("");
+    return arr.slice(0, Math.max(1, max - 1)).join("") + "…";
+  }
+  function adaptParts(val, maxSm, maxMd) {
+    if (val == null) return { text: "", medium: "", short: "" };
+    if (typeof val === "object") {
+      var t = String(val.text != null ? val.text : (val.medium || val.short || ""));
+      var m = val.medium != null ? String(val.medium) : trunc(stripParen(t), maxMd);
+      var s = val.short != null ? String(val.short) : trunc(stripParen(m), maxSm);
+      return { text: t, medium: m, short: s };
+    }
+    var str = String(val);
+    var md = trunc(stripParen(str), maxMd);
+    return { text: str, medium: md, short: trunc(stripParen(str), maxSm) };
+  }
+  function makeAdaptiveText(val, maxSm, maxMd) {
+    var p = adaptParts(val, maxSm, maxMd);
+    var wrap = el("span", "v-adapt");
+    wrap.appendChild(el("span", "v-sm", p.short));
+    wrap.appendChild(el("span", "v-md", p.medium));
+    wrap.appendChild(el("span", "v-lg", p.text));
+    return wrap;
+  }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function fmt(v) { var r = Math.round(num(v) * 10) / 10; return r.toLocaleString("ja-JP"); }
+  function hexOk(t) { return typeof t === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(t); }
+  function applyTone(node, tone) {
+    var c = "var(--v-muted)", s = "var(--v-track)";
+    var t = typeof tone === "string" ? tone.trim().toLowerCase() : "neutral";
+    if (t === "primary" || t === "blue") { c = "var(--v-primary)"; s = "var(--v-primary-soft)"; }
+    else if (t === "secondary" || t === "red") { c = "var(--v-secondary)"; s = "var(--v-secondary-soft)"; }
+    else if (hexOk(tone)) {
+      var h = tone.trim();
+      if (h.length === 4) h = "#" + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+      c = h; s = h + "26";
+    }
+    node.style.setProperty("--v-tone", c);
+    node.style.setProperty("--v-tone-soft", s);
+  }
+
+  /* ---------- meta & headline ---------- */
+  document.getElementById("v-tag").appendChild(makeAdaptiveText(data.tag || "資金繰りラダー", 10, 14));
+  document.getElementById("v-src").textContent = data.source ? String(data.source) : "";
+  (function buildHeadline() {
+    var h = document.getElementById("v-headline");
+    var s = String(data.headline || "");
+    var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g, last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) h.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var isP = m[1] === "primary" || m[1] === "blue";
+      h.appendChild(el("span", isP ? "v-hl-p" : "v-hl-s", m[2]));
+      last = re.lastIndex;
+    }
+    if (last < s.length) h.appendChild(document.createTextNode(s.slice(last)));
+  })();
+
+  /* ---------- data model ---------- */
+  var unit = String(data.unit || "億円");
+  var uS = /^.+円$/.test(unit) ? unit.replace(/円$/, "") : unit;
+  var cumulative = data.cumulative === true;
+  var avail = data.available && typeof data.available === "object" ? data.available : null;
+  var avV = avail ? num(avail.value) : null;
+  var fac = data.facility && typeof data.facility === "object" && isFinite(Number(data.facility.value)) ? data.facility : null;
+  var facV = fac ? num(fac.value) : null;
+  var availParts = adaptParts(avail ? avail.label : "手元資金", 4, 6);
+
+  var periods = Array.isArray(data.periods) ? data.periods.slice(0, 6) : [];
+  var running = 0;
+  var rows = periods.map(function (p, i) {
+    var stacks = (Array.isArray(p.stacks) ? p.stacks : []).map(function (s) {
+      return { kind: String(s.kind || ""), value: Math.max(0, num(s.value)), tone: s.tone || "neutral" };
+    });
+    var own = stacks.reduce(function (a, s) { return a + s.value; }, 0);
+    var base = cumulative ? running : 0;
+    running += own;
+    var total = base + own;
+    var cliff = !!p.highlight || (avV != null && total > avV);
+    return { i: i, label: adaptParts(p.label, 4, 6), stacks: stacks, own: own, base: base, total: total, cliff: cliff,
+      over: avV != null ? total - avV : 0, cliffText: p.cliffText ? String(p.cliffText) : null };
+  });
+  var n = rows.length || 1;
+  board.style.setProperty("--v-n", String(n));
+  var maxV = Math.max.apply(null, rows.map(function (r) { return r.total; }).concat([avV || 0, facV || 0, 1]));
+  function pct(v) { return Math.max(0, Math.min(100, num(v) / maxV * 100)); }
+
+  /* ---------- legend ---------- */
+  var legend = document.getElementById("v-legend");
+  var kinds = [], seen = {};
+  [false, true].forEach(function (allowCliff) {
+    rows.forEach(function (r) {
+      if (r.cliff && !allowCliff) return;
+      r.stacks.forEach(function (s) { if (!seen[s.kind]) { seen[s.kind] = 1; kinds.push(s); } });
+    });
+  });
+  if (cumulative) {
+    var bi = el("span", "v-lg-item"); var bsw = el("span", "v-sw"); bsw.style.background = "var(--v-track)";
+    bi.appendChild(bsw); bi.appendChild(el("span", "", "前期累計")); legend.appendChild(bi);
+  }
+  kinds.forEach(function (k) {
+    var it = el("span", "v-lg-item"); var sw = el("span", "v-sw"); applyTone(sw, k.tone);
+    it.appendChild(sw); it.appendChild(el("span", "", k.kind)); legend.appendChild(it);
+  });
+  if (avail) {
+    var al = el("span", "v-lg-item v-lg-line"); al.appendChild(el("span", "v-sw-line"));
+    al.appendChild(makeAdaptiveText(avail.label || "手元資金", 4, 6)); legend.appendChild(al);
+  }
+  if (fac) {
+    var fl = el("span", "v-lg-item v-lg-line"); fl.appendChild(el("span", "v-sw-line v-dot"));
+    fl.appendChild(makeAdaptiveText(fac.label || "融資枠", 4, 6)); legend.appendChild(fl);
+  }
+
+  /* ---------- badge ---------- */
+  var badge = document.getElementById("v-badge");
+  var firstCliff = rows.filter(function (r) { return r.cliff; })[0];
+  if (data.runwayBadge) badge.appendChild(makeAdaptiveText(data.runwayBadge, 12, 16));
+  else if (firstCliff) {
+    var o = fmt(Math.max(0, firstCliff.over));
+    badge.appendChild(makeAdaptiveText({ text: "危険期：" + firstCliff.label.text + " (▲" + o + uS + ")",
+      medium: "崖：" + firstCliff.label.medium + " (▲" + o + uS + ")", short: "崖 " + firstCliff.label.short + " (▲" + o + uS + ")" }));
+  } else { badge.classList.add("is-safe"); badge.appendChild(makeAdaptiveText({ text: "全期間 資金余力内", medium: "余力内", short: "余力内" })); }
+
+  /* ---------- chart ---------- */
+  var area = document.getElementById("v-area");
+  var colsWrap = document.getElementById("v-cols");
+  var xrow = document.getElementById("v-xrow");
+  var colEls = [], xlEls = [];
+
+  rows.forEach(function (r) {
+    var col = el("div", "v-col" + (r.cliff ? " is-cliff" : ""));
+    col.style.setProperty("--v-i", String(r.i));
+    col.setAttribute("role", "button");
+    col.setAttribute("tabindex", "0");
+    col.setAttribute("aria-label", r.label.text + " 合計 " + fmt(r.total) + unit);
+    var h = pct(r.total);
+    var bar = el("div", "v-bar");
+    bar.style.height = h + "%";
+    if (r.base > 0) { var bs = el("div", "v-seg v-base"); bs.style.height = (r.base / (r.total || 1) * 100) + "%"; bar.appendChild(bs); }
+    r.stacks.forEach(function (s) {
+      var seg = el("div", "v-seg"); applyTone(seg, s.tone);
+      seg.style.height = (s.value / (r.total || 1) * 100) + "%";
+      bar.appendChild(seg);
+    });
+    if (r.cliff && h >= 22) bar.appendChild(el("span", "v-cliffin", "崖"));
+    col.appendChild(bar);
+    var val = el("div", "v-val");
+    val.style.bottom = "calc(" + h + "% + 3px)";
+    val.appendChild(el("span", "v-num", fmt(r.total)));
+    if (r.cliff) val.appendChild(el("span", "v-cliffpill", r.cliffText || ("崖 ▲" + fmt(Math.max(0, r.over)))));
+    col.appendChild(val);
+    col.addEventListener("click", function () { select(r.i); });
+    col.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(r.i); } });
+    colsWrap.appendChild(col); colEls.push(col);
+    var xl = el("div", "v-xl" + (r.cliff ? " is-cliff" : ""));
+    xl.appendChild(makeAdaptiveText(r.label, 4, 6));
+    xrow.appendChild(xl); xlEls.push(xl);
+  });
+
+  function addLine(obj, v, isFac) {
+    var p = pct(v);
+    var line = el("div", "v-line" + (isFac ? " v-fac" : ""));
+    line.style.bottom = p + "%";
+    area.appendChild(line);
+    var lp = adaptParts(obj.label || (isFac ? "融資枠" : "手元資金"), 4, 6);
+    var lab = el("div", "v-lnlab " + (isFac ? "v-fcl" : "v-avl"));
+    lab.style.bottom = p + "%";
+    lab.appendChild(makeAdaptiveText({ text: lp.medium + " " + fmt(v) + uS, medium: fmt(v) + uS, short: fmt(v) + uS }));
+    area.appendChild(lab);
+  }
+  if (avail) addLine(avail, avV, false);
+  if (fac) addLine(fac, facV, true);
+
+  /* ---------- summary ---------- */
+  var sum = document.getElementById("v-sum");
+  function select(i) {
+    var r = rows[i]; if (!r) return;
+    colEls.forEach(function (c, k) { c.classList.toggle("is-sel", k === i); });
+    xlEls.forEach(function (c, k) { c.classList.toggle("is-sel", k === i); });
+    sum.classList.toggle("is-cliff", r.cliff && avV != null && r.over > 0);
+    while (sum.firstChild) sum.removeChild(sum.firstChild);
+    var partsL = r.stacks.map(function (s) { return s.kind + " " + fmt(s.value); });
+    if (r.base > 0) partsL.unshift("前期累計 " + fmt(r.base));
+    var partsM = r.stacks.map(function (s) { return s.kind + fmt(s.value); });
+    var word = cumulative ? "累計" : "合計";
+    var tail = { text: "", medium: "", short: "" };
+    if (avV != null) {
+      if (r.over > 0) {
+        tail.text = " ／ " + availParts.medium + fmt(avV) + uS + "を" + fmt(r.over) + uS + "超過";
+        tail.medium = " ／ " + availParts.short + "比 ▲" + fmt(r.over) + uS;
+        tail.short = " ／ 超過 ▲" + fmt(r.over) + uS;
+      } else {
+        tail.text = " ／ " + availParts.medium + fmt(avV) + uS + "内（余力 " + fmt(-r.over) + uS + "）";
+        tail.medium = " ／ 余力 " + fmt(-r.over) + uS;
+        tail.short = " ／ 余力 " + fmt(-r.over) + uS;
+      }
+    }
+    var wrap = el("span", "v-adapt");
+    var sm = el("span", "v-sm"); sm.appendChild(el("span", "v-strong", r.label.short + " 計" + fmt(r.total) + uS)); sm.appendChild(document.createTextNode(tail.short));
+    var md = el("span", "v-md"); md.appendChild(el("span", "v-strong", r.label.medium + "：計" + fmt(r.total) + uS)); md.appendChild(document.createTextNode("（" + partsM.join("＋") + "）" + tail.medium));
+    var lg = el("span", "v-lg"); lg.appendChild(el("span", "v-strong", r.label.text + "：" + word + " " + fmt(r.total) + unit)); lg.appendChild(document.createTextNode("（" + partsL.join(" ＋ ") + "）" + tail.text));
+    wrap.appendChild(sm); wrap.appendChild(md); wrap.appendChild(lg);
+    sum.appendChild(wrap);
+  }
+  var initIdx = firstCliff ? firstCliff.i : rows.reduce(function (b, r) { return r.total > rows[b].total ? r.i : b; }, 0);
+  if (rows.length) select(initIdx);
+
+  /* ---------- motion ---------- */
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { reduce = false; }
+  var motionOn = data.motion !== false && !reduce;
+  var replay = document.getElementById("v-replay");
+  function play() {
+    if (!motionOn) return;
+    board.classList.remove("v-anim");
+    void board.offsetWidth;
+    board.classList.add("v-anim");
+  }
+  if (!motionOn) { replay.hidden = true; }
+  else {
+    replay.addEventListener("click", play);
+    var played = false;
+    var once = function () { if (!played) { played = true; play(); } };
+    if ("IntersectionObserver" in window) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { once(); io.disconnect(); } });
+        }, { threshold: 0.25 });
+        io.observe(board);
+      } catch (e) { setTimeout(once, 60); }
+    } else { setTimeout(once, 60); }
+  }
+})();
+</script>
+</body>
+</html>

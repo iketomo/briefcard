@@ -1,0 +1,155 @@
+{
+  "manifestVersion": 2,
+  "id": "briefcard",
+  "name": "BriefCard",
+  "version": "0.1.0",
+  "description": "Orcaチャット向けの検証済みインラインHTML図解38型＋6色セットをサイドバーで一覧・3幅プレビュー・設定同期・自作プリセット追加・案件フォルダ再利用保存（briefcard-files/）できる完全オフライン対応ローカルMCP内蔵プラグイン。",
+  "license": "MIT",
+  "author": {
+    "name": "Tomohiro Ikeda (Workstyle Evolution Inc.)",
+    "url": "https://github.com/iketomo"
+  },
+  "repository": "https://github.com/iketomo/briefcard",
+  "homepage": "https://github.com/iketomo/briefcard",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "BriefCard — Orcaチャット向け38型インラインHTML図解と6色カラーテーマ"
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshots/01-chat-and-sidebar.png",
+      "alt": "Orcaチャット内の図解カードと管理サイドバーの連携表示"
+    },
+    {
+      "path": "assets/screenshots/02-gallery-and-mobile.png",
+      "alt": "アイコン付きテンプレート一覧とスマホ・折りたたみ・PCの3幅プレビュー"
+    },
+    {
+      "path": "assets/screenshots/03-onboarding-custom-settings.png",
+      "alt": "初期セットアップ（スキル設定）、自作プリセット追加、簡易カラー設定"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "gallery",
+        "title": "BriefCard",
+        "icon": "layers",
+        "entry": "src/panel/index.html",
+        "ui": "html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "briefcard.syncState",
+        "title": "BriefCard: 設定と自作プリセットをMCPへ再同期"
+      }
+    ],
+    "settings": [
+      {
+        "key": "defaultPalette",
+        "title": "基本カラーテーマ",
+        "description": "図解に使われる既定の色セットです。",
+        "type": "string",
+        "default": "paper",
+        "enum": [
+          "paper",
+          "navy",
+          "emerald",
+          "warm",
+          "editorial",
+          "mono"
+        ],
+        "enumLabels": [
+          "上質紙（既定：青×赤）",
+          "濃紺ビジネス（紺×琥珀）",
+          "成長グリーン（深緑×赤）",
+          "ウォーム活気（朱橙×青）",
+          "経済誌（深緑×ワイン）",
+          "報道モノクロ＋赤"
+        ]
+      },
+      {
+        "key": "motionEnabled",
+        "title": "図解にアニメーションを付ける",
+        "description": "図解に無音アニメーションと再生ボタンを付けます。",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "archiveEnabled",
+        "title": "案件フォルダに図解を自動保存する",
+        "description": "作業中の案件フォルダ配下へ再利用用HTMLを自動保存します。",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "archiveIndexEnabled",
+        "title": "保存フォルダに一覧ページも作る",
+        "description": "保存した図解をブラウザで一覧見返しできるページを自動更新します。",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "customPrimary",
+        "title": "【詳細】カスタム主色（HEX）",
+        "description": "空欄なら選んだテーマの色を使います（例: #1D4ED8）。",
+        "type": "string",
+        "default": "",
+        "maxLength": 7,
+        "placeholder": "#1D4ED8"
+      },
+      {
+        "key": "customSecondary",
+        "title": "【詳細】カスタム強調色（HEX）",
+        "description": "対比・警告側の色を上書きします（例: #C81E1E）。空欄で既定色。",
+        "type": "string",
+        "default": "",
+        "maxLength": 7,
+        "placeholder": "#C81E1E"
+      },
+      {
+        "key": "customBg",
+        "title": "【詳細】カスタム紙面背景色（HEX）",
+        "description": "図解の明るい背景色を上書きします（例: #F6F5F0）。空欄で既定色。",
+        "type": "string",
+        "default": "",
+        "maxLength": 7,
+        "placeholder": "#F6F5F0"
+      },
+      {
+        "key": "archiveFolderName",
+        "title": "【詳細】保存先フォルダ名",
+        "description": "案件フォルダ直下に作るサブフォルダ名です（スラッシュや .. は不可）。",
+        "type": "string",
+        "default": "briefcard-files",
+        "maxLength": 64,
+        "placeholder": "briefcard-files"
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "briefcard",
+        "command": "node",
+        "args": [
+          "mcp/server.mjs"
+        ]
+      }
+    ]
+  }
+}

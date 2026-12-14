@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>28-bcg-portfolio</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  padding: 16px;
+  border-radius: var(--radius, 12px);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  font-family: var(--font-sans, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+
+/* adaptive text */
+.v-adapt .v-sm, .v-adapt .v-md { display: none; }
+.v-adapt .v-lg { display: inline; }
+@media (max-width: 479.98px) {
+  .v-adapt .v-sm { display: inline; }
+  .v-adapt .v-md, .v-adapt .v-lg { display: none; }
+}
+@media (min-width: 480px) and (max-width: 679.98px) {
+  .v-adapt .v-md { display: inline; }
+  .v-adapt .v-sm, .v-adapt .v-lg { display: none; }
+}
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+}
+
+/* meta row */
+.v-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  min-width: 0;
+}
+.v-tag {
+  flex: 0 1 auto;
+  max-width: 54%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--v-tag-bg);
+  color: var(--v-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-src {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-replay {
+  flex: none;
+  margin-left: auto;
+  height: 26px;
+  font-size: 13px;
+  line-height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v-replay:hover { border-color: var(--v-ink); }
+.v-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 1px; }
+.v-replay[hidden] { display: none; }
+
+/* headline */
+.v-head {
+  margin: 6px 0 8px;
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--v-ink);
+  color: var(--v-ink);
+  overflow-wrap: anywhere;
+}
+.v-hl {
+  padding: 0 2px;
+  background-image: linear-gradient(transparent 60%, var(--v-hl-soft) 60%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  color: var(--v-hl);
+}
+.v-hl-primary { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
+.v-hl-secondary { --v-hl: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+.v-hl-neutral { --v-hl: var(--v-ink); --v-hl-soft: var(--v-tag-bg); }
+
+/* grid */
+.v-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (min-width: 480px) { .v-grid { gap: 6px; } }
+.v-q {
+  --v-tone: var(--v-primary);
+  --v-tone-soft: var(--v-primary-soft);
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 10px;
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-top: 4px solid var(--v-tone);
+  border-radius: 6px;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+}
+.v-q::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--v-tone-soft);
+  opacity: 0;
+  pointer-events: none;
+}
+.v-q > * { position: relative; }
+.v-qtop {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 20px;
+}
+.v-badge {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--v-tone);
+  color: #ffffff;
+  white-space: nowrap;
+}
+.v-qtitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 479.98px) { .v-qtitle { display: none; } }
+.v-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  height: 20px;
+}
+.v-iname {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--v-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 480px) { .v-iname { font-size: 14px; } }
+.v-metric {
+  flex: none;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 20px;
+  color: var(--v-tone);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+@media (min-width: 680px) { .v-metric { font-size: 17px; } }
+
+/* flow band */
+.v-flow {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1.5px dashed var(--v-sub);
+  border-radius: 6px;
+  background-image: linear-gradient(90deg, var(--v-primary-soft), var(--v-secondary-soft));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  min-width: 0;
+}
+.v-flow svg { flex: none; width: 22px; height: 14px; display: block; overflow: visible; }
+.v-flow-path {
+  fill: none;
+  stroke: var(--v-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 0;
+}
+.v-flow-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 25px;
+  color: var(--v-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* motion (only while .is-anim) */
+@keyframes v-rise {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes v-light {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes v-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes v-sweep {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+@keyframes v-draw {
+  from { stroke-dashoffset: 40; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes v-slide {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+.paper-board.is-anim .v-q-cashcow { animation: v-rise 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
+.paper-board.is-anim .v-q-cashcow::before { animation: v-light 0.9s ease-out 0.1s both; }
+.paper-board.is-anim .v-flow { animation: v-sweep 0.5s cubic-bezier(0.6, 0, 0.2, 1) 0.28s both; }
+.paper-board.is-anim .v-flow-path { animation: v-draw 0.45s ease-out 0.34s both; }
+.paper-board.is-anim .v-flow-text { animation: v-slide 0.4s ease-out 0.42s both; }
+.paper-board.is-anim .v-q-star { animation: v-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.68s both; }
+.paper-board.is-anim .v-q-star::before { animation: v-light 0.6s ease-out 0.72s both; }
+.paper-board.is-anim .v-q-question { animation: v-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.82s both; }
+.paper-board.is-anim .v-q-question::before { animation: v-light 0.6s ease-out 0.86s both; }
+.paper-board.is-anim .v-q-dog { animation: v-fade 0.32s ease-out 0.98s both; }
+.paper-board.is-anim .v-hl { animation: v-sweep 0.5s cubic-bezier(0.6, 0, 0.2, 1) 0.12s both; }
+.paper-board.is-anim .v-hl-secondary { animation-delay: 0.72s; }
+@media (prefers-reduced-motion: reduce) {
+  .paper-board.is-anim *, .paper-board.is-anim *::before { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<script id="orca-data" type="application/json">
+{
+  "tag": "NovaCloud ポートフォリオ",
+  "source": "架空Q3構造",
+  "headline": "検索の{{primary:現金}}を、成長するCloudと{{secondary:年3,000億のAI}}へ還流",
+  "palette": "emerald",
+  "motion": true,
+  "flowLabel": "資金還流：広告黒字 → AI・Cloudへ年3千億",
+  "quadrants": [
+    {
+      "key": "star",
+      "badge": "花形",
+      "title": "高成長×高シェア",
+      "shortTitle": "花形",
+      "tone": "primary",
+      "items": [
+        {
+          "name": "クラウド基盤",
+          "short": "Cloud",
+          "metric": "+103%"
+        }
+      ]
+    },
+    {
+      "key": "question",
+      "badge": "育成・投資",
+      "title": "高成長×先行赤字",
+      "shortTitle": "投資枠",
+      "tone": "secondary",
+      "items": [
+        {
+          "name": "次世代AI基盤",
+          "short": "AI基盤",
+          "metric": "年3,000億"
+        }
+      ]
+    },
+    {
+      "key": "cashcow",
+      "badge": "金のなる木",
+      "title": "安定収益×巨額現金",
+      "shortTitle": "稼ぎ頭",
+      "tone": "primary",
+      "items": [
+        {
+          "name": "検索・動画広告",
+          "short": "検索広告",
+          "metric": "+12%"
+        }
+      ]
+    },
+    {
+      "key": "dog",
+      "badge": "構造転換",
+      "title": "旧枠・縮小調整",
+      "shortTitle": "転換",
+      "tone": "neutral",
+      "items": [
+        {
+          "name": "従来型検索クリック",
+          "short": "旧クリック",
+          "metric": "鈍化"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<div class="paper-board" id="v-board"></div>
+<script>
+(function () {
+  "use strict";
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var board = document.getElementById("v-board");
+  var data = {};
+  try {
+    data = JSON.parse(document.getElementById("orca-data").textContent || "{}") || {};
+  } catch (e) { data = {}; }
+
+  /* theme */
+  var theme = data._resolvedTheme || data.theme;
+  var themeMap = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft", track: "--v-track", muted: "--v-muted"
+  };
+  if (theme && typeof theme === "object") {
+    Object.keys(themeMap).forEach(function (k) {
+      if (typeof theme[k] === "string" && theme[k].trim()) {
+        board.style.setProperty(themeMap[k], theme[k].trim());
+      }
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function chars(s) { return Array.from(String(s == null ? "" : s)); }
+  function clip(s, max) {
+    var a = chars(s);
+    if (a.length <= max) return a.join("");
+    return a.slice(0, Math.max(1, max - 1)).join("") + "…";
+  }
+  function stripParen(s) {
+    return String(s).replace(/（[^）]*）/g, "").replace(/\([^)]*\)/g, "").replace(/\s{2,}/g, " ").trim();
+  }
+  function makeAdaptiveText(val, maxSm, maxMd) {
+    var text = "", medium = null, short = null;
+    if (val && typeof val === "object") {
+      text = val.text != null ? String(val.text) : "";
+      if (val.medium != null && String(val.medium) !== "") medium = String(val.medium);
+      if (val.short != null && String(val.short) !== "") short = String(val.short);
+    } else {
+      text = val == null ? "" : String(val);
+    }
+    if (short == null) {
+      var base = stripParen(text) || text;
+      short = clip(base, maxSm);
+    }
+    if (medium == null) {
+      medium = chars(text).length <= maxMd ? text : clip(stripParen(text) || text, maxMd);
+    }
+    var wrap = el("span", "v-adapt");
+    wrap.appendChild(el("span", "v-sm", short));
+    wrap.appendChild(el("span", "v-md", medium));
+    wrap.appendChild(el("span", "v-lg", text));
+    wrap.setAttribute("title", text);
+    return wrap;
+  }
+  function applyTone(node, tone) {
+    var t = typeof tone === "string" ? tone.trim() : "";
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(t)) {
+      node.style.setProperty("--v-tone", t);
+      node.style.setProperty("--v-tone-soft", "color-mix(in srgb, " + t + " 14%, var(--v-card))");
+      return;
+    }
+    if (t === "secondary" || t === "red") {
+      node.style.setProperty("--v-tone", "var(--v-secondary)");
+      node.style.setProperty("--v-tone-soft", "var(--v-secondary-soft)");
+    } else if (t === "neutral") {
+      node.style.setProperty("--v-tone", "var(--v-sub)");
+      node.style.setProperty("--v-tone-soft", "var(--v-tag-bg)");
+    } else {
+      node.style.setProperty("--v-tone", "var(--v-primary)");
+      node.style.setProperty("--v-tone-soft", "var(--v-primary-soft)");
+    }
+  }
+  function buildHeadline(h, str) {
+    var re = /\{\{(primary|secondary|blue|red|neutral):([^}]*)\}\}/g;
+    var s = String(str == null ? "" : str), last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) h.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var kind = m[1] === "blue" ? "primary" : m[1] === "red" ? "secondary" : m[1];
+      h.appendChild(el("span", "v-hl v-hl-" + kind, m[2]));
+      last = re.lastIndex;
+    }
+    if (last < s.length) h.appendChild(document.createTextNode(s.slice(last)));
+  }
+
+  /* header */
+  var meta = el("div", "v-meta");
+  if (data.tag) meta.appendChild(el("span", "v-tag", data.tag));
+  if (data.source) meta.appendChild(el("span", "v-src", "出典｜" + data.source));
+  var btn = el("button", "v-replay", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  board.appendChild(meta);
+
+  var head = el("h2", "v-head");
+  buildHeadline(head, data.headline);
+  board.appendChild(head);
+
+  /* quadrants */
+  var qs = Array.isArray(data.quadrants) ? data.quadrants.slice(0, 4) : [];
+  var order = ["star", "question", "cashcow", "dog"];
+  var placed = [], rest = [];
+  order.forEach(function (k) {
+    for (var i = 0; i < qs.length; i++) {
+      if (qs[i] && qs[i].key === k && placed.indexOf(qs[i]) < 0) { placed.push(qs[i]); return; }
+    }
+  });
+  qs.forEach(function (q) { if (q && placed.indexOf(q) < 0) rest.push(q); });
+  var list = placed.concat(rest).slice(0, 4);
+
+  var grid = el("div", "v-grid");
+  list.forEach(function (q, idx) {
+    var key = order.indexOf(q.key) >= 0 ? q.key : order[idx] || "dog";
+    var cell = el("div", "v-q v-q-" + key);
+    applyTone(cell, q.tone);
+    var top = el("div", "v-qtop");
+    top.appendChild(el("span", "v-badge", q.badge || q.shortTitle || ""));
+    if (q.title) top.appendChild(el("span", "v-qtitle", q.title));
+    cell.appendChild(top);
+    var items = Array.isArray(q.items) ? q.items.slice(0, 2) : [];
+    items.forEach(function (it) {
+      if (!it) return;
+      var row = el("div", "v-item");
+      var nm = el("span", "v-iname");
+      nm.appendChild(makeAdaptiveText({ text: it.name || "", short: it.short }, 6, 14));
+      row.appendChild(nm);
+      if (it.metric != null && it.metric !== "") row.appendChild(el("span", "v-metric", it.metric));
+      cell.appendChild(row);
+    });
+    grid.appendChild(cell);
+  });
+  board.appendChild(grid);
+
+  /* flow band */
+  if (data.flowLabel) {
+    var flow = el("div", "v-flow");
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 22 14");
+    svg.setAttribute("aria-hidden", "true");
+    var p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("class", "v-flow-path");
+    p.setAttribute("d", "M2 11 H12 Q18 11 18 5 V2 M14.5 5 L18 1.5 L21.5 5");
+    svg.appendChild(p);
+    flow.appendChild(svg);
+    var ft = el("span", "v-flow-text");
+    ft.appendChild(makeAdaptiveText(data.flowLabel, 17, 32));
+    flow.appendChild(ft);
+    board.appendChild(flow);
+  }
+
+  /* motion */
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var motionOn = data.motion !== false && !reduce;
+  var timer = null, played = false;
+
+  function play() {
+    if (!motionOn) return;
+    played = true;
+    if (timer) clearTimeout(timer);
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    timer = setTimeout(function () {
+      board.classList.remove("is-anim");
+      timer = null;
+    }, 1450);
+  }
+
+  if (!motionOn) {
+    btn.hidden = true;
+    return;
+  }
+  btn.addEventListener("click", play);
+
+  function inView() {
+    var r = board.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    return r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
+  }
+  var io = null;
+  if ("IntersectionObserver" in window) {
+    io = new IntersectionObserver(function (entries) {
+      if (!played && entries.some(function (e) { return e.isIntersecting; })) {
+        play();
+        if (io) io.disconnect();
+      }
+    }, { threshold: 0.01 });
+    io.observe(board);
+  }
+  if (inView()) {
+    play();
+    if (io) io.disconnect();
+  }
+  setTimeout(function () {
+    if (!played) {
+      play();
+      if (io) io.disconnect();
+    }
+  }, 900);
+})();
+</script>
+</body>
+</html>

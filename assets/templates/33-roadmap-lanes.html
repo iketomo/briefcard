@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>33-roadmap-lanes 並行ロードマップ・ガント</title>
+<style>
+html, body { margin: 0; padding: 0; background: var(--background, #ffffff); color: var(--foreground, #171717); }
+body {
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+
+.paper-board {
+  --v-bg: #F6F5F0; --v-card: #FFFFFF; --v-ink: #11151E; --v-sub: #525968; --v-line: #DCD9CE; --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8; --v-primary-soft: #E8F0FE; --v-secondary: #C81E1E; --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6; --v-muted: #989EAC;
+  position: relative;
+  padding: 16px;
+  border-radius: var(--radius, 12px);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  overflow: hidden;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  min-width: 0;
+}
+@media (min-width: 480px) { .paper-board { padding: 18px 20px; } }
+
+/* adaptive text */
+.v-adapt .v-sm { display: inline; } .v-adapt .v-md, .v-adapt .v-lg { display: none; }
+@media (min-width: 480px) and (max-width: 679px) { .v-adapt .v-md { display: inline; } .v-adapt .v-sm, .v-adapt .v-lg { display: none; } }
+@media (min-width: 680px) { .v-adapt .v-lg { display: inline; } .v-adapt .v-sm, .v-adapt .v-md { display: none; } }
+
+/* header */
+.v-meta { display: flex; align-items: center; gap: 8px; height: 26px; margin-bottom: 4px; min-width: 0; }
+.v-tag {
+  flex: none; max-width: 55%; height: 22px; line-height: 22px; padding: 0 8px; border-radius: 4px;
+  background: var(--v-tag-bg); color: var(--v-ink); font-size: 13px; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-replay {
+  flex: none; height: 24px; padding: 0 9px; border-radius: 12px; border: 1px solid var(--v-line);
+  background: var(--v-card); color: var(--v-sub); font-family: inherit; font-size: 13px; line-height: 22px; cursor: pointer; min-width: 0;
+}
+.v-replay:hover { color: var(--v-ink); border-color: var(--v-muted); }
+.v-replay:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 1px; }
+.v-headline {
+  margin: 0 0 8px; padding: 0 0 6px; border-bottom: 1px solid var(--v-line);
+  font-size: clamp(16px, 3.8vw, 21px); line-height: 1.24; font-weight: 800; letter-spacing: 0.01em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0;
+}
+.v-hl-p { color: var(--v-primary); background: linear-gradient(transparent 64%, var(--v-primary-soft) 64%); }
+.v-hl-s { color: var(--v-secondary); background: linear-gradient(transparent 64%, var(--v-secondary-soft) 64%); }
+
+/* chart */
+.v-stage { min-width: 0; }
+.v-chart {
+  --v-lh: var(--v-lane-h-sm, 32px); --v-in: var(--v-in-sm, 4px);
+  display: flex; min-width: 0;
+}
+@media (min-width: 480px) { .v-chart { --v-lh: var(--v-lane-h-lg, 34px); --v-in: var(--v-in-lg, 5px); } }
+.v-names { display: none; flex: none; width: clamp(112px, 22vw, 140px); margin-right: 8px; min-width: 0; }
+@media (min-width: 480px) { .v-names { display: block; } }
+.v-names-head { height: 22px; border-bottom: 1px solid var(--v-line); }
+.v-name {
+  height: var(--v-lh); display: flex; flex-direction: column; justify-content: center;
+  padding: 0 6px 0 8px; min-width: 0; cursor: pointer; border-radius: 4px 0 0 4px;
+}
+.v-name:focus-visible { outline: 2px solid var(--v-primary); outline-offset: -2px; }
+.v-name-t { font-size: 14px; line-height: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.v-name-d { font-size: 13px; line-height: 15px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.v-dense .v-name-d { display: none; }
+.v-name.is-hl .v-name-t { color: var(--v-secondary); }
+.v-late-chip { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 3px; background: var(--v-secondary); color: #fff; font-weight: 700; font-size: 13px; line-height: 15px; }
+.v-name.is-sel { background: var(--v-card); box-shadow: inset 3px 0 0 var(--v-tone, var(--v-ink)); }
+
+.v-plot { flex: 1 1 auto; min-width: 0; padding-right: 7px; }
+.v-plot-in { position: relative; min-width: 0; }
+.v-gl { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--v-line); z-index: 0; pointer-events: none; }
+.v-colhead { display: flex; height: 20px; border-bottom: 1px solid var(--v-line); min-width: 0; font-variant-numeric: tabular-nums; }
+@media (min-width: 480px) { .v-colhead { height: 22px; } }
+.v-col {
+  flex: 1 1 0; min-width: 0; padding-left: 5px; font-size: 13px; line-height: 19px; font-weight: 700; color: var(--v-sub);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@media (min-width: 480px) { .v-col { line-height: 21px; } }
+.v-lanes { position: relative; min-width: 0; }
+.v-lane { position: relative; height: var(--v-lh); min-width: 0; }
+.v-band { background: rgba(17, 21, 30, 0.035); }
+
+/* status tones */
+.s-done { --v-tone: var(--v-sub); --v-tone-soft: var(--v-tag-bg); }
+.s-doing { --v-tone: var(--v-primary); --v-tone-soft: var(--v-primary-soft); }
+.s-late { --v-tone: var(--v-secondary); --v-tone-soft: var(--v-secondary-soft); }
+.s-plan { --v-tone: var(--v-muted); --v-tone-soft: var(--v-track); }
+
+.v-bar {
+  position: absolute; top: var(--v-in); bottom: var(--v-in); min-width: 6px;
+  display: flex; align-items: center; padding: 0 8px; border-radius: 6px;
+  cursor: pointer; transform-origin: left center; z-index: 1;
+}
+.v-bar:focus-visible { outline: 2px solid var(--v-ink); outline-offset: 2px; }
+.v-bar-t { display: none; font-size: 13px; line-height: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-variant-numeric: tabular-nums; }
+@media (min-width: 480px) { .v-bar-t { display: block; } }
+.v-bar.s-done, .v-sw.s-done { background: var(--v-tone); color: var(--v-card); }
+.v-bar.s-doing, .v-sw.s-doing {
+  background: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0) 58%), var(--v-tone);
+  color: #ffffff; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12);
+}
+.v-bar.s-late, .v-sw.s-late {
+  background: var(--v-tone-soft);
+  background: repeating-linear-gradient(-45deg, var(--v-tone-soft) 0 5px, color-mix(in srgb, var(--v-tone) 24%, var(--v-tone-soft)) 5px 10px);
+  border: 2px solid var(--v-tone); color: var(--v-tone);
+}
+.v-bar.s-plan, .v-sw.s-plan { background: var(--v-track); border: 1.5px dashed var(--v-tone); color: var(--v-sub); }
+.v-bar.is-sel { box-shadow: 0 0 0 2px var(--v-card), 0 0 0 4px var(--v-ink); }
+.v-dia {
+  position: absolute; right: -7px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px;
+  background: var(--v-ink); border: 2px solid var(--v-card); transform: rotate(45deg); z-index: 2;
+}
+
+.v-pill {
+  position: absolute; top: calc(50% - 10px); height: 20px; line-height: 18px; padding: 0 6px;
+  font-size: 13px; font-weight: 700; border-radius: 10px; border: 1px solid var(--v-tone);
+  background: var(--v-card); color: var(--v-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  z-index: 4; cursor: pointer; min-width: 0; font-variant-numeric: tabular-nums;
+}
+.v-pill.s-doing { color: var(--v-tone); }
+.v-pill.s-late { background: var(--v-tone); color: #ffffff; }
+.v-pill.s-plan { border-style: dashed; color: var(--v-sub); }
+.v-pill.s-done { color: var(--v-sub); }
+.v-pill.is-sel { box-shadow: 0 0 0 2px var(--v-ink); }
+@media (min-width: 480px) { .v-pill { display: none; } }
+
+.v-dep { position: absolute; width: 0; margin-left: -1px; border-left: 2px dotted var(--v-ink); opacity: 0.5; z-index: 2; pointer-events: none; }
+.v-dep::after { content: ""; position: absolute; left: -6px; bottom: -2px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--v-ink); }
+
+.v-today { position: absolute; top: 1px; bottom: 0; width: 0; margin-left: -1px; border-left: 2px dashed var(--v-ink); z-index: 3; pointer-events: none; }
+.v-today-pill {
+  position: absolute; top: 0; height: 18px; line-height: 18px; padding: 0 6px; border-radius: 9px;
+  background: var(--v-ink); color: var(--v-card); font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.v-today-pill.is-left { left: -2px; border-top-left-radius: 2px; }
+.v-today-pill.is-right { right: 0; border-top-right-radius: 2px; }
+
+/* detail */
+.v-detail {
+  margin-top: 6px; height: 26px; display: flex; align-items: center; gap: 8px; padding: 0 8px;
+  border: 1px solid var(--v-line); border-radius: 6px; background: var(--v-card); overflow: hidden; min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.v-detail-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
+.v-dn { flex: none; font-size: 13px; line-height: 18px; font-weight: 800; color: var(--v-tone); }
+.v-dn.s-plan { color: var(--v-ink); }
+.v-dd { flex: none; font-size: 13px; line-height: 18px; color: var(--v-sub); }
+.v-dt { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-dt.is-late { color: var(--v-secondary); font-weight: 700; }
+.v-legend { display: none; flex: none; align-items: center; gap: 8px; min-width: 0; }
+@media (min-width: 480px) { .v-legend { display: flex; } }
+.v-lg-i { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; }
+.v-sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+.v-sw.s-late { border-width: 1.5px; }
+.v-sw.s-plan { border-width: 1.5px; }
+.v-sw-dia { display: inline-block; width: 9px; height: 9px; background: var(--v-ink); transform: rotate(45deg); margin: 0 2px; }
+.v-lg-ms { display: none; }
+@media (min-width: 680px) { .v-lg-ms { display: inline-flex; } }
+
+/* motion */
+@keyframes v-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v-fade-dep { from { opacity: 0; } to { opacity: 0.5; } }
+@keyframes v-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+.paper-board.is-anim .v-bar { animation: v-grow 0.66s cubic-bezier(0.22, 0.8, 0.24, 1) both; animation-delay: calc(var(--v-i, 0) * 120ms + 60ms); }
+.paper-board.is-anim .v-pill { animation: v-fade 0.35s ease both; animation-delay: calc(var(--v-i, 0) * 120ms + 400ms); }
+.paper-board.is-anim .v-dep { animation: v-fade-dep 0.4s ease both; animation-delay: var(--v-dep-delay, 700ms); }
+.paper-board.is-anim .v-today { animation: v-drop 0.5s ease-out both; animation-delay: var(--v-today-delay, 800ms); }
+@media (prefers-reduced-motion: reduce) {
+  .paper-board.is-anim .v-bar, .paper-board.is-anim .v-pill, .paper-board.is-anim .v-dep, .paper-board.is-anim .v-today { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" role="figure" aria-label="並行ロードマップ">
+  <div class="v-meta">
+    <span class="v-tag"></span>
+    <span class="v-source"></span>
+    <button type="button" class="v-replay" aria-label="アニメーションを再生">↻ 再生</button>
+  </div>
+  <h2 class="v-headline"></h2>
+  <div class="v-stage">
+    <div class="v-chart">
+      <div class="v-names"><div class="v-names-head"></div></div>
+      <div class="v-plot">
+        <div class="v-plot-in">
+          <div class="v-colhead"></div>
+          <div class="v-lanes"></div>
+        </div>
+      </div>
+    </div>
+    <div class="v-detail" aria-live="polite">
+      <div class="v-detail-main"></div>
+      <div class="v-legend"></div>
+    </div>
+  </div>
+</div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "AIプロダクト工程",
+  "source": "2026年 開発ロードマップ",
+  "headline": "{{secondary:法務監査の遅延}}がQ3の{{primary:法人β公開}}のボトルネック",
+  "palette": "navy",
+  "motion": true,
+  "columns": [
+    {
+      "text": "Q1 基盤構築",
+      "medium": "Q1",
+      "short": "Q1"
+    },
+    {
+      "text": "Q2 安全検証",
+      "medium": "Q2",
+      "short": "Q2"
+    },
+    {
+      "text": "Q3 法人β",
+      "medium": "Q3",
+      "short": "Q3"
+    },
+    {
+      "text": "Q4 一般公開",
+      "medium": "Q4",
+      "short": "Q4"
+    }
+  ],
+  "today": 2.35,
+  "todayLabel": "現在",
+  "lanes": [
+    {
+      "id": "model",
+      "name": {
+        "text": "推論モデル開発",
+        "medium": "モデル",
+        "short": "モデル"
+      },
+      "start": 1,
+      "end": 2.4,
+      "status": "done",
+      "barText": {
+        "text": "学習・量子化完了",
+        "medium": "学習完了",
+        "short": "完了"
+      },
+      "note": {
+        "text": "予定通りQ2中盤で精度目標達成",
+        "medium": "Q2中盤に達成",
+        "short": "予定通り完了"
+      }
+    },
+    {
+      "id": "legal",
+      "name": {
+        "text": "法務・セキュリティ監査",
+        "medium": "法務監査",
+        "short": "監査"
+      },
+      "start": 1.6,
+      "end": 3.1,
+      "status": "late",
+      "highlight": true,
+      "after": "model",
+      "barText": {
+        "text": "SOC2再審査(+3週遅延)",
+        "medium": "再審査・遅延",
+        "short": "遅延中"
+      },
+      "note": {
+        "text": "外部監査の追加対応でQ3へズレ込み",
+        "medium": "外部監査で+3週遅れ",
+        "short": "+3週遅延（要注意）"
+      }
+    },
+    {
+      "id": "beta",
+      "name": {
+        "text": "法人先行βテスト",
+        "medium": "法人β",
+        "short": "法人β"
+      },
+      "start": 2.2,
+      "end": 3.6,
+      "status": "doing",
+      "after": "legal",
+      "barText": {
+        "text": "先行12社導入中",
+        "medium": "12社導入中",
+        "short": "導入中"
+      },
+      "note": {
+        "text": "法務完了待ちで契約切替が待機",
+        "medium": "監査完了待ち",
+        "short": "監査完了待ち"
+      }
+    },
+    {
+      "id": "ga",
+      "name": {
+        "text": "全社・一般公開(GA)",
+        "medium": "一般公開",
+        "short": "公開"
+      },
+      "start": 3.4,
+      "end": 4.9,
+      "status": "plan",
+      "milestone": true,
+      "after": "beta",
+      "barText": {
+        "text": "料金改定＋公開",
+        "medium": "公開予定",
+        "short": "公開◆"
+      },
+      "note": {
+        "text": "Q4初旬に一般提供開始予定",
+        "medium": "Q4初旬に開始予定",
+        "short": "Q4公開マイルストーン"
+      }
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var board = document.querySelector('.paper-board');
+  if (!board) return;
+
+  var FALLBACK = {
+    tag: 'ロードマップ', source: '', headline: '並行ロードマップ', motion: false,
+    columns: ['Q1', 'Q2', 'Q3', 'Q4'], today: null, lanes: []
+  };
+
+  function readData() {
+    try {
+      var node = document.getElementById('orca-data');
+      var d = JSON.parse(node ? node.textContent : '');
+      return (d && typeof d === 'object') ? d : FALLBACK;
+    } catch (e) { return FALLBACK; }
+  }
+
+  var PALETTES = {
+    navy: { bg: '#F6F5F0', card: '#FFFFFF', ink: '#11151E', sub: '#525968', line: '#DCD9CE', tagBg: '#E7E4DA', primary: '#1D4ED8', primarySoft: '#E8F0FE', secondary: '#C81E1E', secondarySoft: '#FDECEC', track: '#E4E1D6', muted: '#989EAC' },
+    teal: { primary: '#0F766E', primarySoft: '#E3F3F0', secondary: '#C2410C', secondarySoft: '#FDEEE4' },
+    plum: { primary: '#6D28D9', primarySoft: '#F0EAFD', secondary: '#BE123C', secondarySoft: '#FCE8EE' },
+    ink: { primary: '#1F2937', primarySoft: '#ECEDEF', secondary: '#B91C1C', secondarySoft: '#FBEAEA' }
+  };
+  var THEME_KEYS = {
+    bg: '--v-bg', card: '--v-card', ink: '--v-ink', sub: '--v-sub', line: '--v-line', tagBg: '--v-tag-bg',
+    primary: '--v-primary', primarySoft: '--v-primary-soft', secondary: '--v-secondary', secondarySoft: '--v-secondary-soft',
+    track: '--v-track', muted: '--v-muted'
+  };
+  var SAFE_COLOR = /^[#a-zA-Z0-9(),.\s%-]{3,60}$/;
+
+  function applyTheme(data) {
+    var base = {};
+    var k;
+    for (k in PALETTES.navy) base[k] = PALETTES.navy[k];
+    var pal = PALETTES[data.palette];
+    if (pal) for (k in pal) base[k] = pal[k];
+    var t = data._resolvedTheme || data.theme;
+    if (t && typeof t === 'object') {
+      for (k in THEME_KEYS) {
+        if (typeof t[k] === 'string' && SAFE_COLOR.test(t[k])) base[k] = t[k];
+      }
+    }
+    for (k in THEME_KEYS) board.style.setProperty(THEME_KEYS[k], base[k]);
+  }
+
+  function hexToRgba(hex, a) {
+    var h = hex.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  var TONES = {
+    primary: ['var(--v-primary)', 'var(--v-primary-soft)'],
+    blue: ['var(--v-primary)', 'var(--v-primary-soft)'],
+    secondary: ['var(--v-secondary)', 'var(--v-secondary-soft)'],
+    red: ['var(--v-secondary)', 'var(--v-secondary-soft)'],
+    neutral: ['var(--v-sub)', 'var(--v-tag-bg)']
+  };
+  function applyTone(el, tone) {
+    if (!el || !tone || typeof tone !== 'string') return false;
+    var pair = TONES[tone];
+    if (!pair && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(tone)) pair = [tone, hexToRgba(tone, 0.16)];
+    if (!pair) return false;
+    el.style.setProperty('--v-tone', pair[0]);
+    el.style.setProperty('--v-tone-soft', pair[1]);
+    return true;
+  }
+
+  function stripParen(s) {
+    var r = String(s).replace(/\s*[（(][^（）()]*[)）]\s*/g, '').trim();
+    return r || String(s);
+  }
+  function trunc(s, max) {
+    var a = Array.from(String(s));
+    if (!max || a.length <= max) return String(s);
+    return a.slice(0, Math.max(1, max - 1)).join('') + '…';
+  }
+  function adaptParts(val, maxSm, maxMd) {
+    maxSm = maxSm || 8; maxMd = maxMd || 14;
+    var text, medium, short;
+    if (val && typeof val === 'object') {
+      text = String(val.text != null ? val.text : (val.medium != null ? val.medium : (val.short != null ? val.short : '')));
+      medium = val.medium != null ? String(val.medium) : trunc(stripParen(text), maxMd);
+      short = val.short != null ? String(val.short) : trunc(stripParen(medium), maxSm);
+    } else {
+      text = val == null ? '' : String(val);
+      medium = trunc(stripParen(text), maxMd);
+      short = trunc(stripParen(text), maxSm);
+    }
+    return { text: text, medium: medium, short: short };
+  }
+  function makeAdaptiveText(val, maxSm, maxMd) {
+    var p = adaptParts(val, maxSm, maxMd);
+    var wrap = document.createElement('span');
+    wrap.className = 'v-adapt';
+    wrap.title = p.text;
+    [['v-sm', p.short], ['v-md', p.medium], ['v-lg', p.text]].forEach(function (x) {
+      var s = document.createElement('span');
+      s.className = x[0];
+      s.textContent = x[1];
+      wrap.appendChild(s);
+    });
+    return wrap;
+  }
+
+  function mk(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function buildHeadline(el, str) {
+    str = String(str || '');
+    var re = /\{\{(primary|secondary|blue|red):([^{}]*)\}\}/g;
+    var last = 0, m;
+    while ((m = re.exec(str)) !== null) {
+      if (m.index > last) el.appendChild(document.createTextNode(str.slice(last, m.index)));
+      var isP = (m[1] === 'primary' || m[1] === 'blue');
+      el.appendChild(mk('span', isP ? 'v-hl v-hl-p' : 'v-hl v-hl-s', m[2]));
+      last = re.lastIndex;
+    }
+    if (last < str.length) el.appendChild(document.createTextNode(str.slice(last)));
+    return str.replace(re, '$2');
+  }
+
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+  var STATUS_WORD = { done: '完了', doing: '進行中', late: '遅延', plan: '予定' };
+  var LEGEND = [['done', '完了'], ['doing', '進行'], ['late', '遅延'], ['plan', '予定']];
+
+  var data = readData();
+  applyTheme(data);
+
+  board.querySelector('.v-tag').textContent = String(data.tag || '');
+  board.querySelector('.v-source').textContent = String(data.source || '');
+  var plainHeadline = buildHeadline(board.querySelector('.v-headline'), data.headline);
+  board.setAttribute('aria-label', plainHeadline || '並行ロードマップ');
+
+  var columns = (Array.isArray(data.columns) ? data.columns : FALLBACK.columns).slice(0, 6);
+  if (!columns.length) columns = FALLBACK.columns.slice();
+  var n = columns.length;
+  var maxC = n + 1;
+
+  var rawLanes = (Array.isArray(data.lanes) ? data.lanes : []).slice(0, 5);
+  var lanes = rawLanes.map(function (l, i) {
+    l = l || {};
+    var s = clamp(num(l.start, 1), 1, maxC);
+    var e = clamp(num(l.end, s + 1), 1, maxC);
+    if (e < s) { var t = s; s = e; e = t; }
+    if (e - s < 0.12) e = Math.min(maxC, s + 0.12);
+    if (e - s < 0.12) s = Math.max(1, e - 0.12);
+    var st = STATUS_WORD[l.status] ? l.status : 'plan';
+    return {
+      i: i, id: l.id != null ? String(l.id) : 'lane' + i,
+      name: adaptParts(l.name, 4, 8),
+      barText: adaptParts(l.barText != null ? l.barText : STATUS_WORD[st], 5, 10),
+      note: adaptParts(l.note != null ? l.note : '', 12, 18),
+      start: s, end: e, status: st,
+      highlight: !!l.highlight, milestone: !!l.milestone,
+      after: l.after != null ? String(l.after) : null, tone: l.tone
+    };
+  });
+  var byId = {};
+  lanes.forEach(function (l) { byId[l.id] = l; });
+  function pct(c) { return ((c - 1) / n) * 100; }
+
+  var L = lanes.length || 1;
+  var lhSm = clamp(Math.floor(128 / L), 26, 34);
+  var lhLg = L >= 5 ? 28 : 34;
+  board.style.setProperty('--v-lane-h-sm', lhSm + 'px');
+  board.style.setProperty('--v-lane-h-lg', lhLg + 'px');
+  board.style.setProperty('--v-in-sm', (lhSm >= 30 ? 4 : 3) + 'px');
+  board.style.setProperty('--v-in-lg', (lhLg >= 32 ? 5 : 4) + 'px');
+  if (L >= 5) board.querySelector('.v-chart').classList.add('v-dense');
+
+  var plotIn = board.querySelector('.v-plot-in');
+  var colhead = board.querySelector('.v-colhead');
+  var lanesEl = board.querySelector('.v-lanes');
+  var namesEl = board.querySelector('.v-names');
+
+  for (var g = 1; g < n; g++) {
+    var gl = mk('div', 'v-gl');
+    gl.style.left = (g / n * 100).toFixed(3) + '%';
+    plotIn.insertBefore(gl, plotIn.firstChild);
+  }
+  columns.forEach(function (c) {
+    var cell = mk('div', 'v-col');
+    cell.appendChild(makeAdaptiveText(c, 3, 6));
+    colhead.appendChild(cell);
+  });
+
+  var refs = [];
+  function depLabel(l) {
+    if (!l.after || !byId[l.after]) return null;
+    return '←' + byId[l.after].name.short + '後';
+  }
+
+  lanes.forEach(function (l, i) {
+    var tone = l.tone;
+    // name cell (PC)
+    var nm = mk('div', 'v-name s-' + l.status + (l.highlight ? ' is-hl' : '') + (i % 2 === 1 ? ' v-band' : ''));
+    nm.setAttribute('role', 'button');
+    nm.setAttribute('tabindex', '0');
+    nm.setAttribute('aria-label', l.name.text + ' ' + STATUS_WORD[l.status]);
+    var lgName = Array.from(l.name.text).length <= 9 ? l.name.text : l.name.medium;
+    var nt = mk('div', 'v-name-t');
+    nt.appendChild(makeAdaptiveText({ text: lgName, medium: l.name.medium, short: l.name.short }));
+    var nd = mk('div', 'v-name-d');
+    var dl = depLabel(l);
+    nd.appendChild(document.createTextNode(dl || STATUS_WORD[l.status]));
+    if (l.status === 'late') nd.appendChild(mk('span', 'v-late-chip', '遅延'));
+    nm.appendChild(nt); nm.appendChild(nd);
+    applyTone(nm, tone);
+    namesEl.appendChild(nm);
+
+    // lane track
+    var lane = mk('div', 'v-lane' + (i % 2 === 1 ? ' v-band' : ''));
+    var left = pct(l.start), right = pct(l.end);
+    var bar = mk('div', 'v-bar s-' + l.status);
+    bar.style.left = left.toFixed(3) + '%';
+    bar.style.width = Math.max(0.5, right - left).toFixed(3) + '%';
+    bar.style.setProperty('--v-i', String(i));
+    bar.setAttribute('role', 'button');
+    bar.setAttribute('tabindex', '0');
+    bar.setAttribute('aria-label', l.name.text + '：' + l.barText.text + '（' + STATUS_WORD[l.status] + '）');
+    var bt = mk('span', 'v-bar-t');
+    bt.appendChild(makeAdaptiveText(l.barText, 5, 10));
+    bar.appendChild(bt);
+    if (l.milestone) bar.appendChild(mk('span', 'v-dia'));
+    applyTone(bar, tone);
+    lane.appendChild(bar);
+
+    // mobile pill
+    var pill = mk('div', 'v-pill s-' + l.status, l.name.short + '：' + l.barText.short);
+    pill.style.setProperty('--v-i', String(i));
+    pill.setAttribute('aria-hidden', 'true');
+    if (left < 52) {
+      pill.style.left = 'calc(' + left.toFixed(3) + '% + 3px)';
+      pill.style.maxWidth = 'calc(' + (100 - left).toFixed(3) + '% - 3px)';
+    } else {
+      pill.style.right = 'calc(' + (100 - right).toFixed(3) + '% + 3px)';
+      pill.style.maxWidth = 'calc(' + right.toFixed(3) + '% - 3px)';
+    }
+    applyTone(pill, tone);
+    lane.appendChild(pill);
+    lanesEl.appendChild(lane);
+
+    refs.push({ lane: l, nm: nm, bar: bar, pill: pill });
+    [nm, bar, pill].forEach(function (el) {
+      el.addEventListener('click', function () { select(i); });
+    });
+    [nm, bar].forEach(function (el) {
+      el.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(i); }
+      });
+    });
+  });
+
+  // dependency connectors
+  lanes.forEach(function (l, i) {
+    if (!l.after || !byId[l.after]) return;
+    var p = byId[l.after].i;
+    if (p >= i) return;
+    var d = mk('div', 'v-dep');
+    d.style.left = pct(byId[l.after].end).toFixed(3) + '%';
+    d.style.top = 'calc(var(--v-lh) * ' + (p + 1) + ' - var(--v-in))';
+    d.style.height = 'calc(var(--v-lh) * ' + (i - p - 1) + ' + var(--v-in) * 2)';
+    lanesEl.appendChild(d);
+  });
+  board.style.setProperty('--v-dep-delay', (L * 120 + 420) + 'ms');
+
+  // today marker
+  var todayVal = Number(data.today);
+  if (data.today != null && isFinite(todayVal)) {
+    var tv = clamp(todayVal, 1, maxC);
+    var tp = pct(tv);
+    var today = mk('div', 'v-today');
+    today.style.left = tp.toFixed(3) + '%';
+    var frac = tv - Math.floor(tv);
+    var rightAnchor = (frac > 0.55 || tp > 82) && tp > 15;
+    var tpill = mk('span', 'v-today-pill ' + (rightAnchor ? 'is-right' : 'is-left'), String(data.todayLabel || '現在'));
+    today.appendChild(tpill);
+    plotIn.appendChild(today);
+    board.style.setProperty('--v-today-delay', (L * 120 + 560) + 'ms');
+  }
+
+  // legend
+  var legend = board.querySelector('.v-legend');
+  LEGEND.forEach(function (x) {
+    var it = mk('span', 'v-lg-i');
+    it.appendChild(mk('span', 'v-sw s-' + x[0]));
+    it.appendChild(document.createTextNode(x[1]));
+    legend.appendChild(it);
+  });
+  if (lanes.some(function (l) { return l.milestone; })) {
+    var ms = mk('span', 'v-lg-i v-lg-ms');
+    ms.appendChild(mk('span', 'v-sw-dia'));
+    ms.appendChild(document.createTextNode('節目'));
+    legend.appendChild(ms);
+  }
+
+  // detail bar
+  var detail = board.querySelector('.v-detail-main');
+  function select(i) {
+    if (!refs[i]) return;
+    refs.forEach(function (r, k) {
+      var on = k === i;
+      r.nm.classList.toggle('is-sel', on);
+      r.bar.classList.toggle('is-sel', on);
+      r.pill.classList.toggle('is-sel', on);
+      r.bar.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var l = refs[i].lane;
+    while (detail.firstChild) detail.removeChild(detail.firstChild);
+    var dn = mk('span', 'v-dn s-' + l.status);
+    dn.appendChild(makeAdaptiveText({ text: l.name.text, medium: l.name.short, short: l.name.short }));
+    applyTone(dn, l.tone);
+    detail.appendChild(dn);
+    detail.appendChild(mk('span', 'v-dd', depLabel(l) || '起点'));
+    var dt = mk('span', 'v-dt' + (l.status === 'late' ? ' is-late' : ''));
+    if (l.note.text) dt.appendChild(makeAdaptiveText(l.note, 12, 18));
+    else dt.textContent = STATUS_WORD[l.status];
+    detail.appendChild(dt);
+  }
+  var initIdx = 0;
+  for (var h = 0; h < lanes.length; h++) { if (lanes[h].highlight) { initIdx = h; break; } }
+  if (!lanes.some(function (l) { return l.highlight; })) {
+    for (var q = 0; q < lanes.length; q++) { if (lanes[q].status === 'late') { initIdx = q; break; } }
+  }
+  if (lanes.length) select(initIdx);
+
+  // motion
+  var replay = board.querySelector('.v-replay');
+  var motionOn = data.motion !== false;
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+  function play() {
+    if (!motionOn || reduce) return;
+    board.classList.remove('is-anim');
+    void board.offsetWidth;
+    board.classList.add('is-anim');
+  }
+  if (!motionOn) {
+    replay.style.display = 'none';
+  } else {
+    replay.addEventListener('click', function () {
+      reduce = false;
+      play();
+    });
+    var played = false;
+    var once = function () { if (!played) { played = true; play(); } };
+    if ('IntersectionObserver' in window) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          if (entries.some(function (en) { return en.isIntersecting; })) { once(); io.disconnect(); }
+        }, { threshold: 0.2 });
+        io.observe(board);
+      } catch (e) { setTimeout(once, 60); }
+    } else {
+      setTimeout(once, 60);
+    }
+  }
+})();
+</script>
+</body>
+</html>

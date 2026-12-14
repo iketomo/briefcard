@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17-pros-cons</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 266px;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-family: var(--font-sans, system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif);
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+@media (min-width: 480px) { .paper-board { padding: 18px 22px; } }
+@media (min-width: 520px) { .paper-board { min-height: 272px; } }
+
+/* ===== Header ===== */
+.v-meta { display: flex; align-items: center; gap: 8px; height: 26px; min-width: 0; }
+.v-tag {
+  flex: 0 1 auto; max-width: 58%;
+  height: 24px; line-height: 24px; padding: 0 8px;
+  font-size: 13px; font-weight: 800; letter-spacing: .02em;
+  background: var(--v-tag-bg); color: var(--v-ink); border-radius: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v-src {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 13px; line-height: 26px; color: var(--v-sub);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v-btn {
+  flex: none; margin-left: auto;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 26px; padding: 0 10px;
+  font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1;
+  color: var(--v-ink); background: var(--v-card);
+  border: 1px solid var(--v-line); border-radius: 999px; cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.v-btn:hover { border-color: var(--v-ink); }
+.v-btn:focus-visible, .v-tab:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 2px; }
+.v-h {
+  margin: 7px 0 0;
+  font-size: clamp(16.5px, 4.1vw, 22px);
+  line-height: 1.26; font-weight: 800; letter-spacing: .005em;
+  padding-bottom: 6px; border-bottom: 2px solid var(--v-ink);
+  overflow-wrap: anywhere;
+}
+.v-hl {
+  color: var(--v-hl);
+  background-image: linear-gradient(transparent 62%, var(--v-hl-soft) 62%);
+  background-repeat: no-repeat; background-size: 100% 100%;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  padding: 0 1px;
+}
+.v-hl-p { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
+.v-hl-s { --v-hl: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+
+/* ===== Body ===== */
+.v-body { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: 8px; min-width: 0; }
+.v-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  border-bottom: 1px solid var(--v-line);
+}
+.v-tab {
+  position: relative; min-width: 0; height: 34px; padding: 0 6px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: inherit; font-size: 13.5px; font-weight: 800; color: var(--v-sub);
+  background: transparent; border: 0; border-radius: 6px 6px 0 0; cursor: pointer;
+  transition: color .2s, background-color .2s;
+}
+.v-tab::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  background: var(--v-tone); transform: scaleX(0); transform-origin: left center;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.v-tab[aria-selected="true"] { color: var(--v-tone); background: var(--v-tone-soft); }
+.v-tab[aria-selected="true"]::after { transform: scaleX(1); }
+.v-tab-t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-tab-n {
+  flex: none; min-width: 22px; height: 20px; padding: 0 5px; border-radius: 10px;
+  font-size: 13px; line-height: 20px; font-weight: 800; text-align: center;
+  color: var(--v-sub); background: var(--v-track);
+}
+.v-tab[aria-selected="true"] .v-tab-n { color: var(--v-tone); background: var(--v-card); }
+
+.v-cols { flex: 1 1 auto; display: grid; margin-top: 4px; min-width: 0; }
+.v-col { grid-area: 1 / 1; min-width: 0; }
+.v-col.is-off { visibility: hidden; }
+.v-col-head { display: none; }
+.v-list { list-style: none; margin: 0; padding: 0; }
+.v-row {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 8px;
+  align-items: start; padding: 4px 0; border-bottom: 1px solid var(--v-line);
+}
+.v-row:last-child { border-bottom: 0; }
+.v-mark {
+  width: 18px; height: 18px; margin-top: 0;
+  font-size: 13px; line-height: 18px; font-weight: 900; text-align: center;
+  color: var(--v-tone); background: var(--v-tone-soft); border-radius: 4px;
+}
+.v-text {
+  font-size: 13px; line-height: 1.38; font-weight: 600; color: var(--v-ink);
+  overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.is-dense .v-text { -webkit-line-clamp: 1; }
+@media (min-width: 360px) {
+  .v-text { font-size: 13.5px; line-height: 1.36; }
+  .v-row { padding: 5px 0; }
+  .v-mark { margin-top: 0; }
+}
+
+/* ===== Wide: 2 columns ===== */
+@media (min-width: 520px) {
+  .v-tabs { display: none; }
+  .v-cols { grid-template-columns: 1fr 1fr; column-gap: 20px; margin-top: 0; }
+  .v-col { grid-area: auto; }
+  .v-col.is-off { visibility: visible; }
+  .v-col-head {
+    position: relative; display: flex; align-items: center; gap: 8px;
+    padding: 11px 0 6px; border-bottom: 1px solid var(--v-ink);
+  }
+  .v-col-head::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px;
+    background: var(--v-tone); transform-origin: left center;
+  }
+  .v-col-t {
+    min-width: 0; font-size: 14.5px; line-height: 18px; font-weight: 800; color: var(--v-tone);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .v-col-n { flex: none; margin-left: auto; font-size: 13px; line-height: 18px; color: var(--v-sub); font-weight: 700; }
+  .v-row { padding: 4px 0; }
+}
+@media (min-width: 700px) {
+  .v-text { font-size: 14.5px; line-height: 1.42; }
+  .v-row { padding: 9px 0; grid-template-columns: 20px minmax(0, 1fr); }
+  .v-mark { width: 20px; height: 20px; line-height: 20px; margin-top: 0.5px; }
+  .is-dense .v-text { -webkit-line-clamp: 2; }
+  .is-dense .v-row { padding: 6px 0; }
+}
+
+/* ===== Motion (only while .is-anim) ===== */
+@keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v-rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes v-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes v-hl { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes v-row-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes v-row-swap { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes v-pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+
+.paper-board.is-anim .v-meta { animation: v-fade .35s ease-out both; }
+.paper-board.is-anim .v-h { animation: v-rise .45s cubic-bezier(.2,.8,.2,1) .05s both; }
+.paper-board.is-anim .v-hl { animation: v-hl .6s cubic-bezier(.6,0,.2,1) .38s both; }
+.paper-board.is-anim .v-col-head::before { animation: v-line .55s cubic-bezier(.6,0,.2,1) var(--v-hd, .15s) both; }
+.paper-board.is-anim .v-tab[aria-selected="true"]::after { animation: v-line .55s cubic-bezier(.6,0,.2,1) .15s both; }
+.paper-board.is-anim .v-col-t, .paper-board.is-anim .v-col-n { animation: v-fade .4s ease-out var(--v-hd, .15s) both; }
+.paper-board.is-anim .v-row { animation: v-row-in .48s cubic-bezier(.2,.8,.2,1) var(--v-d, 0ms) both; }
+.paper-board.is-anim .v-row .v-mark { animation: v-pop .42s cubic-bezier(.2,.8,.2,1) var(--v-d, 0ms) both; }
+.v-col.is-swap .v-row { animation: v-row-swap .4s cubic-bezier(.2,.8,.2,1) calc(var(--v-i, 0) * 70ms) both; }
+.v-col.is-swap .v-row .v-mark { animation: v-pop .4s cubic-bezier(.2,.8,.2,1) calc(var(--v-i, 0) * 70ms) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-board *, .paper-board *::before, .paper-board *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v17-board"></div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "NovaCloud・強気vs懐疑",
+  "source": "架空Q3決算の対立視点",
+  "headline": "Cloud絶好調の裏で{{secondary:AI回答が自社広告を食う}}ジレンマ",
+  "palette": "editorial",
+  "motion": true,
+  "prosTitle": "強気派の根拠",
+  "prosTone": "primary",
+  "pros": [
+    "クラウド成長+103%・利益率36%へ急騰",
+    "利用者1,200万人＆自社半導体で原価安",
+    "独立権限サンドボックスが現場に強い"
+  ],
+  "consTitle": "懐疑派の死角",
+  "consTone": "secondary",
+  "cons": [
+    "AI回答普及で主力の検索広告が+12%へ鈍化",
+    "年3,000億投資で現金収支が2期連続赤字",
+    "法人API金額シェアは専業大手Aに大差"
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var board = document.getElementById("v17-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var src = document.getElementById("orca-data");
+    data = JSON.parse((src && src.textContent) || "{}") || {};
+  } catch (e) { data = {}; }
+
+  /* ---- Theme ---- */
+  var theme = data._resolvedTheme || data.theme;
+  var map = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft", track: "--v-track", muted: "--v-muted"
+  };
+  if (theme && typeof theme === "object") {
+    Object.keys(map).forEach(function (k) {
+      var v = theme[k];
+      if (typeof v === "string" && v.trim()) board.style.setProperty(map[k], v.trim());
+    });
+  }
+
+  /* ---- Helpers ---- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  var HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+  function tone(t, def) {
+    var raw = (typeof t === "string" ? t.trim() : "");
+    var k = raw.toLowerCase();
+    if (k === "primary" || k === "blue") return ["var(--v-primary)", "var(--v-primary-soft)"];
+    if (k === "secondary" || k === "red") return ["var(--v-secondary)", "var(--v-secondary-soft)"];
+    if (k === "neutral") return ["var(--v-ink)", "var(--v-tag-bg)"];
+    if (HEX.test(raw)) return [raw, "color-mix(in srgb, " + raw + " 14%, var(--v-card))"];
+    return def === "secondary"
+      ? ["var(--v-secondary)", "var(--v-secondary-soft)"]
+      : ["var(--v-primary)", "var(--v-primary-soft)"];
+  }
+  function applyTone(node, tv) {
+    node.style.setProperty("--v-tone", tv[0]);
+    node.style.setProperty("--v-tone-soft", tv[1]);
+  }
+  function list(a) {
+    return (Array.isArray(a) ? a : []).filter(function (s) {
+      return typeof s === "string" && s.trim();
+    }).slice(0, 4);
+  }
+  function str(v, d) { return (typeof v === "string" && v.trim()) ? v : d; }
+
+  /* ---- Header ---- */
+  var head = el("div", "v-head");
+  var meta = el("div", "v-meta");
+  var tagText = str(data.tag, "");
+  if (tagText) meta.appendChild(el("span", "v-tag", tagText));
+  var srcText = str(data.source, "");
+  if (srcText) {
+    var s = el("span", "v-src", "出典｜" + srcText);
+    s.title = srcText;
+    meta.appendChild(s);
+  }
+  var btn = el("button", "v-btn", "↻ 再生");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(btn);
+  head.appendChild(meta);
+
+  var h = el("h2", "v-h");
+  var hl = str(data.headline, "");
+  var re = /\{\{(primary|secondary|blue|red):([\s\S]*?)\}\}/g;
+  var last = 0, m;
+  while ((m = re.exec(hl)) !== null) {
+    if (m.index > last) h.appendChild(document.createTextNode(hl.slice(last, m.index)));
+    var isP = (m[1] === "primary" || m[1] === "blue");
+    h.appendChild(el("span", "v-hl " + (isP ? "v-hl-p" : "v-hl-s"), m[2]));
+    last = re.lastIndex;
+  }
+  if (last < hl.length) h.appendChild(document.createTextNode(hl.slice(last)));
+  head.appendChild(h);
+  board.appendChild(head);
+
+  /* ---- Body ---- */
+  var uid = "v17" + Math.random().toString(36).slice(2, 7);
+  var sides = [
+    { key: "pros", title: str(data.prosTitle, "メリット"), tone: tone(data.prosTone, "primary"), items: list(data.pros), mark: "＋", base: 260, hd: ".15s" },
+    { key: "cons", title: str(data.consTitle, "リスク"), tone: tone(data.consTone, "secondary"), items: list(data.cons), mark: "▲", base: 420, hd: ".28s" }
+  ];
+  if (Math.max(sides[0].items.length, sides[1].items.length) >= 4) board.classList.add("is-dense");
+
+  var body = el("div", "v-body");
+  var tabs = el("div", "v-tabs");
+  tabs.setAttribute("role", "tablist");
+  tabs.setAttribute("aria-label", sides[0].title + " / " + sides[1].title);
+  var cols = el("div", "v-cols");
+
+  sides.forEach(function (sd) {
+    var tid = uid + "-tab-" + sd.key, pid = uid + "-panel-" + sd.key;
+
+    var tab = el("button", "v-tab");
+    tab.type = "button";
+    tab.id = tid;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", pid);
+    applyTone(tab, sd.tone);
+    tab.appendChild(el("span", "v-tab-t", sd.mark + " " + sd.title));
+    tab.appendChild(el("span", "v-tab-n", sd.items.length));
+    tabs.appendChild(tab);
+
+    var col = el("section", "v-col");
+    col.id = pid;
+    col.setAttribute("role", "tabpanel");
+    col.setAttribute("aria-labelledby", tid);
+    applyTone(col, sd.tone);
+    col.style.setProperty("--v-hd", sd.hd);
+
+    var ch = el("div", "v-col-head");
+    ch.appendChild(el("span", "v-mark", sd.mark));
+    ch.appendChild(el("span", "v-col-t", sd.title));
+    ch.appendChild(el("span", "v-col-n", sd.items.length + "項目"));
+    col.appendChild(ch);
+
+    var ul = el("ul", "v-list");
+    sd.items.forEach(function (txt, i) {
+      var li = el("li", "v-row");
+      li.style.setProperty("--v-d", (sd.base + i * 110) + "ms");
+      li.style.setProperty("--v-i", String(i));
+      var mk = el("span", "v-mark", sd.mark);
+      mk.setAttribute("aria-hidden", "true");
+      li.appendChild(mk);
+      var t = el("span", "v-text", txt);
+      t.title = txt;
+      li.appendChild(t);
+      ul.appendChild(li);
+    });
+    col.appendChild(ul);
+    cols.appendChild(col);
+
+    sd.tab = tab;
+    sd.col = col;
+  });
+
+  body.appendChild(tabs);
+  body.appendChild(cols);
+  board.appendChild(body);
+
+  /* ---- Motion gate ---- */
+  var rm = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function motionOK() { return data.motion !== false && !(rm && rm.matches); }
+  var mq = window.matchMedia ? window.matchMedia("(max-width: 519.98px)") : null;
+  function isNarrow() { return !!(mq && mq.matches); }
+
+  /* ---- Tabs ---- */
+  var current = 0, swapTimer = null;
+  function setTab(idx, focus, animate) {
+    current = idx;
+    sides.forEach(function (sd, i) {
+      var on = i === idx;
+      sd.tab.setAttribute("aria-selected", on ? "true" : "false");
+      sd.tab.tabIndex = on ? 0 : -1;
+      sd.col.classList.toggle("is-off", !on);
+    });
+    if (focus) sides[idx].tab.focus();
+    if (animate && motionOK() && isNarrow() && !board.classList.contains("is-anim")) {
+      var c = sides[idx].col;
+      sides.forEach(function (sd) { sd.col.classList.remove("is-swap"); });
+      void c.offsetWidth;
+      c.classList.add("is-swap");
+      clearTimeout(swapTimer);
+      swapTimer = setTimeout(function () { c.classList.remove("is-swap"); }, 800);
+    }
+  }
+  sides.forEach(function (sd, i) {
+    sd.tab.addEventListener("click", function () { if (current !== i) setTab(i, false, true); });
+    sd.tab.addEventListener("keydown", function (e) {
+      var k = e.key, n = null;
+      if (k === "ArrowRight" || k === "ArrowLeft") n = 1 - current;
+      else if (k === "Home") n = 0;
+      else if (k === "End") n = 1;
+      if (n !== null) { e.preventDefault(); if (n !== current) setTab(n, true, true); else sd.tab.focus(); }
+    });
+  });
+  setTab(0, false, false);
+
+  /* ---- Playback ---- */
+  var animTimer = null;
+  function play() {
+    if (!motionOK()) return;
+    if (isNarrow() && current !== 0) setTab(0, false, false);
+    sides.forEach(function (sd) { sd.col.classList.remove("is-swap"); });
+    board.classList.remove("is-anim");
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    clearTimeout(animTimer);
+    animTimer = setTimeout(function () { board.classList.remove("is-anim"); }, 1450);
+  }
+  btn.addEventListener("click", play);
+
+  var played = false;
+  function autoPlay() {
+    if (played) return;
+    played = true;
+    play();
+  }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) {
+        autoPlay();
+        io.disconnect();
+      }
+    }, { threshold: 0.01 });
+    io.observe(board);
+  }
+  var r = board.getBoundingClientRect();
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  if (r.bottom > 0 && r.top < vh) autoPlay();
+  setTimeout(autoPlay, 900);
+})();
+</script>
+</body>
+</html>

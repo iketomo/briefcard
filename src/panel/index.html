@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BriefCard</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--orca-background, #141417);
+  color: var(--orca-foreground, #f4f4f5);
+  font-family: var(--orca-font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.header-title h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--orca-muted, #27272a);
+  color: var(--orca-muted-foreground, #a1a1aa);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex: none;
+}
+
+.pill.accent {
+  background: var(--orca-accent, #27272a);
+  color: var(--orca-accent-foreground, #f4f4f5);
+  border: 1px solid var(--orca-primary, #3b82f6);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  background: var(--orca-muted, #27272a);
+  border-radius: var(--orca-radius, 8px);
+}
+
+.tab-btn {
+  border: 0;
+  background: transparent;
+  color: var(--orca-muted-foreground, #a1a1aa);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 6px;
+  border-radius: calc(var(--orca-radius, 8px) - 2px);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-btn.active {
+  background: var(--orca-card, #1c1c21);
+  color: var(--orca-card-foreground, #ffffff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.tab-panel { display: none; flex-direction: column; gap: 10px; min-width: 0; }
+.tab-panel.active { display: flex; }
+
+.card {
+  background: var(--orca-card, #1c1c21);
+  color: var(--orca-card-foreground, #f4f4f5);
+  border: 1px solid var(--orca-border, #2e2e36);
+  border-radius: var(--orca-radius, 10px);
+  padding: 10px;
+  min-width: 0;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--orca-muted-foreground, #a1a1aa);
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.helper-text {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--orca-muted-foreground, #a1a1aa);
+}
+
+.palette-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 440px) {
+  .palette-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pal-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: calc(var(--orca-radius, 8px) - 2px);
+  border: 1px solid var(--orca-border, #2e2e36);
+  background: var(--orca-background, #141417);
+  color: var(--orca-foreground, #f4f4f5);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.pal-btn.active {
+  border-color: var(--orca-primary, #3b82f6);
+  background: var(--orca-accent, #27272a);
+  color: var(--orca-accent-foreground, #ffffff);
+}
+
+.pal-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+}
+
+.pal-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.input, .select, .textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--orca-input, #3f3f46);
+  background: var(--orca-background, #141417);
+  color: var(--orca-foreground, #f4f4f5);
+  border-radius: calc(var(--orca-radius, 8px) - 2px);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 9px;
+}
+
+.textarea {
+  font-family: var(--orca-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.input:focus, .select:focus, .textarea:focus {
+  outline: 2px solid var(--orca-ring, #3b82f6);
+  outline-offset: 1px;
+}
+
+.cat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cat-chip {
+  border: 1px solid var(--orca-border, #2e2e36);
+  background: var(--orca-background, #141417);
+  color: var(--orca-muted-foreground, #a1a1aa);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cat-chip.active {
+  background: var(--orca-primary, #2563eb);
+  color: var(--orca-primary-foreground, #ffffff);
+  border-color: transparent;
+}
+
+.preview-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.preview-head-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.preview-icon-wrap {
+  width: 26px;
+  height: 20px;
+  flex: none;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  background: #F6F5F0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-icon-wrap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.preview-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.preview-title {
+  font-size: 13px;
+  font-weight: 800;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.width-group {
+  display: inline-flex;
+  border: 1px solid var(--orca-border, #2e2e36);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.w-btn {
+  border: 0;
+  background: var(--orca-background, #141417);
+  color: var(--orca-muted-foreground, #a1a1aa);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 7px;
+  cursor: pointer;
+}
+
+.w-btn.active {
+  background: var(--orca-primary, #2563eb);
+  color: var(--orca-primary-foreground, #ffffff);
+}
+
+.preview-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.preview-frame {
+  display: block;
+  border: 0;
+  transform-origin: top left;
+  background: transparent;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--orca-border, #2e2e36);
+  background: var(--orca-secondary, #27272a);
+  color: var(--orca-secondary-foreground, #f4f4f5);
+  border-radius: calc(var(--orca-radius, 8px) - 2px);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover { background: var(--orca-accent, #3f3f46); color: var(--orca-accent-foreground, #ffffff); }
+.btn.primary { background: var(--orca-primary, #2563eb); color: var(--orca-primary-foreground, #ffffff); border-color: transparent; }
+.btn.danger { background: var(--orca-destructive, #dc2626); color: var(--orca-destructive-foreground, #ffffff); border-color: transparent; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.tpl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 350px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.tpl-item {
+  text-align: left;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 9px;
+  border-radius: calc(var(--orca-radius, 8px) - 2px);
+  border: 1px solid var(--orca-border, #2e2e36);
+  background: var(--orca-background, #141417);
+  color: var(--orca-foreground, #f4f4f5);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tpl-item.active {
+  border-color: var(--orca-primary, #3b82f6);
+  background: var(--orca-accent, #27272a);
+  color: var(--orca-accent-foreground, var(--orca-foreground, #f4f4f5));
+}
+
+.tpl-item.active .tpl-sub,
+.tpl-item.active .tpl-desc {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.tpl-item.active .pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.tpl-icon-wrap {
+  width: 44px;
+  height: 34px;
+  flex: none;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  background: #F6F5F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tpl-icon-wrap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tpl-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tpl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.tpl-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--orca-muted-foreground, #a1a1aa);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-desc {
+  font-size: 12px;
+  color: var(--orca-muted-foreground, #a1a1aa);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.guide-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: calc(var(--orca-radius, 8px) - 2px);
+  background: var(--orca-background, #141417);
+  border: 1px solid var(--orca-border, #2e2e36);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.step-num {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--orca-primary, #2563eb);
+  color: var(--orca-primary-foreground, #ffffff);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: calc(var(--orca-radius, 8px) - 2px);
+  border: 1px solid var(--orca-border, #2e2e36);
+  background: var(--orca-background, #141417);
+  cursor: pointer;
+}
+
+.toggle-row.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.toggle-label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  width: 38px;
+  height: 22px;
+  flex: none;
+}
+
+.toggle-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.toggle-switch input:disabled {
+  cursor: not-allowed;
+}
+
+.toggle-track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--orca-muted, #3f3f46);
+  border: 1px solid var(--orca-border, #3f3f46);
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.toggle-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.16s ease;
+}
+
+.toggle-switch input:checked + .toggle-track {
+  background: var(--orca-primary, #2563eb);
+  border-color: var(--orca-primary, #2563eb);
+}
+
+.toggle-switch input:checked + .toggle-track::after {
+  transform: translateX(16px);
+}
+
+.toggle-switch input:focus-visible + .toggle-track {
+  outline: 2px solid var(--orca-ring, #3b82f6);
+  outline-offset: 2px;
+}
+
+details.adv-details {
+  background: var(--orca-card, #1c1c21);
+  color: var(--orca-card-foreground, #f4f4f5);
+  border: 1px solid var(--orca-border, #2e2e36);
+  border-radius: var(--orca-radius, 10px);
+  min-width: 0;
+  overflow: hidden;
+}
+
+details.adv-details.subtle {
+  background: var(--orca-background, #141417);
+  border-radius: calc(var(--orca-radius, 8px) - 1px);
+  margin-top: 8px;
+}
+
+details.adv-details > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--orca-foreground, #f4f4f5);
+  user-select: none;
+}
+
+details.adv-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.adv-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.adv-summary-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adv-arrow {
+  display: inline-block;
+  flex: none;
+  font-size: 11px;
+  color: var(--orca-muted-foreground, #a1a1aa);
+  transition: transform 0.15s ease;
+}
+
+details.adv-details[open] > summary .adv-arrow {
+  transform: rotate(90deg);
+}
+
+.adv-body {
+  padding: 0 10px 10px;
+  border-top: 1px solid var(--orca-border, #2e2e36);
+  padding-top: 10px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 420px) {
+  .form-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.color-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.color-picker {
+  width: 34px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--orca-input, #3f3f46);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  flex: none;
+}
+
+.status-box {
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  border: 1px solid var(--orca-border, #2e2e36);
+  background: var(--orca-background, #141417);
+}
+
+.status-box.ok { border-color: #16a34a; }
+.status-box.err { border-color: var(--orca-destructive, #dc2626); }
+
+.status-box ul { margin: 4px 0 0 16px; padding: 0; }
+
+.pre-box {
+  margin: 0;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--orca-border, #2e2e36);
+  background: var(--orca-background, #141417);
+  font-family: var(--orca-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--orca-border, #2e2e36);
+  font-size: 12px;
+}
+.stat-row:last-child { border-bottom: 0; }
+
+.toast {
+  position: sticky;
+  bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--orca-popover, #18181b);
+  color: var(--orca-popover-foreground, #fafafa);
+  border: 1px solid var(--orca-primary, #3b82f6);
+  font-size: 12px;
+  font-weight: 700;
+  display: none;
+  z-index: 20;
+}
+.toast.show { display: block; }
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.onboard-card {
+  border-top: 3px solid var(--orca-primary, #2563eb);
+}
+
+.onboard-step {
+  padding: 8px 10px;
+  border-radius: calc(var(--orca-radius, 8px) - 2px);
+  border: 1px solid var(--orca-border, #2e2e36);
+  background: var(--orca-background, #141417);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.onboard-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.path-hint {
+  font-family: var(--orca-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  color: var(--orca-muted-foreground, #a1a1aa);
+  word-break: break-all;
+  background: rgba(127, 127, 127, 0.12);
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.privacy-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.privacy-item {
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(127, 127, 127, 0.1);
+}
+
+.privacy-item.send {
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.pill.ok {
+  background: rgba(22, 163, 74, 0.15);
+  color: var(--orca-foreground, #f4f4f5);
+  border: 1px solid rgba(22, 163, 74, 0.55);
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-title">
+      <h1>BriefCard</h1>
+      <span class="pill" id="hdr-count">0型</span>
+    </div>
+    <span class="pill accent" id="hdr-palette">paper</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" type="button" data-tab="gallery">ギャラリー</button>
+    <button class="tab-btn" type="button" data-tab="custom">自作プリセット</button>
+    <button class="tab-btn" type="button" data-tab="settings">設定</button>
+  </nav>
+
+  <!-- TAB 1: GALLERY -->
+  <section class="tab-panel active" id="tab-gallery">
+    <!-- FIRST-RUN ONBOARDING (HIDDEN ONCE COMPLETED) -->
+    <div class="card onboard-card hidden" id="onboarding-banner" aria-label="初期セットアップ">
+      <div class="section-label">
+        <span>初期セットアップ（初回のみ）</span>
+        <span class="pill">完了後は設定へ</span>
+      </div>
+      <div class="form-grid">
+        <div class="onboard-step">
+          <div class="onboard-step-head">
+            <span>AI向け軽量スキルを入れる（必要な人向け）</span>
+            <span class="pill" id="onboard-skill-badge">未導入</span>
+          </div>
+          <p class="helper-text" style="margin: 0;">
+            Claude Code や Codex は自動で連携されますが、<strong>Antigravity のように起動時にMCP説明書を自動で読まないエージェント</strong>を使う場合は導入が必要です。
+          </p>
+          <div class="path-hint" id="onboard-skill-path"></div>
+          <div class="actions-row" style="margin-top: 2px;">
+            <button type="button" class="btn primary" id="btn-onboard-install-skill">Antigravity用スキルを配置する</button>
+            <button type="button" class="btn" id="btn-onboard-copy-skill">コピー</button>
+          </div>
+        </div>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn primary" id="btn-onboard-finish">完了して始める</button>
+        <button type="button" class="btn" id="btn-onboard-skip">今はスキップ</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">
+        <span>クイックカラーセット（設定と同期）</span>
+        <span id="custom-hex-badge" class="pill hidden">カスタム色有効</span>
+      </div>
+      <div class="palette-strip" id="palette-strip"></div>
+    </div>
+
+    <div class="card">
+      <div class="preview-bar">
+        <div class="preview-head-row">
+          <div class="preview-icon-wrap" id="preview-icon" aria-hidden="true"></div>
+          <div class="preview-title" id="preview-title">テンプレート読込中...</div>
+        </div>
+        <div class="preview-controls">
+          <div class="width-group" id="width-group">
+            <button type="button" class="w-btn active" data-width="320">320</button>
+            <button type="button" class="w-btn" data-width="540">540</button>
+            <button type="button" class="w-btn" data-width="760">760</button>
+          </div>
+          <button type="button" class="btn" id="btn-rerender">再描画</button>
+        </div>
+      </div>
+      <div class="preview-stage" id="preview-stage">
+        <iframe id="preview-frame" class="preview-frame" title="ライブプレビュー" sandbox="allow-scripts"></iframe>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn primary" id="btn-copy-prompt">プロンプトコピー</button>
+        <button type="button" class="btn" id="btn-copy-json">JSONコピー</button>
+        <button type="button" class="btn" id="btn-save-html">HTML保存</button>
+        <button type="button" class="btn" id="btn-toggle-fav">★ お気に入り</button>
+        <button type="button" class="btn" id="btn-clone-custom">プリセット作成</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="search-row" style="margin-bottom: 8px;">
+        <input type="search" class="input" id="search-input" placeholder="検索（例: サンキー, SWOT）">
+      </div>
+      <div class="cat-strip" id="cat-strip" style="margin-bottom: 8px;"></div>
+      <div class="tpl-list" id="tpl-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CUSTOM PRESETS -->
+  <section class="tab-panel" id="tab-custom">
+    <div class="card">
+      <div class="section-label">
+        <span>AIエージェントにプリセットを作ってもらう</span>
+        <span class="pill accent">おすすめ</span>
+      </div>
+      <p class="helper-text">
+        内蔵38型の安全レイアウトをベースに、AIへ頼むだけで自分専用の標準JSONデータ＆配色プリセットを追加できます（任意スクリプト実行なしの安全方式）。
+      </p>
+      <div class="guide-steps">
+        <div class="guide-step"><span class="step-num">1</span><span>下の「依頼文をコピー」を押す</span></div>
+        <div class="guide-step"><span class="step-num">2</span><span>チャットに貼り、作りたい用途・項目を書き足して送信する</span></div>
+        <div class="guide-step"><span class="step-num">3</span><span>AIが出したJSONを下の「取り込む」へ貼れば完了</span></div>
+      </div>
+      <div class="actions-row" style="margin-top: 0;">
+        <button type="button" class="btn primary" id="btn-copy-agent-new">新しく作る依頼文をコピー</button>
+        <button type="button" class="btn" id="btn-copy-agent-remix">選択中の型をベースに依頼</button>
+      </div>
+
+      <details class="adv-details subtle" id="agent-prompt-preview-details">
+        <summary>
+          <span class="adv-summary-left">
+            <span class="adv-arrow">▸</span>
+            <span class="adv-summary-text">依頼文の中身を確認する</span>
+          </span>
+        </summary>
+        <div class="adv-body">
+          <pre class="pre-box" id="agent-prompt-preview"></pre>
+        </div>
+      </details>
+
+      <div class="actions-row">
+        <button type="button" class="btn" id="btn-toggle-import">AIが作ったJSONを取り込む</button>
+      </div>
+
+      <div id="import-box" class="card hidden" style="margin-top: 8px;">
+        <label class="field-label" for="import-json">AIが出力したプリセットJSON（``` 付きのまま貼り付け可）</label>
+        <textarea id="import-json" class="textarea" rows="4" placeholder='{"format":"briefcard-preset-bundle","schemaVersion":2,"presets":[...]}'></textarea>
+        <label class="check-row" style="margin-top: 6px;">
+          <input type="checkbox" id="import-overwrite">
+          <span>同じIDがすでにあれば上書きする（通常はスキップ）</span>
+        </label>
+        <div class="actions-row">
+          <button type="button" class="btn primary" id="btn-run-import">取り込む</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">
+        <span>登録済みの自作プリセット</span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <button type="button" class="btn" id="btn-export-custom" style="padding: 3px 8px;">書き出す</button>
+          <span id="custom-count-badge" class="pill">0件</span>
+        </div>
+      </div>
+      <div id="custom-list" class="tpl-list" style="max-height: 200px;"></div>
+    </div>
+
+    <details class="adv-details" id="manual-custom-details">
+      <summary>
+        <span class="adv-summary-left">
+          <span class="adv-arrow">▸</span>
+          <span class="adv-summary-text">自分で手動作成・編集する（詳細）</span>
+        </span>
+        <span class="pill">JSON設定</span>
+      </summary>
+      <div class="adv-body">
+        <div class="actions-row" style="margin-top: 0; margin-bottom: 8px;">
+          <button type="button" class="btn primary" id="btn-insert-base-sample">＋ ベース型のサンプルJSONを差し込む</button>
+        </div>
+        <form id="custom-form" class="form-grid">
+          <div class="form-two">
+            <div>
+              <label class="field-label" for="c-id">プリセットID（半角小文字・ハイフン）</label>
+              <input type="text" class="input" id="c-id" placeholder="my-monthly-kpi" required>
+            </div>
+            <div>
+              <label class="field-label" for="c-name">表示名</label>
+              <input type="text" class="input" id="c-name" placeholder="月次KPI定例カード" required>
+            </div>
+          </div>
+          <div class="form-two">
+            <div>
+              <label class="field-label" for="c-base">ベース型（内蔵38型）</label>
+              <select class="select" id="c-base"></select>
+            </div>
+            <div>
+              <label class="field-label" for="c-pal">既定カラー</label>
+              <select class="select" id="c-pal"></select>
+            </div>
+          </div>
+          <div class="form-two">
+            <div>
+              <label class="field-label" for="c-cat">カテゴリ</label>
+              <input type="text" class="input" id="c-cat" value="自作プリセット">
+            </div>
+            <div>
+              <label class="field-label" for="c-desc">用途説明（AIのメニューに表示）</label>
+              <input type="text" class="input" id="c-desc" placeholder="定例会議向けの3KPI比較カード">
+            </div>
+          </div>
+          <div class="form-two">
+            <div>
+              <label class="field-label" for="c-primary">主色上書き HEX（任意）</label>
+              <input type="text" class="input" id="c-primary" placeholder="#1D4ED8" maxlength="7">
+            </div>
+            <div>
+              <label class="field-label" for="c-secondary">強調色上書き HEX（任意）</label>
+              <input type="text" class="input" id="c-secondary" placeholder="#C81E1E" maxlength="7">
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="c-bg">紙面背景色上書き HEX（任意）</label>
+            <input type="text" class="input" id="c-bg" placeholder="#F6F5F0" maxlength="7">
+          </div>
+          <div>
+            <label class="field-label" for="c-sample">初期サンプルJSON（sampleData オブジェクト）</label>
+            <textarea class="textarea" id="c-sample" rows="8" placeholder='{"headline":"{{primary:重要数値}}の概要"}'></textarea>
+          </div>
+          <div id="c-validation" class="status-box">ベース型を選び「＋ ベース型のサンプルJSONを差し込む」を押してください。</div>
+          <div class="actions-row">
+            <button type="submit" class="btn primary" id="btn-save-custom">プリセットを保存</button>
+            <button type="button" class="btn" id="btn-reset-custom-form">入力クリア</button>
+          </div>
+        </form>
+      </div>
+    </details>
+  </section>
+
+  <!-- TAB 3: SETTINGS -->
+  <section class="tab-panel" id="tab-settings">
+    <div class="card">
+      <div class="section-label">
+        <span>基本設定</span>
+        <span class="pill accent">押すと即反映</span>
+      </div>
+      <div class="field-label">カラーテーマ</div>
+      <div class="palette-strip" id="settings-palette-strip"></div>
+
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <span class="toggle-label">図解にアニメーションを付ける</span>
+          <span class="toggle-switch">
+            <input type="checkbox" id="s-motion" checked>
+            <span class="toggle-track"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-label">案件フォルダに図解を自動保存する</span>
+          <span class="toggle-switch">
+            <input type="checkbox" id="s-archive-enabled" checked>
+            <span class="toggle-track"></span>
+          </span>
+        </label>
+        <label class="toggle-row" id="row-archive-index">
+          <span class="toggle-label">保存フォルダに一覧ページも作る</span>
+          <span class="toggle-switch">
+            <input type="checkbox" id="s-archive-index" checked>
+            <span class="toggle-track"></span>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <details class="adv-details" id="adv-colors">
+      <summary>
+        <span class="adv-summary-left">
+          <span class="adv-arrow">▸</span>
+          <span class="adv-summary-text">色の細かいカスタマイズ（詳細）</span>
+        </span>
+        <span class="pill" id="adv-colors-badge">既定色</span>
+      </summary>
+      <div class="adv-body">
+        <div class="form-grid">
+          <div class="form-two">
+            <div>
+              <label class="field-label" for="s-primary">カスタム主色（HEX）</label>
+              <div class="color-row">
+                <input type="color" class="color-picker" id="s-primary-pick" value="#1D4ED8">
+                <input type="text" class="input" id="s-primary" placeholder="#1D4ED8" maxlength="7">
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="s-secondary">カスタム強調色（HEX）</label>
+              <div class="color-row">
+                <input type="color" class="color-picker" id="s-secondary-pick" value="#C81E1E">
+                <input type="text" class="input" id="s-secondary" placeholder="#C81E1E" maxlength="7">
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="s-bg">カスタム紙面背景色（HEX）</label>
+            <div class="color-row">
+              <input type="color" class="color-picker" id="s-bg-pick" value="#F6F5F0">
+              <input type="text" class="input" id="s-bg" placeholder="#F6F5F0" maxlength="7">
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn primary" id="btn-save-settings">カスタム色を反映</button>
+            <button type="button" class="btn" id="btn-clear-colors">既定色に戻す</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="adv-details" id="adv-archive">
+      <summary>
+        <span class="adv-summary-left">
+          <span class="adv-arrow">▸</span>
+          <span class="adv-summary-text">保存先フォルダ名（詳細）</span>
+        </span>
+        <span class="pill" id="adv-folder-badge">briefcard-files</span>
+      </summary>
+      <div class="adv-body">
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="s-archive-folder">案件フォルダ内のサブフォルダ名</label>
+            <input type="text" class="input" id="s-archive-folder" placeholder="briefcard-files" maxlength="64">
+          </div>
+          <p class="helper-text" style="margin: 0;">
+            ※ ボット管理ホームやOS・ホーム直下などには自動保存されません。
+          </p>
+          <div class="actions-row" style="margin-top: 2px;">
+            <button type="button" class="btn primary" id="btn-save-archive">フォルダ名を変更</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="adv-details" id="adv-ai-link">
+      <summary>
+        <span class="adv-summary-left">
+          <span class="adv-arrow">▸</span>
+          <span class="adv-summary-text">AI連携・スキル設定（詳細）</span>
+        </span>
+        <span class="pill" id="menu-len-pill">0文字</span>
+      </summary>
+      <div class="adv-body">
+        <div class="section-label">
+          <span>Antigravity 向け軽量スキル</span>
+          <span class="pill" id="settings-skill-badge">未導入</span>
+        </div>
+        <p class="helper-text">
+          Claude Code や Codex はMCP接続で自動連携されます。Antigravity など起動時にMCP説明書を自動で読まない環境では、下のボタンからスキルを配置してください。
+        </p>
+        <div class="path-hint" id="settings-skill-path" style="margin-bottom: 8px;"></div>
+        <div class="actions-row" style="margin-top: 0;">
+          <button type="button" class="btn primary" id="btn-install-skill">Antigravity用スキルを配置する</button>
+          <button type="button" class="btn" id="btn-copy-menu">軽量メニューをコピー</button>
+          <button type="button" class="btn" id="btn-copy-skill">軽量スキルをコピー</button>
+          <button type="button" class="btn" id="btn-save-skill">SKILL.mdを保存</button>
+        </div>
+        <details class="adv-details subtle" id="adv-menu-raw">
+          <summary>
+            <span class="adv-summary-left">
+              <span class="adv-arrow">▸</span>
+              <span class="adv-summary-text">AIに渡される一覧メニューを確認する</span>
+            </span>
+          </summary>
+          <div class="adv-body">
+            <pre class="pre-box" id="menu-preview"></pre>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <details class="adv-details" id="adv-usage">
+      <summary>
+        <span class="adv-summary-left">
+          <span class="adv-arrow">▸</span>
+          <span class="adv-summary-text">ローカル利用履歴（端末内のみ）</span>
+        </span>
+        <span class="pill" id="usage-badge">外部送信なし</span>
+      </summary>
+      <div class="adv-body">
+        <p class="helper-text" style="margin-top: 0;">
+          どの型をよく使っているかを端末内だけで集計表示します。外部サーバーへの送信・収集は一切行いません。
+        </p>
+        <div id="stats-summary" style="margin-bottom: 8px;"></div>
+        <div class="actions-row" style="margin-top: 0;">
+          <button type="button" class="btn danger" id="btn-reset-usage">履歴カウントをリセット</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="actions-row" style="justify-content: center; margin-top: 2px;">
+      <button type="button" class="btn" id="btn-reopen-onboarding">初期セットアップをもう一度開く</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="./panel.js"></script>
+</body>
+</html>

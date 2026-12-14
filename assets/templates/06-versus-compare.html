@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06-versus-compare</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #171717);
+}
+.paper-board {
+  --v-bg: #F6F5F0;
+  --v-card: #FFFFFF;
+  --v-ink: #11151E;
+  --v-sub: #525968;
+  --v-line: #DCD9CE;
+  --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8;
+  --v-primary-soft: #E8F0FE;
+  --v-secondary: #C81E1E;
+  --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6;
+  --v-muted: #989EAC;
+  --v-tone: var(--v-ink);
+  --v-tone-soft: var(--v-tag-bg);
+  --v-ease: cubic-bezier(.2, .8, .2, 1);
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  border-radius: var(--radius, 12px);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+
+.paper-board .vs-t-primary { --v-tone: var(--v-primary); --v-tone-soft: var(--v-primary-soft); }
+.paper-board .vs-t-secondary { --v-tone: var(--v-secondary); --v-tone-soft: var(--v-secondary-soft); }
+.paper-board .vs-t-neutral { --v-tone: var(--v-ink); --v-tone-soft: var(--v-tag-bg); }
+
+/* ---------- meta ---------- */
+.vs-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  min-width: 0;
+}
+.vs-tag {
+  flex: 0 1 auto;
+  max-width: 48%;
+  height: 24px;
+  line-height: 24px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--v-ink);
+  color: var(--v-card);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vs-src {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--v-sub);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vs-src-label { font-weight: 700; color: var(--v-muted); }
+.vs-replay {
+  flex: 0 0 auto;
+  margin-left: auto;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vs-replay:hover { border-color: var(--v-ink); }
+.vs-replay:focus-visible, .vs-tab:focus-visible {
+  outline: 2px solid var(--v-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- headline ---------- */
+.vs-headline {
+  position: relative;
+  margin: 6px 0 8px;
+  padding: 0 0 7px;
+  border-bottom: 2px solid var(--v-ink);
+  font-size: clamp(17px, 4.2vw, 22px);
+  line-height: 1.28;
+  font-weight: 900;
+  letter-spacing: .005em;
+  text-wrap: pretty;
+}
+.vs-hl {
+  color: var(--v-tone);
+  padding: 0 2px;
+  background-image: linear-gradient(var(--v-tone-soft), var(--v-tone-soft));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% 42%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------- tabs (mobile) ---------- */
+.vs-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 6px;
+  min-width: 0;
+}
+.vs-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--v-line);
+  border-radius: 6px;
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 30px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vs-tab::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--v-tone);
+  vertical-align: 1px;
+}
+.vs-tab[aria-selected="true"] {
+  background: var(--v-tone);
+  border-color: var(--v-tone);
+  color: #ffffff;
+}
+.vs-tab[aria-selected="true"]::before { background: #ffffff; }
+
+/* ---------- cards ---------- */
+.vs-grid { display: block; min-width: 0; }
+.vs-card {
+  display: none;
+  min-width: 0;
+  min-height: 120px;
+  padding: 9px 12px 10px;
+  background: var(--v-card);
+  border-top: 5px solid var(--v-tone);
+  border-radius: 4px;
+}
+.vs-card.is-active { display: block; }
+.vs-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "kw badge";
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+}
+.vs-name {
+  grid-area: name;
+  display: none;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--v-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vs-badge {
+  grid-area: badge;
+  justify-self: end;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--v-tone-soft);
+  color: var(--v-tone);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.vs-kw {
+  grid-area: kw;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(20px, 3.2vw, 25px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  color: var(--v-tone);
+  overflow-wrap: anywhere;
+}
+.vs-pts {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.vs-pt {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: start;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: var(--v-ink);
+}
+.vs-num {
+  display: block;
+  height: 17px;
+  line-height: 17px;
+  text-align: center;
+  border-radius: 3px;
+  background: var(--v-tone-soft);
+  color: var(--v-tone);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.vs-ptxt { min-width: 0; overflow-wrap: anywhere; }
+
+@media (min-width: 480px) {
+  .paper-board { padding: 18px 22px; }
+}
+@media (min-width: 520px) {
+  .vs-tabs { display: none; }
+  .vs-headline { margin: 6px 0 10px; }
+  .vs-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--v-n, 2), minmax(0, 1fr));
+    gap: 10px;
+  }
+  .vs-card, .vs-card.is-active {
+    display: block;
+    padding: 12px 14px;
+    min-height: 156px;
+  }
+  .vs-top {
+    grid-template-areas: "name badge" "kw kw";
+    row-gap: 4px;
+  }
+  .vs-name { display: block; }
+  .vs-pts { margin-top: 8px; gap: 5px; }
+  .is-n3 .vs-grid { gap: 8px; }
+  .is-n3 .vs-card, .is-n3 .vs-card.is-active { padding: 12px 11px; }
+}
+@media (min-width: 720px) {
+  .is-n2 .vs-pt, .is-n1 .vs-pt { font-size: 14px; }
+}
+
+/* ---------- motion (only while .is-anim) ---------- */
+@keyframes vsFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vsUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes vsWipe { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes vsHl { from { background-size: 0% 42%; } to { background-size: 100% 42%; } }
+@keyframes vsCard {
+  from { opacity: 0; transform: translate(calc(var(--v-cx, 0) * 16px), 10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vsPt { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes vsPop { from { transform: scale(.3); } 70% { transform: scale(1.12); } to { transform: scale(1); } }
+
+.paper-board.is-anim .vs-meta { animation: vsFade .3s ease-out both; }
+.paper-board.is-anim .vs-headline { animation: vsUp .4s var(--v-ease) both; }
+.paper-board.is-anim .vs-headline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--v-bg);
+  transform-origin: 100% 50%;
+  animation: vsWipe .55s cubic-bezier(.65, 0, .35, 1) .08s both;
+}
+.paper-board.is-anim .vs-hl {
+  animation: vsHl .5s var(--v-ease) both;
+  animation-delay: calc(320ms + var(--v-hi, 0) * 140ms);
+}
+.paper-board.is-anim .vs-tabs { animation: vsUp .35s var(--v-ease) .2s both; }
+.paper-board.is-anim .vs-card {
+  animation: vsCard .46s var(--v-ease) both;
+  animation-delay: calc(300ms + var(--v-ci, 0) * 120ms);
+}
+.paper-board.is-anim .vs-kw {
+  animation: vsUp .4s var(--v-ease) both;
+  animation-delay: calc(400ms + var(--v-ci, 0) * 120ms);
+}
+.paper-board.is-anim .vs-pt {
+  animation: vsPt .34s var(--v-ease) both;
+  animation-delay: calc(520ms + var(--v-ci, 0) * 120ms + var(--v-pj, 0) * 90ms);
+}
+.paper-board.is-anim .vs-num {
+  animation: vsPop .34s var(--v-ease) both;
+  animation-delay: calc(560ms + var(--v-ci, 0) * 120ms + var(--v-pj, 0) * 90ms);
+}
+@media (max-width: 519.98px) {
+  .paper-board.is-anim .vs-card { animation-name: vsUp; animation-delay: 280ms; }
+  .paper-board.is-anim .vs-kw { animation-delay: 360ms; }
+  .paper-board.is-anim .vs-pt { animation-delay: calc(440ms + var(--v-pj, 0) * 90ms); }
+  .paper-board.is-anim .vs-num { animation-delay: calc(480ms + var(--v-pj, 0) * 90ms); }
+}
+.vs-card.is-swap { animation: vsUp .28s var(--v-ease) both; }
+.vs-card.is-swap .vs-pt {
+  animation: vsPt .26s var(--v-ease) both;
+  animation-delay: calc(60ms + var(--v-pj, 0) * 50ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-board *, .paper-board *::before, .paper-board *::after { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<section class="paper-board" id="vs-board" aria-label="構造対比"></section>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "法人AIの権限設計",
+  "source": "導入方式比較モデル",
+  "headline": "独立型は{{primary:白紙に足す}}、統合型は{{secondary:全部から絞る}}",
+  "palette": "warm",
+  "motion": true,
+  "sides": [
+    {
+      "name": "独立サンドボックス型",
+      "keyword": "白紙スタート",
+      "badge": "現場完結",
+      "tone": "primary",
+      "points": [
+        "初期権限ゼロ（何も見えない）",
+        "共有フォルダに1回招待するだけ",
+        "情報漏えいリスクが極めて低い"
+      ]
+    },
+    {
+      "name": "全社権限継承型",
+      "keyword": "全権限から制限",
+      "badge": "情シス前提",
+      "tone": "secondary",
+      "points": [
+        "社員の全閲覧権限をそのまま継承",
+        "導入前に大元の権限掃除が必須",
+        "管理コストと統制設計が重厚"
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var board = document.getElementById("vs-board");
+  if (!board) return;
+
+  var data = {};
+  try {
+    var rawEl = document.getElementById("orca-data");
+    data = JSON.parse((rawEl && rawEl.textContent) || "{}") || {};
+  } catch (e) { data = {}; }
+
+  /* ---------- theme ---------- */
+  var theme = data._resolvedTheme || data.theme;
+  var themeMap = {
+    bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line",
+    tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft",
+    secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted"
+  };
+  if (theme && typeof theme === "object") {
+    Object.keys(themeMap).forEach(function (k) {
+      if (theme[k] != null && String(theme[k]).trim() !== "") {
+        board.style.setProperty(themeMap[k], String(theme[k]).trim());
+      }
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+
+  var HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+  function applyTone(node, tone, fallback) {
+    var t = String(tone == null ? "" : tone).trim();
+    if (HEX.test(t)) {
+      node.style.setProperty("--v-tone", t);
+      node.style.setProperty("--v-tone-soft", "color-mix(in srgb, " + t + " 14%, var(--v-card))");
+      return;
+    }
+    var k = t.toLowerCase();
+    var name = (k === "primary" || k === "blue") ? "primary"
+      : (k === "secondary" || k === "red") ? "secondary"
+      : (k === "neutral") ? "neutral" : fallback;
+    node.classList.add("vs-t-" + name);
+  }
+
+  function fillHeadline(node, str) {
+    var re = /\{\{(primary|secondary|blue|red):([\s\S]*?)\}\}/g;
+    var last = 0, m, hi = 0;
+    while ((m = re.exec(str)) !== null) {
+      if (m.index > last) node.appendChild(document.createTextNode(str.slice(last, m.index)));
+      var kind = (m[1] === "primary" || m[1] === "blue") ? "primary" : "secondary";
+      var s = el("span", "vs-hl vs-t-" + kind, m[2]);
+      s.style.setProperty("--v-hi", String(hi++));
+      node.appendChild(s);
+      last = re.lastIndex;
+    }
+    if (last < str.length) node.appendChild(document.createTextNode(str.slice(last)));
+  }
+
+  /* ---------- data normalize ---------- */
+  var sides = Array.isArray(data.sides) ? data.sides.filter(function (s) { return s && typeof s === "object"; }).slice(0, 3) : [];
+  var n = Math.max(1, sides.length);
+  board.classList.add("is-n" + n);
+  var fallbackTones = ["primary", "secondary", "neutral"];
+  var uid = "vs" + Math.random().toString(36).slice(2, 8);
+
+  /* ---------- meta ---------- */
+  var meta = el("div", "vs-meta");
+  if (data.tag) meta.appendChild(el("span", "vs-tag", data.tag));
+  var src = el("span", "vs-src");
+  if (data.source) {
+    src.appendChild(el("span", "vs-src-label", "出典｜"));
+    src.appendChild(document.createTextNode(String(data.source)));
+  }
+  meta.appendChild(src);
+  var replay = el("button", "vs-replay", "↻ 再生");
+  replay.type = "button";
+  replay.setAttribute("aria-label", "アニメーションを再生");
+  meta.appendChild(replay);
+  board.appendChild(meta);
+
+  /* ---------- headline ---------- */
+  var h = el("h2", "vs-headline");
+  fillHeadline(h, String(data.headline || ""));
+  board.appendChild(h);
+
+  /* ---------- tabs + cards ---------- */
+  var tabs = el("div", "vs-tabs");
+  tabs.setAttribute("role", "tablist");
+  tabs.setAttribute("aria-label", "比較対象を切り替え");
+  var grid = el("div", "vs-grid");
+  grid.style.setProperty("--v-n", String(n));
+
+  var tabEls = [], cardEls = [];
+  var cxMap = n === 3 ? [-1, 0, 1] : n === 2 ? [-1, 1] : [0];
+
+  sides.forEach(function (side, i) {
+    var fb = fallbackTones[i] || "neutral";
+    var name = String(side.name || ("案" + (i + 1)));
+
+    var tab = el("button", "vs-tab", side.short || side.label || name);
+    tab.type = "button";
+    tab.id = uid + "-tab-" + i;
+    tab.title = name;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", uid + "-panel-" + i);
+    applyTone(tab, side.tone, fb);
+    tabs.appendChild(tab);
+    tabEls.push(tab);
+
+    var card = el("article", "vs-card");
+    card.id = uid + "-panel-" + i;
+    card.setAttribute("role", "tabpanel");
+    card.setAttribute("aria-labelledby", tab.id);
+    card.style.setProperty("--v-ci", String(i));
+    card.style.setProperty("--v-cx", String(cxMap[i] || 0));
+    applyTone(card, side.tone, fb);
+
+    var top = el("div", "vs-top");
+    top.appendChild(el("div", "vs-name", name));
+    if (side.badge) top.appendChild(el("span", "vs-badge", side.badge));
+    top.appendChild(el("h3", "vs-kw", side.keyword || ""));
+    card.appendChild(top);
+
+    var pts = Array.isArray(side.points) ? side.points.slice(0, 4) : [];
+    var ol = el("ol", "vs-pts");
+    pts.forEach(function (p, j) {
+      var li = el("li", "vs-pt");
+      li.style.setProperty("--v-pj", String(j));
+      var num = el("span", "vs-num", j + 1);
+      num.setAttribute("aria-hidden", "true");
+      li.appendChild(num);
+      li.appendChild(el("span", "vs-ptxt", p));
+      ol.appendChild(li);
+    });
+    card.appendChild(ol);
+    grid.appendChild(card);
+    cardEls.push(card);
+  });
+
+  board.appendChild(tabs);
+  board.appendChild(grid);
+
+  /* ---------- motion ---------- */
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var canAnim = data.motion !== false && !reduce;
+  var animTimer = null, played = false;
+
+  function stopIntro() {
+    if (animTimer) { clearTimeout(animTimer); animTimer = null; }
+    board.classList.remove("is-anim");
+  }
+  function play() {
+    if (!canAnim) return;
+    played = true;
+    stopIntro();
+    cardEls.forEach(function (c) { c.classList.remove("is-swap"); });
+    void board.offsetWidth;
+    board.classList.add("is-anim");
+    animTimer = setTimeout(function () {
+      board.classList.remove("is-anim");
+      animTimer = null;
+    }, 1500);
+  }
+  function playOnce() { if (!played) play(); }
+
+  /* ---------- tab selection ---------- */
+  var active = 0, swapTimer = null;
+  function select(idx, animate) {
+    if (idx < 0 || idx >= cardEls.length) return;
+    active = idx;
+    tabEls.forEach(function (t, i) {
+      var on = i === idx;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+    });
+    cardEls.forEach(function (c, i) {
+      c.classList.toggle("is-active", i === idx);
+      c.classList.remove("is-swap");
+    });
+    if (animate && canAnim) {
+      stopIntro();
+      var c = cardEls[idx];
+      void c.offsetWidth;
+      c.classList.add("is-swap");
+      if (swapTimer) clearTimeout(swapTimer);
+      swapTimer = setTimeout(function () { c.classList.remove("is-swap"); }, 500);
+    }
+  }
+  tabEls.forEach(function (t, i) {
+    t.addEventListener("click", function () { if (i !== active) select(i, true); });
+    t.addEventListener("keydown", function (e) {
+      var k = e.key, next = -1, len = tabEls.length;
+      if (k === "ArrowRight") next = (active + 1) % len;
+      else if (k === "ArrowLeft") next = (active - 1 + len) % len;
+      else if (k === "Home") next = 0;
+      else if (k === "End") next = len - 1;
+      if (next >= 0) {
+        e.preventDefault();
+        select(next, true);
+        tabEls[next].focus();
+      }
+    });
+  });
+  select(0, false);
+
+  replay.addEventListener("click", function () { play(); });
+
+  /* ---------- autoplay triggers ---------- */
+  if (canAnim) {
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) {
+          playOnce();
+          io.disconnect();
+        }
+      }, { threshold: 0.01 });
+      io.observe(board);
+    }
+    var r = board.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (r.width > 0 && r.bottom > 0 && r.top < vh) playOnce();
+    setTimeout(playOnce, 900);
+  }
+})();
+</script>
+</body>
+</html>

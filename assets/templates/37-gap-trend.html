@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>37-gap-trend</title>
+<style>
+  html, body { margin: 0; padding: 0; background: var(--background, #ffffff); color: var(--foreground, #171717); }
+  body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif); font-size: 14px; }
+  .paper-board, .paper-board * { box-sizing: border-box; }
+  .paper-board {
+    --v-bg: #F6F5F0; --v-card: #FFFFFF; --v-ink: #11151E; --v-sub: #525968; --v-line: #DCD9CE; --v-tag-bg: #E7E4DA;
+    --v-primary: #1D4ED8; --v-primary-soft: #E8F0FE; --v-secondary: #C81E1E; --v-secondary-soft: #FDECEC;
+    --v-track: #E4E1D6; --v-muted: #989EAC;
+    --v-s0: var(--v-primary); --v-s0-soft: var(--v-primary-soft);
+    --v-s1: var(--v-secondary); --v-s1-soft: var(--v-secondary-soft);
+    position: relative;
+    padding: 16px;
+    background: var(--v-bg);
+    color: var(--v-ink);
+    border-radius: var(--radius, 12px);
+    border: 1px solid rgba(17, 21, 30, 0.12);
+    overflow: hidden;
+    font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+    font-size: 14px;
+    min-width: 0;
+  }
+  @media (min-width: 480px) { .paper-board { padding: 18px 20px; } }
+
+  .v-adapt .v-sm { display: inline; }
+  .v-adapt .v-md, .v-adapt .v-lg { display: none; }
+  @media (min-width: 480px) and (max-width: 679px) {
+    .v-adapt .v-md { display: inline; }
+    .v-adapt .v-sm, .v-adapt .v-lg { display: none; }
+  }
+  @media (min-width: 680px) {
+    .v-adapt .v-lg { display: inline; }
+    .v-adapt .v-sm, .v-adapt .v-md { display: none; }
+  }
+
+  /* meta */
+  .v-meta { display: flex; align-items: center; gap: 8px; height: 26px; margin-bottom: 4px; min-width: 0; overflow: hidden; }
+  .v-tag { flex: 0 0 auto; height: 24px; line-height: 24px; padding: 0 9px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-replay { flex: 0 0 auto; height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--v-line); background: var(--v-card); color: var(--v-sub); font-size: 13px; font-family: inherit; line-height: 22px; cursor: pointer; white-space: nowrap; }
+  .v-replay:hover { color: var(--v-ink); border-color: var(--v-muted); }
+
+  /* headline */
+  .v-headline {
+    margin: 0 0 4px; padding-bottom: 4px; border-bottom: 1px solid var(--v-line);
+    font-size: clamp(16px, 3.8vw, 21px); line-height: 1.24; font-weight: 800; letter-spacing: 0.01em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0;
+  }
+  .v-hl { padding: 0 1px; border-radius: 3px; }
+  .v-hl-p { color: var(--v-primary); background: linear-gradient(transparent 62%, var(--v-primary-soft) 62%); }
+  .v-hl-s { color: var(--v-secondary); background: linear-gradient(transparent 62%, var(--v-secondary-soft) 62%); }
+
+  /* strip */
+  .v-strip { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 24px; margin-bottom: 4px; min-width: 0; }
+  .v-legend { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; flex: 1 1 auto; }
+  .v-lg-pill { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--v-card); border: 1px solid var(--v-line); font-size: 13px; color: var(--v-ink); white-space: nowrap; min-width: 0; flex: 0 1 auto; overflow: hidden; }
+  .v-sw { flex: 0 0 auto; display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
+  .v-sw-a { background: var(--v-s0); }
+  .v-sw-b { background: repeating-linear-gradient(90deg, var(--v-s1) 0 5px, transparent 5px 8px); }
+  .v-spread { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--v-tag-bg); color: var(--v-ink); }
+  .v-spread b { font-size: 14px; font-weight: 800; }
+  .v-spread.is-a { background: var(--v-s0-soft); }
+  .v-spread.is-a b { color: var(--v-s0); }
+  .v-spread.is-b { background: var(--v-s1-soft); }
+  .v-spread.is-b b { color: var(--v-s1); }
+
+  /* plot */
+  .v-plot { position: relative; height: 112px; background: var(--v-card); border: 1px solid var(--v-line); border-radius: 8px; overflow: hidden; min-width: 0; }
+  @media (min-width: 480px) { .v-plot { height: 130px; } }
+  .v-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+  .v-svg * { vector-effect: non-scaling-stroke; }
+  .v-grid line { stroke: var(--v-track); stroke-width: 1; }
+  .v-gap-a { fill: var(--v-s0-soft); stroke: var(--v-s0-soft); stroke-width: 0.6; }
+  .v-gap-b { fill: var(--v-s1-soft); stroke: var(--v-s1-soft); stroke-width: 0.6; }
+  .v-line-a { fill: none; stroke: var(--v-s0); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+  .v-line-b { fill: none; stroke: var(--v-s1); stroke-width: 2.5; stroke-dasharray: 7 5; stroke-linejoin: round; stroke-linecap: round; }
+  .v-xline { stroke: var(--v-muted); stroke-width: 1.5; stroke-dasharray: 2 3; }
+  .v-selband { position: absolute; top: 0; bottom: 0; width: 13%; transform: translateX(-50%); background: rgba(17, 21, 30, 0.045); pointer-events: none; }
+  .v-xbadge { position: absolute; top: 3px; transform: translateX(-50%); font-size: 13px; line-height: 17px; font-weight: 700; color: var(--v-sub); background: var(--v-card); padding: 0 4px; border-radius: 4px; border: 1px dashed var(--v-muted); white-space: nowrap; z-index: 1; }
+  .v-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; z-index: 2; pointer-events: none; }
+  .v-dot-a { background: var(--v-s0); box-shadow: 0 0 0 2px var(--v-card); }
+  .v-dot-b { background: var(--v-card); border: 2px solid var(--v-s1); }
+  .v-dot.is-sel { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+  .v-val { position: absolute; font-size: 13px; line-height: 16px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; padding: 0 3px; border-radius: 4px; background: rgba(255, 255, 255, 0.86); z-index: 3; pointer-events: none; }
+  .v-val-a { color: var(--v-s0); }
+  .v-val-b { color: var(--v-s1); }
+  .v-val.up { transform: translate(-50%, calc(-100% - 6px)); }
+  .v-val.dn { transform: translate(-50%, 6px); }
+  @media (max-width: 539px) {
+    .v-val { display: none; }
+    .v-val.is-key, .v-val.is-sel { display: block; }
+  }
+  .v-hit { position: absolute; top: 0; bottom: 0; transform: translateX(-50%); background: transparent; border: 0; padding: 0; margin: 0; cursor: pointer; z-index: 4; font-size: 13px; }
+  .v-hit:focus-visible { outline: 2px solid var(--v-muted); outline-offset: -2px; }
+
+  /* axis */
+  .v-axis { position: relative; height: 18px; margin-top: 2px; overflow: hidden; min-width: 0; }
+  .v-tick { position: absolute; top: 0; transform: translateX(-50%); height: 18px; line-height: 18px; padding: 0 3px; margin: 0; border: 0; background: none; color: var(--v-sub); font-family: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; border-radius: 4px; }
+  .v-tick.is-sel { color: var(--v-ink); font-weight: 800; }
+
+  /* note row */
+  .v-note { display: flex; align-items: center; gap: 8px; height: 22px; margin-top: 3px; min-width: 0; }
+  .v-cross { flex: 0 1 auto; min-width: 0; height: 22px; line-height: 22px; padding: 0 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-readout { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 13px; line-height: 22px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .v-readout .v-rd-p { color: var(--v-ink); font-weight: 800; }
+  .v-readout .v-rd-a { color: var(--v-s0); font-weight: 800; }
+  .v-readout .v-rd-b { color: var(--v-s1); font-weight: 800; }
+  .v-readout .v-rd-g { color: var(--v-ink); font-weight: 800; }
+  @media (max-width: 479px) { .v-readout .v-rd-name { display: none; } }
+
+  /* motion */
+  @keyframes v-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes v-pop { from { opacity: 0; scale: 0.55; } to { opacity: 1; scale: 1; } }
+  @keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
+  .paper-board.is-play .v-data { animation: v-wipe 1100ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .paper-board.is-play .v-dot { animation: v-pop 360ms ease-out both; animation-delay: calc(var(--v-i, 0) * 240ms + 100ms); }
+  .paper-board.is-play .v-val { animation: v-fade 420ms ease-out 1150ms both; }
+  .paper-board.is-play .v-xbadge { animation: v-fade 420ms ease-out 900ms both; }
+  .paper-board.is-play .v-spread { animation: v-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) 1250ms both; }
+  @media (prefers-reduced-motion: reduce) {
+    .paper-board.is-play .v-data, .paper-board.is-play .v-dot, .paper-board.is-play .v-val,
+    .paper-board.is-play .v-xbadge, .paper-board.is-play .v-spread { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="paper-board" id="board">
+  <div class="v-meta">
+    <span class="v-tag" id="vTag"></span>
+    <span class="v-source" id="vSource"></span>
+    <button type="button" class="v-replay" id="vReplay" aria-label="アニメーションを再生">↻ 再生</button>
+  </div>
+  <h2 class="v-headline" id="vHeadline"></h2>
+  <div class="v-strip">
+    <div class="v-legend" id="vLegend"></div>
+    <div class="v-spread" id="vSpread"></div>
+  </div>
+  <div class="v-plot" id="vPlot"></div>
+  <div class="v-axis" id="vAxis"></div>
+  <div class="v-note">
+    <span class="v-cross" id="vCross"></span>
+    <span class="v-readout" id="vReadout" aria-live="polite"></span>
+  </div>
+</div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "2系列ギャップ推移",
+  "source": "SaaS損益成長バランス",
+  "headline": "Q3で{{primary:売上伸び}}が{{secondary:費用伸び}}を逆転し差は+14ptへ拡大",
+  "palette": "warm",
+  "motion": true,
+  "unit": "%",
+  "gapUnit": "pt",
+  "periods": [
+    {
+      "text": "25年Q1",
+      "medium": "'25 Q1",
+      "short": "Q1"
+    },
+    {
+      "text": "25年Q2",
+      "medium": "'25 Q2",
+      "short": "Q2"
+    },
+    {
+      "text": "25年Q3",
+      "medium": "'25 Q3",
+      "short": "Q3"
+    },
+    {
+      "text": "25年Q4",
+      "medium": "'25 Q4",
+      "short": "Q4"
+    },
+    {
+      "text": "26年Q1",
+      "medium": "'26 Q1",
+      "short": "'26Q1"
+    }
+  ],
+  "series": [
+    {
+      "name": {
+        "text": "売上成長率",
+        "medium": "売上増",
+        "short": "売上"
+      },
+      "values": [
+        12,
+        16,
+        21,
+        25,
+        28
+      ],
+      "tone": "primary"
+    },
+    {
+      "name": {
+        "text": "費用成長率",
+        "medium": "費用増",
+        "short": "費用"
+      },
+      "values": [
+        22,
+        20,
+        18,
+        16,
+        14
+      ],
+      "tone": "secondary"
+    }
+  ],
+  "crossNote": {
+    "text": "Q3で逆転（参考補間）",
+    "medium": "Q3で逆転",
+    "short": "Q3逆転"
+  }
+}
+</script>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var board = document.getElementById("board");
+  var data = {};
+  try { data = JSON.parse(document.getElementById("orca-data").textContent || "{}") || {}; } catch (e) { data = {}; }
+
+  var PALETTES = {
+    warm: { bg: "#F7F3EC", card: "#FFFFFF", ink: "#1F1A14", sub: "#5E5446", line: "#E2D8C8", tagBg: "#EDE4D6",
+            primary: "#B45309", primarySoft: "#FDF0D5", secondary: "#BE123C", secondarySoft: "#FDE4EA",
+            track: "#EAE1D2", muted: "#A39A8C" }
+  };
+  var THEME_KEYS = { bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line", tagBg: "--v-tag-bg",
+    primary: "--v-primary", primarySoft: "--v-primary-soft", secondary: "--v-secondary", secondarySoft: "--v-secondary-soft",
+    track: "--v-track", muted: "--v-muted" };
+
+  function applyTheme(t) {
+    if (!t || typeof t !== "object") return;
+    Object.keys(THEME_KEYS).forEach(function (k) {
+      if (typeof t[k] === "string" && t[k].trim()) board.style.setProperty(THEME_KEYS[k], t[k].trim());
+    });
+  }
+  var theme = data._resolvedTheme || data.theme;
+  if (theme && typeof theme === "object") applyTheme(theme);
+  else if (typeof data.palette === "string" && PALETTES[data.palette]) applyTheme(PALETTES[data.palette]);
+
+  function isHex(s) { return typeof s === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s.trim()); }
+  function hexToRgba(hex, a) {
+    var h = hex.trim().slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  function applyTone(tone, fallback) {
+    var t = typeof tone === "string" ? tone.trim() : "";
+    if (t === "primary" || t === "blue") return { c: "var(--v-primary)", soft: "var(--v-primary-soft)" };
+    if (t === "secondary" || t === "red") return { c: "var(--v-secondary)", soft: "var(--v-secondary-soft)" };
+    if (t === "neutral") return { c: "var(--v-sub)", soft: "var(--v-tag-bg)" };
+    if (isHex(t)) return { c: t, soft: hexToRgba(t, 0.16) };
+    return fallback === "b" ? { c: "var(--v-secondary)", soft: "var(--v-secondary-soft)" } : { c: "var(--v-primary)", soft: "var(--v-primary-soft)" };
+  }
+
+  function stripParen(s) { return String(s).replace(/[（(][^）)]*[）)]/g, "").replace(/\s+/g, " ").trim(); }
+  function trunc(s, n) {
+    var a = Array.from(String(s));
+    if (!n || a.length <= n) return String(s);
+    return a.slice(0, Math.max(1, n - 1)).join("") + "…";
+  }
+  function makeAdaptiveText(val, maxSm, maxMd) {
+    var text = "", medium, short;
+    if (val && typeof val === "object") { text = String(val.text != null ? val.text : ""); medium = val.medium; short = val.short; }
+    else text = val == null ? "" : String(val);
+    var base = stripParen(text) || text;
+    if (medium == null || medium === "") medium = trunc(base, maxMd || 14);
+    if (short == null || short === "") short = trunc(stripParen(String(medium)) || base, maxSm || 8);
+    var w = document.createElement("span");
+    w.className = "v-adapt";
+    [["v-sm", short], ["v-md", medium], ["v-lg", text]].forEach(function (p) {
+      var s = document.createElement("span"); s.className = p[0]; s.textContent = String(p[1]); w.appendChild(s);
+    });
+    return w;
+  }
+  function renderHeadline(el, str) {
+    str = String(str || "");
+    var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) el.appendChild(document.createTextNode(str.slice(last, m.index)));
+      var s = document.createElement("span");
+      s.className = (m[1] === "primary" || m[1] === "blue") ? "v-hl v-hl-p" : "v-hl v-hl-s";
+      s.textContent = m[2];
+      el.appendChild(s);
+      last = re.lastIndex;
+    }
+    if (last < str.length) el.appendChild(document.createTextNode(str.slice(last)));
+  }
+  function fmt(v) { var r = Math.round(v * 10) / 10; return String(r); }
+  function fmtGap(d, u) { var r = Math.round(d * 10) / 10; return (r > 0 ? "+" : r < 0 ? "−" : "±") + Math.abs(r) + u; }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function sv(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  /* ---------- data ---------- */
+  var unit = typeof data.unit === "string" ? data.unit : "";
+  var gapUnit = typeof data.gapUnit === "string" ? data.gapUnit : "pt";
+  var periods = Array.isArray(data.periods) ? data.periods : [];
+  var series = Array.isArray(data.series) ? data.series : [];
+  var sA = series[0] || { name: "系列A", values: [] };
+  var sB = series[1] || { name: "系列B", values: [] };
+  var n = Math.max(periods.length, 1);
+  function vals(s) {
+    var arr = Array.isArray(s.values) ? s.values : [], out = [], prev = 0;
+    for (var i = 0; i < n; i++) { var v = Number(arr[i]); if (!isFinite(v)) v = prev; out.push(v); prev = v; }
+    return out;
+  }
+  var A = vals(sA), B = vals(sB);
+  var tA = applyTone(sA.tone, "a"), tB = applyTone(sB.tone, "b");
+  board.style.setProperty("--v-s0", tA.c); board.style.setProperty("--v-s0-soft", tA.soft);
+  board.style.setProperty("--v-s1", tB.c); board.style.setProperty("--v-s1-soft", tB.soft);
+
+  var all = A.concat(B), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+  if (!isFinite(lo) || !isFinite(hi)) { lo = 0; hi = 1; }
+  if (hi === lo) { hi += 1; lo -= 1; }
+  var Y_TOP = 24, Y_BOT = 78;
+  function xP(i) { return n === 1 ? 50 : 7 + i * 86 / (n - 1); }
+  function yP(v) { return Y_BOT - (v - lo) / (hi - lo) * (Y_BOT - Y_TOP); }
+  var spacing = n === 1 ? 60 : 86 / (n - 1);
+
+  /* ---------- header ---------- */
+  document.getElementById("vTag").textContent = String(data.tag || "");
+  document.getElementById("vSource").textContent = String(data.source || "");
+  renderHeadline(document.getElementById("vHeadline"), data.headline);
+
+  var legend = document.getElementById("vLegend");
+  [[sA, "v-sw v-sw-a", "実線"], [sB, "v-sw v-sw-b", "破線"]].forEach(function (p) {
+    var pill = el("span", "v-lg-pill");
+    pill.appendChild(el("span", p[1]));
+    var nm = p[0].name, label;
+    if (nm && typeof nm === "object") {
+      label = { text: p[2] + " " + (nm.text || ""), medium: p[2] + " " + (nm.medium || stripParen(nm.text || "")), short: nm.short || trunc(stripParen(nm.text || ""), 4) };
+    } else {
+      var t = String(nm || "");
+      label = { text: p[2] + " " + t, medium: p[2] + " " + trunc(stripParen(t), 6), short: trunc(stripParen(t), 4) };
+    }
+    pill.appendChild(makeAdaptiveText(label, 5, 10));
+    legend.appendChild(pill);
+  });
+
+  var lastGap = A[n - 1] - B[n - 1];
+  var spread = document.getElementById("vSpread");
+  spread.classList.add(lastGap > 0 ? "is-a" : lastGap < 0 ? "is-b" : "is-n");
+  spread.appendChild(el("span", null, "直近差"));
+  spread.appendChild(el("b", null, fmtGap(lastGap, gapUnit)));
+
+  /* ---------- plot ---------- */
+  var plot = document.getElementById("vPlot");
+  var grid = sv("svg", { "class": "v-svg v-grid", viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
+  for (var g = 0; g < 5; g++) {
+    var gy = Y_TOP + g * (Y_BOT - Y_TOP) / 4;
+    grid.appendChild(sv("line", { x1: 0, x2: 100, y1: gy, y2: gy }));
+  }
+  plot.appendChild(grid);
+
+  var selBand = el("div", "v-selband");
+  plot.appendChild(selBand);
+
+  var dsvg = sv("svg", { "class": "v-svg v-data", viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
+  var gGap = sv("g", {}), gMark = sv("g", {});
+  dsvg.appendChild(gGap); dsvg.appendChild(gMark);
+  var crosses = [];
+  function poly(pts, sign) {
+    if (sign === 0) return;
+    gGap.appendChild(sv("polygon", { "class": sign > 0 ? "v-gap-a" : "v-gap-b", points: pts.map(function (p) { return p[0].toFixed(3) + "," + p[1].toFixed(3); }).join(" ") }));
+  }
+  for (var i = 0; i < n - 1; i++) {
+    var x0 = xP(i), x1 = xP(i + 1);
+    var a0 = yP(A[i]), a1 = yP(A[i + 1]), b0 = yP(B[i]), b1 = yP(B[i + 1]);
+    var d0 = A[i] - B[i], d1 = A[i + 1] - B[i + 1];
+    if (d0 * d1 < 0) {
+      var t = d0 / (d0 - d1), xs = x0 + t * (x1 - x0), ys = a0 + t * (a1 - a0);
+      poly([[x0, a0], [xs, ys], [x0, b0]], d0);
+      poly([[xs, ys], [x1, a1], [x1, b1]], d1);
+      crosses.push(xs);
+    } else {
+      poly([[x0, a0], [x1, a1], [x1, b1], [x0, b0]], (d0 + d1) > 0 ? 1 : (d0 + d1) < 0 ? -1 : 0);
+    }
+  }
+  crosses.forEach(function (xs) {
+    gMark.appendChild(sv("line", { "class": "v-xline", x1: xs, x2: xs, y1: 4, y2: 96 }));
+  });
+  function line(arr, cls) {
+    var pts = arr.map(function (v, i) { return xP(i).toFixed(3) + "," + yP(v).toFixed(3); }).join(" ");
+    if (n === 1) pts += " " + (xP(0) + 0.01).toFixed(3) + "," + yP(arr[0]).toFixed(3);
+    dsvg.appendChild(sv("polyline", { "class": cls, points: pts }));
+  }
+  line(B, "v-line-b");
+  line(A, "v-line-a");
+  plot.appendChild(dsvg);
+
+  crosses.forEach(function (xs) {
+    var b = el("span", "v-xbadge", "逆転");
+    b.style.left = xs + "%";
+    plot.appendChild(b);
+  });
+
+  var dots = [], valsEls = [], ticks = [], hits = [];
+  for (var k = 0; k < n; k++) {
+    (function (i) {
+      var aUp = A[i] >= B[i];
+      var key = (i === 0 || i === n - 1);
+      [["a", A[i], aUp], ["b", B[i], !aUp]].forEach(function (p) {
+        var d = el("span", "v-dot v-dot-" + p[0]);
+        d.style.left = xP(i) + "%"; d.style.top = yP(p[1]) + "%";
+        d.style.setProperty("--v-i", String(i));
+        d.setAttribute("data-i", String(i));
+        plot.appendChild(d); dots.push(d);
+        var v = el("span", "v-val v-val-" + p[0] + (p[2] ? " up" : " dn") + (key ? " is-key" : ""), fmt(p[1]) + unit);
+        v.style.left = xP(i) + "%"; v.style.top = yP(p[1]) + "%";
+        v.setAttribute("data-i", String(i));
+        plot.appendChild(v); valsEls.push(v);
+      });
+      var h = el("button", "v-hit");
+      h.type = "button";
+      h.style.left = xP(i) + "%"; h.style.width = spacing + "%";
+      var pl = periods[i] && typeof periods[i] === "object" ? periods[i].text : periods[i];
+      h.setAttribute("aria-label", String(pl || "") + " の値を表示");
+      h.addEventListener("click", function () { select(i); });
+      plot.appendChild(h); hits.push(h);
+    })(k);
+  }
+
+  /* ---------- axis ---------- */
+  var axis = document.getElementById("vAxis");
+  for (var j = 0; j < n; j++) {
+    (function (i) {
+      var b = el("button", "v-tick");
+      b.type = "button";
+      b.style.left = xP(i) + "%";
+      b.appendChild(makeAdaptiveText(periods[i] != null ? periods[i] : String(i + 1), 6, 8));
+      b.addEventListener("click", function () { select(i); });
+      axis.appendChild(b); ticks.push(b);
+    })(j);
+  }
+
+  /* ---------- note row ---------- */
+  var cross = document.getElementById("vCross");
+  var cn = data.crossNote;
+  if (cn && (typeof cn === "string" || typeof cn === "object")) cross.appendChild(makeAdaptiveText(cn, 7, 12));
+  else if (crosses.length) cross.textContent = "逆転 " + crosses.length + "回";
+  else cross.style.display = "none";
+
+  function nameShort(s) {
+    var nm = s.name;
+    if (nm && typeof nm === "object") return String(nm.short || trunc(stripParen(nm.text || ""), 4));
+    return trunc(stripParen(String(nm || "")), 4);
+  }
+  var readout = document.getElementById("vReadout");
+  function renderReadout(i) {
+    readout.textContent = "";
+    var p = makeAdaptiveText(periods[i] != null ? periods[i] : String(i + 1), 6, 8);
+    p.classList.add("v-rd-p");
+    readout.appendChild(p);
+    readout.appendChild(document.createTextNode(" "));
+    readout.appendChild(el("span", "v-rd-name", nameShort(sA)));
+    readout.appendChild(el("span", "v-rd-a", fmt(A[i]) + unit));
+    readout.appendChild(document.createTextNode(" / "));
+    readout.appendChild(el("span", "v-rd-name", nameShort(sB)));
+    readout.appendChild(el("span", "v-rd-b", fmt(B[i]) + unit));
+    readout.appendChild(document.createTextNode(" 差"));
+    readout.appendChild(el("span", "v-rd-g", fmtGap(A[i] - B[i], gapUnit)));
+  }
+
+  function select(i) {
+    selBand.style.left = xP(i) + "%";
+    selBand.style.width = Math.min(spacing * 0.62, 16) + "%";
+    valsEls.forEach(function (v) { v.classList.toggle("is-sel", v.getAttribute("data-i") === String(i)); });
+    dots.forEach(function (d) { d.classList.toggle("is-sel", d.getAttribute("data-i") === String(i)); });
+    ticks.forEach(function (t, k) { t.classList.toggle("is-sel", k === i); t.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+    renderReadout(i);
+  }
+  select(n - 1);
+
+  /* ---------- motion ---------- */
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { reduce = false; }
+  var motion = data.motion !== false && !reduce;
+  var replay = document.getElementById("vReplay");
+  function play() {
+    if (reduce) return;
+    board.classList.remove("is-play");
+    void board.offsetWidth;
+    board.classList.add("is-play");
+  }
+  replay.addEventListener("click", play);
+  if (data.motion === false) replay.style.display = "none";
+
+  if (motion) {
+    var played = false;
+    var once = function () { if (!played) { played = true; play(); } };
+    if ("IntersectionObserver" in window) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { once(); io.disconnect(); } });
+        }, { threshold: 0.25 });
+        io.observe(board);
+      } catch (e) { setTimeout(once, 60); }
+    } else {
+      setTimeout(once, 60);
+    }
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>38-target-pace 目標進捗・達成ペース ブレットバー</title>
+<style>
+html, body { margin: 0; padding: 0; background: var(--background, #ffffff); color: var(--foreground, #171717); }
+body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif); }
+
+.paper-board {
+  --v-bg: #F6F5F0; --v-card: #FFFFFF; --v-ink: #11151E; --v-sub: #525968; --v-line: #DCD9CE; --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8; --v-primary-soft: #E8F0FE; --v-secondary: #C81E1E; --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6; --v-muted: #989EAC;
+  --v-tone: var(--v-primary); --v-tone-soft: var(--v-primary-soft); --v-i: 0;
+  box-sizing: border-box;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 13px;
+  padding: 16px;
+  border-radius: var(--radius, 12px);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  overflow: hidden;
+  min-width: 0;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+@media (min-width: 480px) { .paper-board { padding: 18px 20px; } }
+
+.v-adapt .v-sm { display: inline; }
+.v-adapt .v-md, .v-adapt .v-lg { display: none; }
+@media (min-width: 480px) and (max-width: 679px) { .v-adapt .v-md { display: inline; } .v-adapt .v-sm, .v-adapt .v-lg { display: none; } }
+@media (min-width: 680px) { .v-adapt .v-lg { display: inline; } .v-adapt .v-sm, .v-adapt .v-md { display: none; } }
+
+.v-meta { display: flex; align-items: center; gap: 8px; height: 26px; margin-bottom: 4px; min-width: 0; }
+.v-tag { flex: 0 0 auto; font-size: 13px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-weight: 700; white-space: nowrap; }
+.v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 20px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-replay { flex: 0 0 auto; font-family: inherit; font-size: 13px; line-height: 20px; padding: 0 9px; border: 1px solid var(--v-line); background: var(--v-card); color: var(--v-sub); border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.v-replay:hover { color: var(--v-ink); border-color: var(--v-muted); }
+.v-replay.is-off { visibility: hidden; }
+
+.v-headline { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--v-line); font-size: clamp(16px, 3.8vw, 21px); line-height: 1.24; font-weight: 800; letter-spacing: 0.01em; color: var(--v-ink); overflow-wrap: anywhere; }
+.v-hl-primary { color: var(--v-primary); background: linear-gradient(transparent 64%, var(--v-primary-soft) 64%); }
+.v-hl-secondary { color: var(--v-secondary); background: linear-gradient(transparent 64%, var(--v-secondary-soft) 64%); }
+
+.v-rows { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.v-row { min-width: 0; padding: 2px 8px; border: 1px solid transparent; border-radius: calc(var(--radius, 12px) - 4px); cursor: pointer; outline: none; }
+.v-row.is-hl { background: var(--v-card); border-color: var(--v-line); box-shadow: 0 1px 2px rgba(17, 21, 30, 0.05), 0 3px 10px rgba(17, 21, 30, 0.06); }
+.v-row.is-active { outline: 2px solid var(--v-tone); outline-offset: -1px; }
+.v-row:focus-visible { outline: 2px solid var(--v-ink); outline-offset: -1px; }
+
+.v-top { display: flex; align-items: center; gap: 6px; height: 18px; margin-bottom: 3px; min-width: 0; }
+.v-name { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-note-inline { display: none; flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 8px; border-left: 1px solid var(--v-line); }
+.v-vals { flex: 0 0 auto; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v-pct { flex: 0 0 auto; min-width: 2.9em; text-align: right; font-size: 16px; line-height: 18px; font-weight: 800; color: var(--v-tone); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v-pill { flex: 0 0 auto; font-size: 13px; line-height: 16px; padding: 0 7px; border-radius: 999px; background: var(--v-tone-soft); color: var(--v-tone); font-weight: 700; white-space: nowrap;
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.95s + var(--v-i) * 120ms), opacity 0.25s ease calc(0.95s + var(--v-i) * 120ms); }
+
+.v-bar { position: relative; height: 18px; min-width: 0; }
+.v-clip { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 4px; overflow: hidden; background: var(--v-track); }
+.v-band { position: absolute; top: 0; bottom: 0; }
+.v-band.b0 { background: rgba(17, 21, 30, 0.09); }
+.v-band.b1 { background: rgba(17, 21, 30, 0.045); }
+.v-fill { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 0 3px 3px 0; background: var(--v-tone);
+  transition: width 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--v-i) * 120ms); }
+.v-pace { position: absolute; top: -3px; bottom: -3px; width: 0; margin-left: -1px; border-left: 2px dashed var(--v-ink); opacity: 0.85;
+  transition: opacity 0.45s ease calc(0.45s + var(--v-i) * 120ms); }
+.v-target { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; background: var(--v-ink); border-radius: 2px;
+  transition: opacity 0.45s ease calc(0.5s + var(--v-i) * 120ms); }
+.v-fc { position: absolute; top: 50%; width: 11px; height: 14px; margin-left: -5.5px; margin-top: -7px; border: 2px solid var(--v-tone); border-radius: 999px; background: rgba(255, 255, 255, 0.9);
+  transition: opacity 0.45s ease calc(0.7s + var(--v-i) * 120ms); }
+
+.v-notebar { display: flex; align-items: center; gap: 6px; height: 24px; margin-top: 6px; padding: 0 8px; border-radius: 6px; background: var(--v-card); border: 1px solid var(--v-line); min-width: 0; overflow: hidden; }
+.v-nb-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--v-tone); }
+.v-nb-name { flex: 0 0 auto; font-size: 13px; line-height: 18px; font-weight: 700; white-space: nowrap; }
+.v-nb-text { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-nb-fc { flex: 0 0 auto; font-size: 13px; line-height: 18px; color: var(--v-tone); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.v-legend { display: none; align-items: center; gap: 14px; height: 20px; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; overflow: hidden; min-width: 0; }
+.v-lg-item { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; }
+.v-sw-pace { width: 0; height: 14px; border-left: 2px dashed var(--v-ink); }
+.v-sw-target { width: 3px; height: 14px; background: var(--v-ink); border-radius: 2px; }
+.v-sw-fc { width: 11px; height: 14px; border: 2px solid var(--v-primary); border-radius: 999px; background: var(--v-card); }
+.v-sw-fill { width: 16px; height: 9px; border-radius: 2px; background: var(--v-primary); }
+.v-sw-band { width: 22px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, rgba(17,21,30,0.2) 0 34%, rgba(17,21,30,0.12) 34% 67%, rgba(17,21,30,0.06) 67%); }
+
+/* fold / PC with 2–3 rows: inline notes + legend */
+@media (min-width: 480px) {
+  .paper-board:not(.is-dense) .v-row { padding: 4px 10px; }
+  .paper-board:not(.is-dense) .v-top { height: 20px; margin-bottom: 4px; }
+  .paper-board:not(.is-dense) .v-name { flex: 0 1 auto; max-width: 11em; }
+  .paper-board:not(.is-dense) .v-note-inline { display: block; }
+  .paper-board:not(.is-dense) .v-notebar { display: none; }
+  .paper-board:not(.is-dense) .v-legend { display: flex; }
+  .paper-board:not(.is-dense) .v-row.is-active { outline-color: transparent; }
+}
+
+/* 4 rows: compact rows + bottom note bar */
+.paper-board.is-dense .v-rows { gap: 3px; }
+.paper-board.is-dense .v-row { padding: 0 8px; }
+.paper-board.is-dense .v-top { height: 17px; margin-bottom: 2px; }
+.paper-board.is-dense .v-pct { line-height: 17px; }
+.paper-board.is-dense .v-bar { height: 14px; }
+.paper-board.is-dense .v-fill { top: 3px; bottom: 3px; }
+.paper-board.is-dense .v-fc { height: 12px; margin-top: -6px; }
+
+/* motion states */
+.paper-board.v-pre * { transition: none !important; }
+.paper-board.v-pre .v-fill { width: 0 !important; }
+.paper-board.v-pre .v-pace, .paper-board.v-pre .v-target, .paper-board.v-pre .v-fc { opacity: 0; }
+.paper-board.v-pre .v-pill { transform: scale(0.55); opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board">
+  <div class="v-meta">
+    <span class="v-tag" id="v-tag"></span>
+    <span class="v-source" id="v-source"></span>
+    <button type="button" class="v-replay" id="v-replay" aria-label="アニメーションを再生">↻ 再生</button>
+  </div>
+  <h2 class="v-headline" id="v-headline"></h2>
+  <div class="v-rows" id="v-rows" role="list"></div>
+  <div class="v-notebar" id="v-notebar" aria-live="polite">
+    <span class="v-nb-dot"></span>
+    <span class="v-nb-name" id="v-nb-name"></span>
+    <span class="v-nb-text" id="v-nb-text"></span>
+    <span class="v-nb-fc" id="v-nb-fc"></span>
+  </div>
+  <div class="v-legend" id="v-legend"></div>
+</div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "業績進捗ブレット",
+  "source": "2026年 2Q累計実績（標準ペース 50%）",
+  "headline": "利益進捗は{{primary:62%の大幅先行}}だが新規AI投資が{{secondary:38%へ遅れ}}",
+  "palette": "navy",
+  "motion": true,
+  "paceLabel": "2Q標準 50%",
+  "defaultPacePct": 50,
+  "items": [
+    {
+      "label": {
+        "text": "全社売上高",
+        "medium": "全社売上",
+        "short": "売上"
+      },
+      "actual": 54,
+      "target": 100,
+      "unit": "億円",
+      "pacePct": 50,
+      "forecastPct": 106,
+      "status": "ahead",
+      "note": {
+        "text": "既存SaaSの解約抑制で上振れ着地見込み",
+        "medium": "既存SaaS堅調で上振れ",
+        "short": "上振れペース"
+      }
+    },
+    {
+      "label": {
+        "text": "営業利益",
+        "medium": "営業利益",
+        "short": "利益"
+      },
+      "actual": 12.4,
+      "target": 20,
+      "unit": "億円",
+      "pacePct": 50,
+      "forecastPct": 115,
+      "status": "ahead",
+      "highlight": true,
+      "note": {
+        "text": "計画比+12pt先行、上方修正余地あり",
+        "medium": "計画比+12pt、上方修正余地",
+        "short": "+12pt大幅先行"
+      }
+    },
+    {
+      "label": {
+        "text": "新規AI事業ARR",
+        "medium": "新規AI ARR",
+        "short": "AI新規"
+      },
+      "actual": 3.8,
+      "target": 10,
+      "unit": "億円",
+      "pacePct": 50,
+      "forecastPct": 82,
+      "status": "behind",
+      "note": {
+        "text": "大型PoCの検収が3Qへ後ろ倒し",
+        "medium": "大型検収が3Qへずれ込み",
+        "short": "検収ずれ込み"
+      }
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var PALETTES = {
+    navy:  { bg: "#F6F5F0", card: "#FFFFFF", ink: "#11151E", sub: "#525968", line: "#DCD9CE", tagBg: "#E7E4DA", primary: "#1D4ED8", primarySoft: "#E8F0FE", secondary: "#C81E1E", secondarySoft: "#FDECEC", track: "#E4E1D6", muted: "#989EAC" },
+    teal:  { bg: "#F3F6F5", card: "#FFFFFF", ink: "#0F1A1A", sub: "#4B5B5A", line: "#D3DDDA", tagBg: "#E1EAE7", primary: "#0F766E", primarySoft: "#E0F2EF", secondary: "#C2410C", secondarySoft: "#FDEEE5", track: "#DFE7E4", muted: "#93A3A0" },
+    mono:  { bg: "#F5F5F4", card: "#FFFFFF", ink: "#141414", sub: "#555555", line: "#DADADA", tagBg: "#E6E6E4", primary: "#262626", primarySoft: "#ECECEC", secondary: "#B91C1C", secondarySoft: "#FBEAEA", track: "#E3E3E0", muted: "#999999" }
+  };
+  var THEME_KEYS = { bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line", tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft", secondary: "--v-secondary", secondarySoft: "--v-secondary-soft", track: "--v-track", muted: "--v-muted" };
+
+  var board = document.getElementById("v-board");
+  var data = {};
+  try { data = JSON.parse(document.getElementById("orca-data").textContent || "{}") || {}; } catch (e) { data = {}; }
+
+  /* ---------- helpers ---------- */
+  function chars(s) { return Array.from(String(s == null ? "" : s)); }
+  function trunc(s, max) {
+    var a = chars(s);
+    if (!max || a.length <= max) return a.join("");
+    return a.slice(0, Math.max(1, max - 1)).join("").replace(/[\s、,・\-]+$/, "") + "…";
+  }
+  function stripParen(s) {
+    var out = String(s == null ? "" : s).replace(/\s*[（(][^（）()]*[）)]\s*/g, " ").replace(/\s{2,}/g, " ").trim();
+    return out || String(s == null ? "" : s);
+  }
+  function makeAdaptiveText(val, maxSm, maxMd) {
+    maxSm = maxSm || 8; maxMd = maxMd || 16;
+    var text = "", medium = null, short = null;
+    if (val && typeof val === "object") {
+      text = String(val.text != null ? val.text : (val.medium != null ? val.medium : (val.short != null ? val.short : "")));
+      if (val.medium != null) medium = String(val.medium);
+      if (val.short != null) short = String(val.short);
+    } else {
+      text = String(val == null ? "" : val);
+    }
+    if (medium == null) medium = trunc(stripParen(text), maxMd);
+    if (short == null) short = trunc(stripParen(medium), maxSm);
+    var wrap = document.createElement("span");
+    wrap.className = "v-adapt";
+    wrap.title = text;
+    [["v-sm", short], ["v-md", medium], ["v-lg", text]].forEach(function (p) {
+      var s = document.createElement("span");
+      s.className = p[0];
+      s.textContent = p[1];
+      wrap.appendChild(s);
+    });
+    return wrap;
+  }
+  function hexSoft(hex) {
+    var h = hex.replace("#", "");
+    if (h.length === 3) h = h.split("").map(function (c) { return c + c; }).join("");
+    if (h.length === 8) h = h.slice(0, 6);
+    if (h.length !== 6) return "rgba(17,21,30,0.08)";
+    var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return "rgba(" + r + "," + g + "," + b + ",0.13)";
+  }
+  function applyTone(el, tone) {
+    var t = String(tone || "primary").trim();
+    var c, s;
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t)) { c = t; s = hexSoft(t); }
+    else if (t === "secondary" || t === "red") { c = "var(--v-secondary)"; s = "var(--v-secondary-soft)"; }
+    else if (t === "neutral") { c = "var(--v-ink)"; s = "var(--v-tag-bg)"; }
+    else { c = "var(--v-primary)"; s = "var(--v-primary-soft)"; }
+    el.style.setProperty("--v-tone", c);
+    el.style.setProperty("--v-tone-soft", s);
+  }
+  function renderHeadline(el, str) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var s = String(str || ""), re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) el.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var span = document.createElement("span");
+      span.className = (m[1] === "primary" || m[1] === "blue") ? "v-hl-primary" : "v-hl-secondary";
+      span.textContent = m[2];
+      el.appendChild(span);
+      last = re.lastIndex;
+    }
+    if (last < s.length) el.appendChild(document.createTextNode(s.slice(last)));
+  }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+  function fmt(n) {
+    if (!isFinite(n)) return "–";
+    return Number(n).toLocaleString("ja-JP", { maximumFractionDigits: 1 });
+  }
+  function normStatus(st, pct, pace) {
+    var s = String(st || "").toLowerCase();
+    if (s === "ahead" || s === "lead" || s === "先行") return "ahead";
+    if (s === "behind" || s === "late" || s === "遅れ") return "behind";
+    if (s === "on" || s === "ontrack" || s === "on-track" || s === "on_track" || s === "順調") return "on";
+    var diff = pct - pace;
+    return diff >= 5 ? "ahead" : (diff <= -5 ? "behind" : "on");
+  }
+  var STATUS = {
+    ahead:  { label: "先行", tone: "primary" },
+    on:     { label: "順調", tone: "neutral" },
+    behind: { label: "遅れ", tone: "secondary" }
+  };
+
+  /* ---------- theme ---------- */
+  var pal = PALETTES[data.palette] || PALETTES.navy;
+  var theme = data._resolvedTheme || data.theme || {};
+  Object.keys(THEME_KEYS).forEach(function (k) {
+    var v = (theme && typeof theme === "object" && theme[k]) ? theme[k] : pal[k];
+    if (typeof v === "string" && v) board.style.setProperty(THEME_KEYS[k], v);
+  });
+
+  /* ---------- header ---------- */
+  document.getElementById("v-tag").textContent = data.tag || "目標進捗";
+  var srcEl = document.getElementById("v-source");
+  srcEl.textContent = data.source || "";
+  srcEl.title = data.source || "";
+  renderHeadline(document.getElementById("v-headline"), data.headline || "");
+
+  /* ---------- items ---------- */
+  var defPace = num(data.defaultPacePct, 50);
+  var raw = Array.isArray(data.items) ? data.items.slice(0, 4) : [];
+  var items = raw.map(function (it) {
+    it = it || {};
+    var actual = num(it.actual, 0), target = num(it.target, 0);
+    var pct = target > 0 ? Math.round((actual / target) * 100) : 0;
+    var pace = num(it.pacePct, defPace);
+    var fc = it.forecastPct == null ? null : num(it.forecastPct, null);
+    var status = normStatus(it.status, pct, pace);
+    return {
+      src: it, actual: actual, target: target, unit: it.unit || "", pct: pct, pace: pace, fc: fc, status: status,
+      tone: it.tone || (status === "behind" ? "secondary" : "primary"),
+      highlight: !!it.highlight
+    };
+  });
+  var maxVal = 100;
+  items.forEach(function (it) {
+    maxVal = Math.max(maxVal, it.pct, it.pace, it.fc == null ? 0 : it.fc);
+  });
+  var maxScale = Math.min(160, Math.ceil(maxVal / 10) * 10);
+  function pos(v) { return (Math.max(0, Math.min(v, maxScale)) / maxScale) * 100; }
+
+  if (items.length >= 4) board.classList.add("is-dense");
+
+  var rowsEl = document.getElementById("v-rows");
+  var rowEls = [];
+  var activeIdx = 0;
+  items.forEach(function (it, i) { if (it.highlight && activeIdx === 0 && !items[0].highlight) activeIdx = i; });
+
+  function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
+
+  items.forEach(function (it, i) {
+    var row = el("div", "v-row" + (it.highlight ? " is-hl" : ""));
+    row.setAttribute("role", "listitem");
+    row.tabIndex = 0;
+    row.style.setProperty("--v-i", String(i));
+    applyTone(row, it.tone);
+
+    var labelText = (it.src.label && typeof it.src.label === "object") ? (it.src.label.text || "") : String(it.src.label || "");
+    row.setAttribute("aria-label", labelText + " " + fmt(it.actual) + "/" + fmt(it.target) + it.unit + " 進捗" + it.pct + "% " + STATUS[it.status].label);
+
+    var top = el("div", "v-top");
+    var name = el("span", "v-name");
+    name.appendChild(makeAdaptiveText(it.src.label, 6, 10));
+    top.appendChild(name);
+
+    var noteIn = el("span", "v-note-inline");
+    if (it.src.note != null) noteIn.appendChild(makeAdaptiveText(it.src.note, 10, 18));
+    top.appendChild(noteIn);
+
+    var vals = el("span", "v-vals");
+    vals.textContent = fmt(it.actual) + "/" + fmt(it.target) + it.unit;
+    top.appendChild(vals);
+
+    var pctEl = el("span", "v-pct");
+    pctEl.textContent = it.pct + "%";
+    top.appendChild(pctEl);
+
+    var pill = el("span", "v-pill");
+    pill.textContent = STATUS[it.status].label;
+    applyTone(pill, STATUS[it.status].tone);
+    top.appendChild(pill);
+    row.appendChild(top);
+
+    var bar = el("div", "v-bar");
+    var clip = el("div", "v-clip");
+    var b0 = el("div", "v-band b0"); b0.style.left = "0%"; b0.style.width = pos(40) + "%";
+    var b1 = el("div", "v-band b1"); b1.style.left = pos(40) + "%"; b1.style.width = (pos(80) - pos(40)) + "%";
+    clip.appendChild(b0); clip.appendChild(b1);
+    var fill = el("div", "v-fill");
+    fill.style.width = pos(it.pct) + "%";
+    clip.appendChild(fill);
+    bar.appendChild(clip);
+
+    var pace = el("div", "v-pace"); pace.style.left = pos(it.pace) + "%"; pace.title = "ペース " + it.pace + "%";
+    var tgt = el("div", "v-target"); tgt.style.left = pos(100) + "%"; tgt.title = "目標 100%";
+    bar.appendChild(pace); bar.appendChild(tgt);
+    if (it.fc != null) {
+      var fc = el("div", "v-fc"); fc.style.left = pos(it.fc) + "%"; fc.title = "着地見込み " + it.fc + "%";
+      bar.appendChild(fc);
+    }
+    row.appendChild(bar);
+
+    row.addEventListener("click", function () { setActive(i); });
+    row.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActive(i); }
+    });
+    rowsEl.appendChild(row);
+    rowEls.push(row);
+  });
+
+  /* ---------- note bar ---------- */
+  var nb = document.getElementById("v-notebar");
+  var nbName = document.getElementById("v-nb-name");
+  var nbText = document.getElementById("v-nb-text");
+  var nbFc = document.getElementById("v-nb-fc");
+  function setActive(i) {
+    if (!items[i]) return;
+    activeIdx = i;
+    rowEls.forEach(function (r, j) { r.classList.toggle("is-active", j === i); });
+    var it = items[i];
+    applyTone(nb, it.tone);
+    while (nbName.firstChild) nbName.removeChild(nbName.firstChild);
+    while (nbText.firstChild) nbText.removeChild(nbText.firstChild);
+    nbName.appendChild(makeAdaptiveText(it.src.label, 6, 10));
+    if (it.src.note != null) nbText.appendChild(makeAdaptiveText(it.src.note, 10, 18));
+    nbFc.textContent = it.fc != null ? "着地 " + it.fc + "%" : it.pct + "%";
+  }
+  setActive(activeIdx);
+
+  /* ---------- legend ---------- */
+  var lg = document.getElementById("v-legend");
+  function addLegend(swCls, label) {
+    var item = el("span", "v-lg-item");
+    item.appendChild(el("span", swCls));
+    var t = el("span"); t.textContent = label; item.appendChild(t);
+    lg.appendChild(item);
+  }
+  addLegend("v-sw-fill", "実績");
+  addLegend("v-sw-pace", data.paceLabel || ("標準ペース " + defPace + "%"));
+  addLegend("v-sw-target", "目標100%");
+  if (items.some(function (it) { return it.fc != null; })) addLegend("v-sw-fc", "着地見込み");
+  addLegend("v-sw-band", "0–40–80%帯");
+
+  /* ---------- motion ---------- */
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { reduce = false; }
+  var motionOn = data.motion !== false && !reduce;
+  var replayBtn = document.getElementById("v-replay");
+  if (!motionOn) replayBtn.classList.add("is-off");
+
+  var played = false;
+  function play() {
+    if (!motionOn) return;
+    played = true;
+    board.classList.add("v-pre");
+    void board.offsetWidth;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { board.classList.remove("v-pre"); });
+    });
+  }
+  replayBtn.addEventListener("click", function (e) { e.stopPropagation(); play(); });
+
+  if (motionOn) {
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting && !played) { play(); io.disconnect(); }
+        });
+      }, { threshold: 0.3 });
+      io.observe(board);
+    } else {
+      setTimeout(play, 120);
+    }
+  }
+})();
+</script>
+</body>
+</html>
