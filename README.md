@@ -1,5 +1,23 @@
 # BriefCard for Orca (`v0.1.0`)
 
+![BriefCard — How it works in Orca Chat](assets/demo.gif)
+
+## Quick Start (English)
+
+Turn long chat replies into clean, easy-to-read visual cards right inside Orca Chat.
+
+- **38 ready-made templates**: KPI cards, bar charts, flows, 2x2 maps, SWOT, tables, and more.
+- **6 color themes in 1 click**: High-contrast light paper style that works cleanly in dark mode and fits Phone, Fold, and PC screens with zero scrolling.
+- **100% offline & private**: Zero cloud servers, zero tracking, MIT free.
+
+```bash
+orca plugin install iketomo/briefcard
+```
+
+Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.1.0`
+
+---
+
 Orcaチャット向けの検証済みインラインHTML図解 **38型** ＋ **6色カラーパレット** を同梱し、AIの超軽量選定からチャット描画・案件フォルダへの再利用保存（`briefcard-files/`＋一覧 `index.html`）まで完結できる、**完全オフライン・外部通信ゼロ・npm依存ゼロ**のOrcaプラグインです。
 
 > **English Summary**: BriefCard brings 38 verified responsive inline HTML visual templates (mobile 320px / foldable 540px / desktop 760px) and 6 curated color palettes into Orca Chat via a local MCP server (`briefcard`), sidebar gallery/settings panel, safe declarative JSON presets, and optional lightweight agent skill (`SKILL.lite.md`). 100% offline — zero external telemetry or network calls.
@@ -51,6 +69,12 @@ node --test mcp/server.test.mjs
 ```
 
 > `.orca/types/` は `.gitignore` 対象のため、クローン直後に型チェックを行う場合は `orca plugin types .` を実行してください。
+
+## Support Policy / サポート方針
+
+This repository is shared as-is under the MIT License. Issues, Pull Requests, and Discussions are closed, and individual support requests cannot be handled.
+
+本リポジトリはMITライセンスのもと現状のまま公開しています。外部からのIssue・Pull Request・Discussionの受付は閉じており、個別の機能要望やサポート対応は行っていません。
 
 ## Author
 
