@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "briefcard",
   "name": "BriefCard",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Orcaチャット向けの検証済みインラインHTML図解38型＋6色セットをサイドバーで一覧・3幅プレビュー・設定同期・自作プリセット追加・案件フォルダ再利用保存（briefcard-files/）できる完全オフライン対応ローカルMCP内蔵プラグイン。",
   "license": "MIT",
   "author": {
@@ -14,7 +14,7 @@
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.png",
-    "alt": "BriefCard — Orcaチャット向け38型インラインHTML図解と6色カラーテーマ"
+    "alt": "BriefCard — Make AI chat replies dramatically clearer with 38 visual cards"
   },
   "screenshots": [
     {
