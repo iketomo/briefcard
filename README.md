@@ -72,9 +72,11 @@ node --test mcp/server.test.mjs
 
 ## Support Policy / サポート方針
 
-This repository is shared as-is under the MIT License. Issues, Pull Requests, and Discussions are closed, and individual support requests cannot be handled.
+- **Feature & template requests**: Welcome via [GitHub Issues](https://github.com/iketomo/briefcard/issues) (best-effort only; individual replies or implementation are not guaranteed).
+- **Pull Requests / Discussions / Wiki**: Closed (external PRs are not accepted). Shared as-is under the MIT License.
 
-本リポジトリはMITライセンスのもと現状のまま公開しています。外部からのIssue・Pull Request・Discussionの受付は閉じており、個別の機能要望やサポート対応は行っていません。
+- **要望・テンプレート案**：[GitHub Issues](https://github.com/iketomo/briefcard/issues) からお気軽にどうぞ（個別返信や実装のお約束はできませんが、今後の改善の参考にします）。
+- **Pull Request・Discussion・Wiki**：受付を閉じています（外部からのPR取り込みは行いません）。MITライセンスのもと現状のまま公開しています。
 
 ## Author
 

@@ -1,0 +1,30 @@
+name: Template / Feature Request（要望・アイデア）
+description: Share a short idea for a new template or feature. / 新しいテンプレート案や機能要望を送る
+title: "[Request] "
+labels: ["request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas and template requests are reviewed when possible.
+        Individual replies or guaranteed implementation cannot be promised, and Pull Requests are closed.
+
+        いただいたご要望やアイデアは今後の改善の参考にします（個別のご返信や対応のお約束はできません。Pull Requestの受付も閉じています）。
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category / 種類
+      options:
+        - New visual template / 新しい図解テンプレート
+        - Color or UI idea / 色・UIの改善
+        - Bug report / 不具合報告
+        - Other / その他
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Your idea or request / 要望内容
+      placeholder: e.g. A simple timeline card for weekly goals.
+    validations:
+      required: true
