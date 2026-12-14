@@ -14,6 +14,27 @@
   var validateTimer = null;
   var toastTimer = null;
 
+  var FREQUENCY_OPTIONS = [
+    {
+      id: 'minimal',
+      label: '控えめ',
+      sub: '依頼時中心',
+      note: '図解を頼んだときや複雑な整理時のみ1枚出力（新規チャットから反映）'
+    },
+    {
+      id: 'balanced',
+      label: '標準',
+      sub: '1〜2枚目安',
+      note: '数値・比較・構造・分析の回答で自動的に1〜2枚添える既定モード（新規チャットから反映）'
+    },
+    {
+      id: 'proactive',
+      label: '積極的',
+      sub: '毎回1〜3枚',
+      note: '短い挨拶以外の解説・分析・比較で原則毎回1〜3枚を積極的に出力（新規チャットから反映）'
+    }
+  ];
+
   var $ = function (id) { return document.getElementById(id); };
 
   function showToast(msg) {
@@ -559,6 +580,41 @@
     $('custom-hex-badge').classList.toggle('hidden', !hasCustom);
   }
 
+  function renderFrequencyStrip() {
+    var stripEl = $('settings-freq-strip');
+    var noteEl = $('settings-freq-note');
+    if (!stripEl || !state) return;
+    var currentFreq = (state.settings && state.settings.visualFrequency) || 'balanced';
+    stripEl.innerHTML = '';
+
+    var activeOpt = FREQUENCY_OPTIONS[1];
+    FREQUENCY_OPTIONS.forEach(function (opt) {
+      var btn = el('button', 'freq-btn');
+      btn.type = 'button';
+      btn.setAttribute('role', 'radio');
+      var isActive = opt.id === currentFreq;
+      btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
+      if (isActive) {
+        btn.classList.add('active');
+        activeOpt = opt;
+      }
+      btn.appendChild(el('span', 'freq-title', opt.label));
+      btn.appendChild(el('span', 'freq-sub', opt.sub));
+      btn.addEventListener('click', function () {
+        orca.plugin.request('settings.update', { visualFrequency: opt.id }).then(function (res) {
+          applyState(res.state);
+          showToast('カードの出現頻度を「' + opt.label + '」にしました（新規チャットから反映）');
+        }).catch(function (err) {
+          showToast('設定エラー: ' + (err && err.message ? err.message : err));
+        });
+      });
+      stripEl.appendChild(btn);
+    });
+    if (noteEl && activeOpt) {
+      noteEl.textContent = activeOpt.note;
+    }
+  }
+
   function renderCategoryChips() {
     var wrap = $('cat-strip');
     wrap.innerHTML = '';
@@ -940,6 +996,7 @@
 
   function renderSettingsAndStats() {
     if (!state) return;
+    renderFrequencyStrip();
 
     var baseSel = $('c-base');
     if (baseSel) {

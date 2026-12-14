@@ -1,4 +1,4 @@
-# BriefCard for Orca (`v0.1.0`)
+# BriefCard for Orca (`v0.1.1`)
 
 ![BriefCard — How it works in Orca Chat](assets/demo.gif)
 
@@ -8,13 +8,16 @@ Turn long chat replies into clean, easy-to-read visual cards right inside Orca C
 
 - **38 ready-made templates**: KPI cards, bar charts, flows, 2x2 maps, SWOT, tables, and more.
 - **6 color themes in 1 click**: High-contrast light paper style that works cleanly in dark mode and fits Phone, Fold, and PC screens with zero scrolling.
+- **3 card frequency modes (`minimal` / `balanced` / `proactive`)**: Control how proactively AI attaches visual cards right from Settings.
 - **100% offline & private**: Zero cloud servers, zero tracking, MIT free.
 
 ```bash
 orca plugin install iketomo/briefcard
 ```
 
-Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.1.0`
+Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.1.1`
+
+To update later: click **Update** in **Settings → Plugins** or run `orca plugin update iketomo.briefcard` (no re-approval needed).
 
 ---
 
@@ -24,16 +27,16 @@ Orcaチャット向けの検証済みインラインHTML図解 **38型** ＋ **6
 
 ## 主な機能
 
-1. **カラーセット＆カスタムHEX設定（即座に反映）**
-   - 6つの標準カラーセット（`paper` / `navy` / `emerald` / `warm` / `editorial` / `mono`）に加え、主色・強調色・紙面背景色のHEX上書きや無音モーションON/OFFを管理パネルからワンクリックで設定できます。
+1. **カラーセット＆出現頻度＆カスタムHEX設定（即座に反映）**
+   - 6つの標準カラーセット（`paper` / `navy` / `emerald` / `warm` / `editorial` / `mono`）に加え、**カードの出現頻度（`控えめ` / `標準` / `積極的`）**・主色/強調色/背景色のHEX上書き・無音モーションON/OFFを管理パネルからワンクリックで設定できます。
 2. **ライブギャラリー（アイコン一覧＋3幅自動切替プレビュー）**
    - サイドバーから全38型＋自作プリセットを検索・カテゴリ絞り込みでき、スマホ（320px）・折りたたみ（540px）・PC（760px）の3幅でリアルタイムプレビュー、JSON・指示プロンプト・HTML保存が可能です。
    - **ダークテーマ対策済み**：チャット背景が暗くても見やすい上質紙カード基調と、13px以上の読みやすいコントラストを全型で統一しています。
 3. **AIエージェント主導の自作プリセット追加（安全JSON方式）**
    - 「自作プリセット」タブの依頼文をAIへ渡すだけで、検証済み内蔵38型をベースにした専用プリセット（ID・ベース型・色設定・サンプルJSONデータ）を生成・取り込みできます。任意HTML/スクリプトの追加や実行は行わない安全な設計です。
 4. **超軽量AI連携・ローカルMCPサーバー（`briefcard`）**
-   - MCP接続時に約1,150文字の軽量選定メニューを共有し、AIは `get_visual_schemas` → `render_visual_template` / `render_visual_batch` でJSONを差し替えるだけで描画できます。
-   - 起動時にMCP説明書を自動で読まないエージェント向けに、`SKILL.lite.md` をワンクリックで配置する初期セットアップも備えています。
+   - MCP接続時に約1,400文字前後の軽量選定メニューと出現頻度ルールを共有し、AIは `get_visual_schemas` → `render_visual_template` / `render_visual_batch` でJSONを差し替えるだけで描画できます。
+   - 起動時にMCP説明書を自動で読まないエージェント向けに、`SKILL.lite.md` をワンクリックで配置する初期セットアップも備えています（設定変更時は導入済みスキルも自動同期）。
 5. **案件フォルダへの明示保存（`briefcard-files/`）**
    - `saveToDir` で保存先フォルダを明示指定したときだけ、`<案件フォルダ>/briefcard-files/` 配下に日付付きHTMLと一覧ページ `index.html`（iframe `sandbox` 隔離付き）を生成します。OSシステム領域・ユーザーホーム直下・隠し設定フォルダ・ボット管理ホームへの保存はブロックされます。
 6. **完全オフライン・端末内ローカル履歴のみ**

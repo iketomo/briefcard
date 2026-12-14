@@ -277,3 +277,54 @@ test('BriefCard MCP renders charts/presets securely, restricts scratch outputDir
     fs.rmSync(symlinkProj, { recursive: true, force: true })
   }
 })
+
+test('BriefCard MCP defaults visualFrequency to balanced and reflects proactive frequency across initialize, resources, and tool metadata', async () => {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-freq-state-'))
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-freq-scratch-'))
+
+  // 1. Default (missing visualFrequency in runtime-state.json) -> balanced
+  fs.writeFileSync(
+    path.join(stateDir, 'runtime-state.json'),
+    JSON.stringify({ schemaVersion: 2, settings: { defaultPalette: 'paper' }, customPresets: [] }),
+  )
+  const client = startMcpClient({
+    BRIEFCARD_STATE_DIR: stateDir,
+    ORCA_CHAT_SCRATCH_DIR: scratchDir,
+  })
+  try {
+    const initDefault = await client.rpc('initialize', { protocolVersion: '2024-11-05' })
+    assert.ok(initDefault.result.instructions.includes('カード出現頻度 `balanced`'))
+    assert.ok(initDefault.result.instructions.includes('1〜2枚'))
+
+    const settingsDefault = await client.rpc('tools/call', { name: 'get_visual_settings', arguments: {} })
+    const parsedDefault = JSON.parse(settingsDefault.result.content[0].text)
+    assert.equal(parsedDefault.settings.visualFrequency, 'balanced')
+
+    // 2. Update runtime-state.json to proactive -> immediate reflection on next initialize / resource / tool call
+    fs.writeFileSync(
+      path.join(stateDir, 'runtime-state.json'),
+      JSON.stringify({
+        schemaVersion: 2,
+        settings: { defaultPalette: 'paper', visualFrequency: 'proactive' },
+        customPresets: [],
+      }),
+    )
+    const initPro = await client.rpc('initialize', { protocolVersion: '2024-11-05' })
+    assert.ok(initPro.result.instructions.includes('【積極使用】'))
+    assert.ok(initPro.result.instructions.includes('カード出現頻度 `proactive`'))
+
+    const skillPro = await client.rpc('resources/read', { uri: 'briefcard://lite-skill' })
+    assert.ok(skillPro.result.contents[0].text.includes('【積極使用】'))
+
+    const schemasPro = await client.rpc('tools/call', {
+      name: 'get_visual_schemas',
+      arguments: { templateIds: ['01-kpi-hero'] },
+    })
+    const parsedSchemasPro = JSON.parse(schemasPro.result.content[0].text)
+    assert.equal(parsedSchemasPro.activeSettings.visualFrequency, 'proactive')
+  } finally {
+    client.close()
+    fs.rmSync(stateDir, { recursive: true, force: true })
+    fs.rmSync(scratchDir, { recursive: true, force: true })
+  }
+})

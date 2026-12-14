@@ -10,6 +10,7 @@ import {
   buildLiteSkillMarkdown,
   isPlainObject,
   isValidArchiveFolderInput,
+  isValidVisualFrequency,
   MAX_IMPORT_BUNDLE_BYTES,
   MAX_IMPORT_ITEMS,
   MAX_PRESET_COUNT,
@@ -173,7 +174,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   const manifestRaw = JSON.parse(
     fs.readFileSync(path.join(pluginRoot, 'orca-plugin.json'), 'utf8'),
   ) as { version?: string }
-  const pluginVersion = manifestRaw.version || '0.1.0'
+  const pluginVersion = manifestRaw.version || '0.1.1'
 
   const palettesMap = JSON.parse(
     fs.readFileSync(path.join(pluginRoot, 'assets', 'palettes.json'), 'utf8'),
@@ -334,6 +335,28 @@ export default function activate(orca: OrcaWorkerApi): void {
       const skillTmp = `${skillTarget}.${process.pid}.tmp`
       fs.writeFileSync(skillTmp, liteSkillMarkdown, 'utf8')
       fs.renameSync(skillTmp, skillTarget)
+
+      syncInstalledLiteSkillIfManaged(liteSkillMarkdown)
+    }
+  }
+
+  function syncInstalledLiteSkillIfManaged(liteSkillMarkdown: string): void {
+    if (process.env.NODE_TEST_CONTEXT && !process.env.BRIEFCARD_SKILL_DIR) {
+      return
+    }
+    try {
+      const { checkPaths } = resolveLiteSkillTargets()
+      for (const p of checkPaths) {
+        if (!fs.existsSync(p)) continue
+        const existing = fs.readFileSync(p, 'utf8')
+        if (!/^---\r?\nname:\s*briefcard-lite\r?\n/.test(existing)) continue
+        if (existing === liteSkillMarkdown) continue
+        const tmp = `${p}.${process.pid}.tmp`
+        fs.writeFileSync(tmp, liteSkillMarkdown, 'utf8')
+        fs.renameSync(tmp, p)
+      }
+    } catch {
+      // Never break runtime state sync if user skill folder is read-only or unavailable
     }
   }
 
@@ -400,7 +423,11 @@ export default function activate(orca: OrcaWorkerApi): void {
     }
 
     const compactMenu = buildCompactCatalogMenu(templates)
-    const liteSkillMarkdown = buildLiteSkillMarkdown(templates, settings.defaultPalette)
+    const liteSkillMarkdown = buildLiteSkillMarkdown(
+      templates,
+      settings.defaultPalette,
+      settings.visualFrequency,
+    )
 
     return {
       pluginVersion,
@@ -458,7 +485,7 @@ export default function activate(orca: OrcaWorkerApi): void {
 
   orca.commands.register('briefcard.syncState', async () => {
     const state = await broadcastState()
-    return `同期完了: BriefCard ${state.templates.length}型 / カラー ${state.settings.defaultPalette} / 保存先 ${state.settings.archiveEnabled ? state.settings.archiveFolderName : 'OFF'}`
+    return `同期完了: BriefCard ${state.templates.length}型 / カラー ${state.settings.defaultPalette} / 頻度 ${state.settings.visualFrequency} / 保存先 ${state.settings.archiveEnabled ? state.settings.archiveFolderName : 'OFF'}`
   })
 
   orca.panels.handle('state.get', async () => {
@@ -750,6 +777,15 @@ export default function activate(orca: OrcaWorkerApi): void {
     try {
       if (typeof patch.defaultPalette === 'string' && palettesMap[patch.defaultPalette]) {
         await orca.settings.set('defaultPalette', patch.defaultPalette)
+      }
+      if (patch.visualFrequency !== undefined) {
+        if (!isValidVisualFrequency(patch.visualFrequency)) {
+          throw createHostError(
+            'invalid_params',
+            'カードの出現頻度は minimal / balanced / proactive から選んでください',
+          )
+        }
+        await orca.settings.set('visualFrequency', patch.visualFrequency)
       }
       if (typeof patch.customPrimary === 'string') {
         const val = patch.customPrimary.trim()

@@ -187,6 +187,55 @@ html, body {
   white-space: nowrap;
 }
 
+.freq-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.freq-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 6px;
+  border-radius: calc(var(--orca-radius, 8px) - 2px);
+  border: 1px solid var(--orca-border, #2e2e36);
+  background: var(--orca-background, #141417);
+  color: var(--orca-foreground, #f4f4f5);
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 0;
+  text-align: center;
+}
+
+.freq-btn.active {
+  border-color: var(--orca-primary, #3b82f6);
+  background: var(--orca-accent, #27272a);
+  color: var(--orca-accent-foreground, #ffffff);
+}
+
+.freq-title {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.freq-sub {
+  font-size: 10px;
+  opacity: 0.8;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.freq-note {
+  font-size: 11px;
+  color: var(--orca-muted-foreground, #a1a1aa);
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
 .search-row {
   display: flex;
   gap: 6px;
@@ -1040,6 +1089,10 @@ details.adv-details[open] > summary .adv-arrow {
       </div>
       <div class="field-label">カラーテーマ</div>
       <div class="palette-strip" id="settings-palette-strip"></div>
+
+      <div class="field-label" style="margin-top: 10px;">カードの出現頻度</div>
+      <div class="freq-strip" id="settings-freq-strip" role="radiogroup" aria-label="カードの出現頻度"></div>
+      <div class="freq-note" id="settings-freq-note"></div>
 
       <div class="toggle-list">
         <label class="toggle-row">

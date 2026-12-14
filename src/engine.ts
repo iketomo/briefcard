@@ -1,5 +1,5 @@
 import type { JsonValue } from 'orca/host'
-import type { PaletteSpec, PluginSettingsState, ValidationResult } from './protocol'
+import type { PaletteSpec, PluginSettingsState, ValidationResult, VisualFrequency } from './protocol'
 
 export const THEME_KEYS = [
   'bg',
@@ -26,8 +26,19 @@ export const MAX_PRESET_COUNT = 100
 export const MAX_IMPORT_BUNDLE_BYTES = 512 * 1024
 export const MAX_IMPORT_ITEMS = 50
 
+export const VISUAL_FREQUENCIES = ['minimal', 'balanced', 'proactive'] as const
+
+export function isValidVisualFrequency(value: unknown): value is VisualFrequency {
+  return value === 'minimal' || value === 'balanced' || value === 'proactive'
+}
+
+export function sanitizeVisualFrequency(value: unknown): VisualFrequency {
+  return isValidVisualFrequency(value) ? value : 'balanced'
+}
+
 export const DEFAULT_SETTINGS: PluginSettingsState = {
   defaultPalette: 'paper',
+  visualFrequency: 'balanced',
   customPrimary: '',
   customSecondary: '',
   customBg: '',
@@ -126,6 +137,7 @@ export function sanitizeSettings(
       : 'paper'
   return {
     defaultPalette: candidatePalette,
+    visualFrequency: sanitizeVisualFrequency(src.visualFrequency),
     customPrimary: sanitizeHex(src.customPrimary),
     customSecondary: sanitizeHex(src.customSecondary),
     customBg: sanitizeHex(src.customBg),
@@ -445,19 +457,66 @@ export function buildCompactCatalogMenu(
   return lines.join('\n')
 }
 
+export function describeVisualFrequency(freq: VisualFrequency): {
+  id: VisualFrequency
+  label: string
+  frontmatterDesc: (count: number) => string
+  ruleLines: string[]
+} {
+  if (freq === 'minimal') {
+    return {
+      id: 'minimal',
+      label: '控えめ（依頼時中心）',
+      frontmatterDesc: (count: number) =>
+        `ユーザーが図解・グラフ・比較表・可視化を求めたときや複雑な数値構造を整理するときに使うBriefCard超軽量インデックス（全${count}型）。get_visual_schemas → render_visual_template で純JSON一発描画し、明示指定された案件フォルダへ再利用コピーも保存する。`,
+      ruleLines: [
+        '- ユーザーから図解・グラフ・比較表・可視化の指定があるとき、またはテキストだけでは伝わりにくい複雑な数値・構造を整理する場面で1枚出力する。',
+        '- 通常の短い会話や単純なテキスト回答では無理に出さない。',
+      ],
+    }
+  }
+  if (freq === 'proactive') {
+    return {
+      id: 'proactive',
+      label: '積極的（多め）',
+      frontmatterDesc: (count: number) =>
+        `【積極使用】解説・分析・比較・手順・要約・提案・構造説明を行うほぼ全てのチャット回答で、ユーザー指定がなくても毎回1〜3枚の図解カードを添えるBriefCard超軽量インデックス（全${count}型）。get_visual_schemas → render_visual_batch で純JSON一発描画。`,
+      ruleLines: [
+        '- 1〜2文の単純な挨拶や一言確認を除き、解説・分析・比較・手順・論点整理・提案・要約・Q&Aを行う回答では原則毎回1〜3枚のBriefCard図解を積極的に添える。',
+        '- 回答構成の段階で図解ポイントを2〜3箇所決め、get_visual_schemas → render_visual_batch で一括生成して各セクション直下へ ::orca-visual を差し込む（同じ型を連続させず内容に合う型を使い分ける）。',
+      ],
+    }
+  }
+  return {
+    id: 'balanced',
+    label: '標準（バランス）',
+    frontmatterDesc: (count: number) =>
+      `数値・比較・推移・構造・戦略・手順・メリット/リスク・分析を含む回答で、ユーザー指定がなくても積極的に図解カードを1〜2枚添えるBriefCard超軽量インデックス（全${count}型）。get_visual_schemas → render_visual_template / render_visual_batch で純JSON一発描画。`,
+    ruleLines: [
+      '- 数値・比較・推移・構造・手順・意思決定・メリット/リスク・企業や市場の分析を含む回答では、ユーザーから図解の指定がなくても積極的に1〜2枚のBriefCard図解を添える。',
+      '- 論点が2つ以上あるときは render_visual_batch で1回にまとめて生成し、本文中の該当箇所へ ::orca-visual を差し込む。1〜2文の挨拶・一言確認のみの場合は不要。',
+    ],
+  }
+}
+
 export function buildLiteSkillMarkdown(
   templates: { id: string; name: string; category: string; isCustom?: boolean }[],
   defaultPalette = 'paper',
+  visualFrequency: VisualFrequency = 'balanced',
 ): string {
   const menu = buildCompactCatalogMenu(templates)
+  const freqSpec = describeVisualFrequency(sanitizeVisualFrequency(visualFrequency))
   return `---
 name: briefcard-lite
-description: チャット内で数値・比較・戦略・工程などを図解化するときに使うBriefCard超軽量インデックス（全${templates.length}型）。MCPの get_visual_schemas → render_visual_template で純JSON一発描画し、明示指定された案件フォルダへ再利用コピーも自動保存する。
+description: ${freqSpec.frontmatterDesc(templates.length)}
 ---
 
 # BriefCard 超軽量ガイド（全${templates.length}型）
 
-現在のユーザー既定カラーセット: \`${defaultPalette}\`（色変更・カスタムHEX・自作プリセット・案件保存はBriefCard側が自動適用）。
+現在のユーザー設定: カラー \`${defaultPalette}\` / カード出現頻度 \`${freqSpec.id}\`（${freqSpec.label}）。色変更・カスタムHEX・自作プリセット・案件保存はBriefCard側が自動適用。
+
+## いつ出すか（出現頻度ルール）
+${freqSpec.ruleLines.join('\n')}
 
 ## 最短2手ワークフロー（0秒機械処理）
 1. 文章を構成する段階で下のメニューから適した型IDを1〜複数個ピンポイントで選び、\`get_visual_schemas({ templateIds: [...] })\` で必要なJSONフォーマットだけを1回で取得する。

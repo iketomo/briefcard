@@ -19,8 +19,11 @@ export interface PaletteSpec {
   muted: string
 }
 
+export type VisualFrequency = 'minimal' | 'balanced' | 'proactive'
+
 export interface PluginSettingsState {
   defaultPalette: string
+  visualFrequency: VisualFrequency
   customPrimary: string
   customSecondary: string
   customBg: string

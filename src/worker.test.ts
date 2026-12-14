@@ -34,6 +34,7 @@ test('loads 38 built-in templates, 6 palettes, compact BriefCard menu, and local
   assert.equal(state.templates.length, 38)
   assert.equal(state.palettes.length, 6)
   assert.equal(state.settings.defaultPalette, 'paper')
+  assert.equal(state.settings.visualFrequency, 'balanced')
   assert.equal(state.settings.archiveEnabled, true)
   assert.equal(state.settings.archiveFolderName, 'briefcard-files')
   assert.equal(state.settings.archiveIndexEnabled, true)
@@ -46,6 +47,7 @@ test('loads 38 built-in templates, 6 palettes, compact BriefCard menu, and local
   assert.ok(state.compactMenu.includes('[BriefCard 全38型 選択メニュー]'))
   assert.ok(state.compactMenu.length > 400 && state.compactMenu.length < 1600)
   assert.ok(state.liteSkillMarkdown.includes('briefcard-lite'))
+  assert.ok(state.liteSkillMarkdown.includes('カード出現頻度 `balanced`'))
   assert.ok(state.liteSkillMarkdown.includes('briefcard-files/'))
   assert.ok(fs.existsSync(path.join(tempStateDir, 'runtime-state.json')))
   assert.ok(fs.existsSync(path.join(tempStateDir, 'SKILL.lite.md')))
@@ -59,6 +61,7 @@ test('applies palette, custom HEX settings, and validates archive folder safety 
 
   const updated = await worker.request('settings.update', {
     defaultPalette: 'navy',
+    visualFrequency: 'proactive',
     customPrimary: '#7C3AED',
     customBg: '#FAF8F5',
     archiveEnabled: true,
@@ -66,8 +69,15 @@ test('applies palette, custom HEX settings, and validates archive folder safety 
     archiveIndexEnabled: true,
   })
   assert.equal(updated.settings.defaultPalette, 'navy')
+  assert.equal(updated.settings.visualFrequency, 'proactive')
+  assert.ok(updated.state.liteSkillMarkdown.includes('【積極使用】'))
   assert.equal(updated.settings.customPrimary, '#7C3AED')
   assert.equal(updated.settings.archiveFolderName, 'charts-archive')
+
+  await assert.rejects(
+    () => worker.request('settings.update', { visualFrequency: 'invalid-mode' as never }),
+    (err: unknown) => (err as { code?: string }).code === 'invalid_params',
+  )
 
   await assert.rejects(
     () => worker.request('settings.update', { archiveFolderName: '../escape' }),
@@ -199,7 +209,15 @@ test('supports lite skill installation without overwrite, onboarding completion/
   assert.equal(inst1.state.onboarding.skillInstalled, true)
   assert.ok(fs.existsSync(path.join(tempSkillDir, 'SKILL.md')))
 
+  // Managed SKILL.md must auto-sync when visualFrequency changes
+  await worker.request('settings.update', { visualFrequency: 'proactive' })
+  const syncedSkill = fs.readFileSync(path.join(tempSkillDir, 'SKILL.md'), 'utf8')
+  assert.ok(syncedSkill.includes('【積極使用】'))
+  assert.ok(syncedSkill.includes('カード出現頻度 `proactive`'))
+
+  // User-customized non-BriefCard SKILL.md must NOT be overwritten automatically or without force
   fs.writeFileSync(path.join(tempSkillDir, 'SKILL.md'), 'CUSTOM_KEEP', 'utf8')
+  await worker.request('settings.update', { visualFrequency: 'minimal' })
   const inst2 = await worker.request('skill.installLite')
   assert.equal(inst2.alreadyExisted, true)
   assert.equal(fs.readFileSync(path.join(tempSkillDir, 'SKILL.md'), 'utf8'), 'CUSTOM_KEEP')

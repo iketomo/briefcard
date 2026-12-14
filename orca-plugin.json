@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "briefcard",
   "name": "BriefCard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Orcaチャット向けの検証済みインラインHTML図解38型＋6色セットをサイドバーで一覧・3幅プレビュー・設定同期・自作プリセット追加・案件フォルダ再利用保存（briefcard-files/）できる完全オフライン対応ローカルMCP内蔵プラグイン。",
   "license": "MIT",
   "author": {
@@ -82,6 +82,23 @@
           "ウォーム活気（朱橙×青）",
           "経済誌（深緑×ワイン）",
           "報道モノクロ＋赤"
+        ]
+      },
+      {
+        "key": "visualFrequency",
+        "title": "カードの出現頻度",
+        "description": "チャット回答でAIがBriefCard図解を自動提案・出力する積極度です（MCP説明書と導入済みスキルへ自動同期）。",
+        "type": "string",
+        "default": "balanced",
+        "enum": [
+          "minimal",
+          "balanced",
+          "proactive"
+        ],
+        "enumLabels": [
+          "控えめ（依頼時中心）",
+          "標準（バランス）",
+          "積極的（多め）"
         ]
       },
       {

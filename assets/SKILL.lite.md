@@ -1,11 +1,15 @@
 ---
 name: briefcard-lite
-description: チャット内で数値・比較・戦略・工程などを図解化するときに参照するBriefCard超軽量インデックス（全38型）。MCPの get_visual_schemas → render_visual_template で純JSON一発描画し、明示指定された案件フォルダへ再利用コピーも自動保存する。
+description: 数値・比較・推移・構造・戦略・手順・メリット/リスク・分析を含む回答で、ユーザー指定がなくても積極的に図解カードを1〜2枚添えるBriefCard超軽量インデックス（全38型）。get_visual_schemas → render_visual_template / render_visual_batch で純JSON一発描画。
 ---
 
 # BriefCard 超軽量ガイド（全38型）
 
-現在のユーザー既定カラーセット: `paper`（色変更・カスタムHEX・自作プリセット・案件保存はBriefCard側が自動適用）。
+現在のユーザー設定: カラー `paper` / カード出現頻度 `balanced`（標準（バランス））。色変更・カスタムHEX・自作プリセット・案件保存はBriefCard側が自動適用。
+
+## いつ出すか（出現頻度ルール）
+- 数値・比較・推移・構造・手順・意思決定・メリット/リスク・企業や市場の分析を含む回答では、ユーザーから図解の指定がなくても積極的に1〜2枚のBriefCard図解を添える。
+- 論点が2つ以上あるときは render_visual_batch で1回にまとめて生成し、本文中の該当箇所へ ::orca-visual を差し込む。1〜2文の挨拶・一言確認のみの場合は不要。
 
 ## 最短2手ワークフロー（0秒機械処理）
 1. 文章を構成する段階で下のメニューから適した型IDを1〜複数個ピンポイントで選び、`get_visual_schemas({ templateIds: [...] })` で必要なJSONフォーマットだけを1回で取得する。
