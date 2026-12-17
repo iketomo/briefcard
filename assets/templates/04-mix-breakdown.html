@@ -107,6 +107,7 @@ html, body {
 }
 .v-hl-primary { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
 .v-hl-secondary { --v-hl: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+.v-hl-neutral { --v-hl: var(--v-ink); --v-hl-soft: var(--v-tag-bg); }
 
 /* ---------- stacked bar ---------- */
 .v-barblock { margin-bottom: 8px; min-width: 0; }
@@ -114,8 +115,10 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  height: 20px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  height: auto;
+  min-height: 20px;
   margin-bottom: 5px;
   min-width: 0;
 }
@@ -163,6 +166,7 @@ html, body {
   flex-shrink: 1;
   min-width: 0;
   height: 100%;
+  padding: 0 4px;
   background: var(--v-tone);
   display: flex;
   align-items: center;
@@ -172,12 +176,12 @@ html, body {
 }
 .v-seg-txt {
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 .v-scale { display: none; position: relative; height: 15px; margin-top: 3px; }
 .v-tick {
@@ -211,21 +215,26 @@ html, body {
   min-width: 0;
 }
 .v-main {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  column-gap: 7px;
+  row-gap: 2px;
+  align-items: baseline;
   flex: 1 1 auto;
   min-width: 0;
 }
 .v-dot {
-  flex: 0 0 auto;
+  grid-column: 1;
+  grid-row: 1;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--v-tone);
+  align-self: center;
 }
 .v-label {
-  flex: 0 1 auto;
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
   font-size: 13px;
   font-weight: 800;
@@ -234,7 +243,8 @@ html, body {
   white-space: normal;
   overflow: visible; overflow-wrap: anywhere; line-break: strict; }
 .v-note {
-  flex: 1 1000 auto;
+  grid-column: 2;
+  grid-row: 2;
   min-width: 0;
   font-size: 13px;
   line-height: 18px;
@@ -431,11 +441,11 @@ html, body {
   }
 
   function buildHeadline(target, text) {
-    var re = /\{\{(primary|secondary|blue|red):([^{}]*)\}\}/g;
+    var re = /\{\{(primary|secondary|blue|red|neutral):([^{}]*)\}\}/g;
     var last = 0, m;
     while ((m = re.exec(text)) !== null) {
       if (m.index > last) target.appendChild(document.createTextNode(text.slice(last, m.index)));
-      var kind = (m[1] === "primary" || m[1] === "blue") ? "primary" : "secondary";
+      var kind = m[1] === "neutral" ? "neutral" : ((m[1] === "primary" || m[1] === "blue") ? "primary" : "secondary");
       target.appendChild(el("span", "v-hl v-hl-" + kind, m[2]));
       last = re.lastIndex;
     }
@@ -484,22 +494,52 @@ html, body {
 
   var track = el("div", "v-track");
   track.setAttribute("role", "img");
+  track.setAttribute("data-bf-skip", "1");
   var aria = [];
+  var segNodes = [];
   var si = 0;
   segs.forEach(function (s) {
     var disp = s.display != null && String(s.display) !== "" ? String(s.display) : Math.round(s._n) + "%";
+    var shortDisp = Math.round(s._n) + "%";
     aria.push(String(s.label || "") + " " + disp);
     if (s._n <= 0) return;
     var seg = el("div", "v-seg");
     applyTone(seg, toneOf(s.tone));
     seg.style.flexGrow = String(s._n);
     seg.style.setProperty("--v-d", (si * 0.12).toFixed(2) + "s");
-    if (s._n >= 15) seg.appendChild(el("span", "v-seg-txt", disp));
+    if (s._n >= 8) {
+      var stxt = el("span", "v-seg-txt", disp);
+      stxt.setAttribute("data-full", disp);
+      stxt.setAttribute("data-short", shortDisp);
+      seg.appendChild(stxt);
+      segNodes.push({ seg: seg, txt: stxt, full: disp, short: shortDisp });
+    }
     track.appendChild(seg);
     si++;
   });
   track.setAttribute("aria-label", "構成比: " + aria.join("、"));
   block.appendChild(track);
+
+  function fitSegLabels() {
+    segNodes.forEach(function (item) {
+      var segW = item.seg.clientWidth;
+      if (!segW) return;
+      item.txt.style.display = "";
+      item.txt.textContent = item.full;
+      if (item.txt.scrollWidth <= segW - 8) return;
+      item.txt.textContent = item.short;
+      if (item.txt.scrollWidth <= segW - 6) return;
+      item.txt.style.display = "none";
+    });
+  }
+  requestAnimationFrame(fitSegLabels);
+  if (typeof ResizeObserver === "function") {
+    try { new ResizeObserver(fitSegLabels).observe(track); } catch (e) {}
+  }
+  window.addEventListener("resize", fitSegLabels);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitSegLabels).catch(function () {});
+  }
 
   var scale = el("div", "v-scale");
   scale.setAttribute("aria-hidden", "true");

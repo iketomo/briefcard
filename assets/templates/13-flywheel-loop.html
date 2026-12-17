@@ -106,6 +106,7 @@ html, body {
 }
 .fw-hl.is-primary { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
 .fw-hl.is-secondary { --v-hl: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+.fw-hl.is-neutral { --v-hl: var(--v-ink); --v-hl-soft: var(--v-tag-bg); }
 
 /* ---------- Loop ---------- */
 .fw-loop {
@@ -455,14 +456,14 @@ html, body {
   head.setAttribute("role", "heading");
   head.setAttribute("aria-level", "2");
   var hlText = String(data.headline || "");
-  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g;
   var last = 0, m, plain = "";
   while ((m = re.exec(hlText)) !== null) {
     if (m.index > last) {
       head.appendChild(document.createTextNode(hlText.slice(last, m.index)));
       plain += hlText.slice(last, m.index);
     }
-    var kind = (m[1] === "secondary" || m[1] === "red") ? "is-secondary" : "is-primary";
+    var kind = m[1] === "neutral" ? "is-neutral" : ((m[1] === "secondary" || m[1] === "red") ? "is-secondary" : "is-primary");
     head.appendChild(el("span", "fw-hl " + kind, m[2]));
     plain += m[2];
     last = re.lastIndex;

@@ -390,7 +390,7 @@ body {
   /* ---- headline ---- */
   var h = el("h2", "v-headline");
   var hs = typeof data.headline === "string" ? data.headline : "";
-  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g;
   var last = 0, m;
   while ((m = re.exec(hs)) !== null) {
     if (m.index > last) h.appendChild(document.createTextNode(hs.slice(last, m.index)));

@@ -343,7 +343,7 @@ html, body {
   /* headline */
   var h = el("h2", "v-head");
   var text = String(data.headline || "");
-  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g;
   var last = 0, m;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) h.appendChild(document.createTextNode(text.slice(last, m.index)));

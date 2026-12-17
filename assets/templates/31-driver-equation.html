@@ -44,6 +44,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 .v-hl { font-weight: 800; padding: 0 1px; }
 .v-hl-p { color: var(--v-primary); }
 .v-hl-s { color: var(--v-secondary); }
+.v-hl-n { color: var(--v-ink); background: linear-gradient(transparent 64%, var(--v-tag-bg) 64%); }
 
 /* stage */
 .v-stage { position: relative; min-width: 0; }
@@ -333,11 +334,11 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   }
   function buildHeadline(target, text) {
     var s = text == null ? "" : String(text);
-    var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+    var re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g;
     var last = 0, m;
     while ((m = re.exec(s)) !== null) {
       if (m.index > last) target.appendChild(document.createTextNode(s.slice(last, m.index)));
-      var kind = (m[1] === "primary" || m[1] === "blue") ? "v-hl-p" : "v-hl-s";
+      var kind = m[1] === "neutral" ? "v-hl-n" : ((m[1] === "primary" || m[1] === "blue") ? "v-hl-p" : "v-hl-s");
       target.appendChild(el("span", "v-hl " + kind, m[2]));
       last = re.lastIndex;
     }

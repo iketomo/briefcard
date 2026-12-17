@@ -406,13 +406,18 @@
 
   function renderMarkup(str, parent) {
     var s = String(str || '');
-    var re = /\{\{(primary|secondary|blue|red):([^{}]*)\}\}/g;
+    var re = /\{\{(primary|secondary|neutral|blue|red):([^{}]*)\}\}/g;
     var last = 0, m;
     while ((m = re.exec(s)) !== null) {
       if (m.index > last) parent.appendChild(document.createTextNode(s.slice(last, m.index)));
       var sp = document.createElement('span');
       sp.className = 'v-hl';
-      applyTone(sp, m[1]);
+      if (m[1] === 'neutral') {
+        sp.style.setProperty('--v-tone', 'var(--v-ink)');
+        sp.style.setProperty('--v-tone-soft', 'var(--v-tag-bg)');
+      } else {
+        applyTone(sp, m[1]);
+      }
       sp.textContent = m[2];
       parent.appendChild(sp);
       last = re.lastIndex;

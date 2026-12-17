@@ -124,6 +124,7 @@ body {
 }
 .paper-board .hl-primary,
 .paper-board .hl-secondary,
+.paper-board .hl-neutral,
 .paper-board .hl-blue,
 .paper-board .hl-red {
   padding: 0 3px;
@@ -134,6 +135,10 @@ body {
   background-size: 100% 100%;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+.paper-board .hl-neutral {
+  color: var(--v-ink);
+  background-image: linear-gradient(var(--v-tag-bg), var(--v-tag-bg));
 }
 .paper-board .hl-primary,
 .paper-board .hl-blue {
@@ -465,6 +470,7 @@ body {
 }
 .paper-board.is-anim .hl-primary,
 .paper-board.is-anim .hl-secondary,
+.paper-board.is-anim .hl-neutral,
 .paper-board.is-anim .hl-blue,
 .paper-board.is-anim .hl-red {
   animation: vHl var(--v-hdur, 450ms) cubic-bezier(0.65, 0, 0.35, 1) var(--v-hd, 200ms) both;
@@ -628,7 +634,7 @@ body {
   /* Headline with {{primary:..}} / {{secondary:..}} / {{blue:..}} / {{red:..}} */
   var h = el("h2", "headline");
   var headline = str(data.headline);
-  var parts = headline.split(/\{\{(primary|secondary|blue|red):([^{}]+?)\}\}/);
+  var parts = headline.split(/\{\{(primary|secondary|neutral|blue|red):([^{}]+?)\}\}/);
   var plain = "";
   var hlIndex = 0;
   for (var i = 0; i < parts.length; i += 3) {
@@ -638,7 +644,7 @@ body {
     }
     if (i + 2 < parts.length) {
       var kind = parts[i + 1];
-      var cls = (kind === "secondary" || kind === "red") ? "hl-secondary" : "hl-primary";
+      var cls = kind === "neutral" ? "hl-neutral" : ((kind === "secondary" || kind === "red") ? "hl-secondary" : "hl-primary");
       var span = el("span", cls, parts[i + 2]);
       var d = 200 + hlIndex * 90;
       span.style.setProperty("--v-hd", d + "ms");

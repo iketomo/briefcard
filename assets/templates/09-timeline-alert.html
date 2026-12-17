@@ -460,7 +460,7 @@ html, body {
 
   var head = el("h2", "v-head");
   var src = typeof data.headline === "string" ? data.headline : "";
-  var re = /\{\{(primary|secondary|blue|red):([\s\S]*?)\}\}/g;
+  var re = /\{\{(primary|secondary|neutral|blue|red):([\s\S]*?)\}\}/g;
   var last = 0, m;
   while ((m = re.exec(src)) !== null) {
     if (m.index > last) head.appendChild(document.createTextNode(src.slice(last, m.index)));

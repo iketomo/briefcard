@@ -108,6 +108,7 @@ body {
 }
 .vc-hl.is-p { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
 .vc-hl.is-s { --v-hl: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+.vc-hl.is-n { --v-hl: var(--v-ink); --v-hl-soft: var(--v-tag-bg); }
 
 /* ===== Flow (mobile: vertical) ===== */
 .vc-body {
@@ -556,11 +557,11 @@ body {
 
   var head = mk("h2", "vc-head");
   var hl = str(data.headline);
-  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g;
   var last = 0, m;
   while ((m = re.exec(hl)) !== null) {
     if (m.index > last) head.appendChild(document.createTextNode(hl.slice(last, m.index)));
-    var kind = (m[1] === "primary" || m[1] === "blue") ? "is-p" : "is-s";
+    var kind = m[1] === "neutral" ? "is-n" : ((m[1] === "primary" || m[1] === "blue") ? "is-p" : "is-s");
     head.appendChild(mk("span", "vc-hl " + kind, m[2]));
     last = re.lastIndex;
   }

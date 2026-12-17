@@ -121,10 +121,10 @@ html, body {
 .v-table { width: 100%; min-width: 0; }
 .v-hrow, .v-row {
   display: grid;
-  grid-template-columns: var(--v-cols);
+  grid-template-columns: var(--v-cols-sm, var(--v-cols));
   column-gap: 6px;
   align-items: center;
-  padding: 0 6px;
+  padding: 6px 6px;
   border-left: 5px solid transparent;
   min-width: 0;
 }
@@ -140,7 +140,7 @@ html, body {
   transform-origin: left center;
 }
 .v-row {
-  height: auto; min-height: 34px;
+  height: auto; min-height: 36px;
   border-bottom: 1px solid var(--v-line);
   font-size: 13px;
   color: var(--v-ink);
@@ -160,9 +160,12 @@ html, body {
 }
 .v-table.rows-5 .v-row { height: auto; min-height: 28px; }
 @media (min-width: 480px) {
-  .v-hrow { height: auto; min-height: 30px; column-gap: 8px; padding: 0 8px; }
-  .v-row { height: auto; min-height: 35px; font-size: 14px; column-gap: 8px; padding: 0 8px; }
-  .v-table.rows-5 .v-row { height: auto; min-height: 28px; }
+  .v-hrow { height: auto; min-height: 30px; column-gap: 8px; padding: 6px 8px; }
+  .v-row { height: auto; min-height: 36px; font-size: 14px; column-gap: 8px; padding: 6px 8px; }
+  .v-table.rows-5 .v-row { height: auto; min-height: 30px; }
+}
+@media (min-width: 560px) {
+  .v-hrow, .v-row { grid-template-columns: var(--v-cols-lg, var(--v-cols)); }
 }
 .v-table.cols-5 .v-hrow, .v-table.cols-5 .v-row { column-gap: 4px; padding: 0 4px; }
 
@@ -190,15 +193,22 @@ html, body {
   position: relative;
   display: inline-block;
   vertical-align: middle;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
-  line-height: 1.38;
-  padding: 1px 7px;
-  border-radius: 999px;
+  line-height: 1.28;
+  padding: 2px 8px;
+  border-radius: 7px;
   background: var(--v-tone-soft, var(--v-tag-bg));
   color: var(--v-tone, var(--v-sub));
   border: 1px solid color-mix(in srgb, var(--v-tone, var(--v-sub)) 28%, transparent);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media (min-width: 560px) {
+  .v-badge.is-short-badge { white-space: nowrap; }
 }
 .v-badge.is-lit {
   background: var(--v-tone, var(--v-primary));
@@ -540,13 +550,35 @@ html, body {
   if (rows.length >= 5) table.classList.add("rows-5");
 
   var shrink = cols.length >= 5;
-  var tpl = cols.map(function (c) {
+  var colHasBadge = cols.map(function () { return false; });
+  var colMaxBadgeLen = cols.map(function () { return 0; });
+  rows.forEach(function (r) {
+    var cs = (r && r.cells) || {};
+    cols.forEach(function (c, ci) {
+      var v = cs[c.key];
+      if (v && typeof v === "object" && v.badge != null && String(v.badge) !== "") {
+        colHasBadge[ci] = true;
+        colMaxBadgeLen[ci] = Math.max(colMaxBadgeLen[ci], Array.from(String(v.badge)).length);
+      }
+    });
+  });
+  var tplSm = cols.map(function (c, ci) {
     var w = Number(c && c.weight);
     if (!isFinite(w) || w <= 0) w = 1;
     if (shrink) w = Math.max(0.7, Math.min(w, 1.25));
+    if (colHasBadge[ci]) return "minmax(72px, " + Math.max(w, 0.9) + "fr)";
     return "minmax(0, " + w + "fr)";
   }).join(" ");
-  table.style.setProperty("--v-cols", tpl || "minmax(0, 1fr)");
+  var tplLg = cols.map(function (c, ci) {
+    var w = Number(c && c.weight);
+    if (!isFinite(w) || w <= 0) w = 1;
+    if (shrink) w = Math.max(0.7, Math.min(w, 1.25));
+    if (colHasBadge[ci] && colMaxBadgeLen[ci] <= 12) return "minmax(max-content, " + Math.min(w, 0.95) + "fr)";
+    return "minmax(0, " + w + "fr)";
+  }).join(" ");
+  table.style.setProperty("--v-cols", tplSm || "minmax(0, 1fr)");
+  table.style.setProperty("--v-cols-sm", tplSm || "minmax(0, 1fr)");
+  table.style.setProperty("--v-cols-lg", tplLg || "minmax(0, 1fr)");
 
   function alignCls(a) {
     return a === "right" ? "v-al-right" : (a === "center" ? "v-al-center" : "v-al-left");
@@ -584,10 +616,15 @@ html, body {
       if (ci === 0) cell.classList.add("v-first");
       if (c.align === "right") cell.classList.add("v-num");
       if (typeof v === "object" && v.badge != null && String(v.badge) !== "") {
-        var pill = el("span", "v-badge");
+        var btxt = String(v.badge);
+        var pill = el("span", "v-badge" + (Array.from(btxt).length <= 12 ? " is-short-badge" : ""));
         applyTone(pill, v.tone || r.tone || "neutral");
         if (r.highlight) pill.classList.add("is-lit");
-        pill.appendChild(makeAdaptiveText({ text: String(v.badge) }, 6, 12));
+        if (v.short != null || v.medium != null) {
+          pill.appendChild(makeAdaptiveText({ text: btxt, medium: v.medium != null ? String(v.medium) : btxt, short: v.short != null ? String(v.short) : btxt }, 999, 999));
+        } else {
+          pill.textContent = btxt;
+        }
         cell.appendChild(pill);
       } else {
         cell.appendChild(makeAdaptiveText(v, 6, 12));

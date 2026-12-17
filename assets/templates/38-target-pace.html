@@ -42,6 +42,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 .v-headline { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--v-line); font-size: clamp(16px, 3.8vw, 21px); line-height: 1.24; font-weight: 800; letter-spacing: 0.01em; color: var(--v-ink); overflow-wrap: anywhere; }
 .v-hl-primary { color: var(--v-primary); background: linear-gradient(transparent 64%, var(--v-primary-soft) 64%); }
 .v-hl-secondary { color: var(--v-secondary); background: linear-gradient(transparent 64%, var(--v-secondary-soft) 64%); }
+.v-hl-neutral { color: var(--v-ink); background: linear-gradient(transparent 64%, var(--v-tag-bg) 64%); }
 
 .v-rows { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .v-row { min-width: 0; padding: 2px 8px; border: 1px solid transparent; border-radius: calc(var(--radius, 12px) - 4px); cursor: pointer; outline: none; }
@@ -288,11 +289,11 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   }
   function renderHeadline(el, str) {
     while (el.firstChild) el.removeChild(el.firstChild);
-    var s = String(str || ""), re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g, last = 0, m;
+    var s = String(str || ""), re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g, last = 0, m;
     while ((m = re.exec(s))) {
       if (m.index > last) el.appendChild(document.createTextNode(s.slice(last, m.index)));
       var span = document.createElement("span");
-      span.className = (m[1] === "primary" || m[1] === "blue") ? "v-hl-primary" : "v-hl-secondary";
+      span.className = m[1] === "neutral" ? "v-hl-neutral" : ((m[1] === "primary" || m[1] === "blue") ? "v-hl-primary" : "v-hl-secondary");
       span.textContent = m[2];
       el.appendChild(span);
       last = re.lastIndex;

@@ -55,7 +55,7 @@ html, body {
 .v-head {
   margin: 6px 0 0;
   font-size: clamp(17px, 4.2vw, 22px);
-  line-height: 1.28;
+  line-height: 1.38;
   font-weight: 800;
   letter-spacing: -.005em;
   padding-bottom: 7px;
@@ -69,10 +69,11 @@ html, body {
 }
 .v-hl-primary { color: var(--v-primary); background-image: linear-gradient(var(--v-primary-soft), var(--v-primary-soft)); }
 .v-hl-secondary { color: var(--v-secondary); background-image: linear-gradient(var(--v-secondary-soft), var(--v-secondary-soft)); }
+.v-hl-neutral { color: var(--v-ink); background-image: linear-gradient(var(--v-tag-bg), var(--v-tag-bg)); }
 .v-badge {
   display: inline-block; vertical-align: middle; white-space: nowrap;
-  margin-left: 8px; padding: 3px 9px 3px 8px; border-radius: 999px;
-  font-size: 13px; line-height: 1; font-weight: 800; letter-spacing: .01em;
+  margin: 2px 0 2px 8px; padding: 3px 9px 3px 8px; border-radius: 999px;
+  font-size: 13px; line-height: 1.15; font-weight: 800; letter-spacing: .01em;
   font-variant-numeric: tabular-nums;
   background: var(--v-secondary); color: var(--v-card);
   transform-origin: 0 50%;
@@ -117,13 +118,13 @@ html, body {
 }
 .v-dot.is-hl { width: 11px; height: 11px; margin-left: -5.5px; bottom: calc(var(--v-h) - 5.5px); background: var(--v-tone); border-color: var(--v-card); box-shadow: 0 0 0 1.5px var(--v-tone); }
 .v-val {
-  position: absolute; left: -6px; right: -6px; bottom: calc(var(--v-h) + 8px);
+  position: absolute; left: 0; right: 0; padding: 0 2px; bottom: calc(var(--v-h) + 8px);
   text-align: center; white-space: nowrap;
-  font-size: 15px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em;
+  font-size: 14px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em;
   font-variant-numeric: tabular-nums; color: var(--v-ink);
   transform-origin: 50% 100%;
 }
-.v-val.is-hl { font-size: 18px; color: var(--v-tone); }
+.v-val.is-hl { font-size: 16.5px; color: var(--v-tone); }
 .v-labels { position: absolute; left: 0; right: 0; bottom: 0; height: var(--v-label-h); }
 .v-label { overflow: visible; text-align: center; padding: 4px 3px 0; overflow-wrap: anywhere; }
 .v-period {
@@ -133,8 +134,8 @@ html, body {
 .v-note {
   display: none; overflow: visible; white-space: normal;
   font-size: 13px; line-height: 17px; color: var(--v-sub); overflow-wrap: anywhere; line-break: strict; }
-.paper-board.v-dense .v-val { font-size: 13px; }
-.paper-board.v-dense .v-val.is-hl { font-size: 15px; }
+.paper-board.v-dense .v-val { font-size: 12px; }
+.paper-board.v-dense .v-val.is-hl { font-size: 13.5px; }
 .paper-board.v-dense .v-period { letter-spacing: -.03em; }
 
 @media (min-width: 480px) {
@@ -277,10 +278,10 @@ html, body {
   /* headline */
   var head = el("h2", "v-head");
   var hl = String(data.headline || "");
-  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g, last = 0, m;
+  var re = /\{\{(primary|secondary|blue|red|neutral):([^}]*)\}\}/g, last = 0, m;
   while ((m = re.exec(hl)) !== null) {
     if (m.index > last) head.appendChild(document.createTextNode(hl.slice(last, m.index)));
-    var kind = (m[1] === "secondary" || m[1] === "red") ? "secondary" : "primary";
+    var kind = m[1] === "neutral" ? "neutral" : ((m[1] === "secondary" || m[1] === "red") ? "secondary" : "primary");
     head.appendChild(el("span", "v-hl v-hl-" + kind, m[2]));
     last = re.lastIndex;
   }
@@ -294,13 +295,28 @@ html, body {
   board.appendChild(head);
 
   /* stage */
+  function parseVal(p) {
+    if (p && p.value != null && p.value !== "" && isFinite(Number(p.value))) return Number(p.value);
+    var s = String(p && p.display != null ? p.display : "").replace(/,/g, "").trim();
+    var m = s.match(/([▲△−\-+]?)\s*(\d+(?:\.\d+)?)\s*(兆|億|万|千)?/);
+    if (!m) return 0;
+    var val = parseFloat(m[2]);
+    if (!isFinite(val)) return 0;
+    if (m[1] === "▲" || m[1] === "△" || m[1] === "−" || m[1] === "-") val = -val;
+    var mul = m[3] === "兆" ? 1e12 : m[3] === "億" ? 1e8 : m[3] === "万" ? 1e4 : m[3] === "千" ? 1e3 : 1;
+    return val * mul;
+  }
   var pts = Array.isArray(data.points) ? data.points.slice(0, 5) : [];
   var N = Math.max(pts.length, 1);
   board.style.setProperty("--v-n", String(N));
   if (N >= 5) board.classList.add("v-dense");
-  var maxV = 0;
-  pts.forEach(function (p) { var v = Number(p && p.value); if (isFinite(v) && v > maxV) maxV = v; });
-  if (maxV <= 0) maxV = 1;
+  var vals = pts.map(parseVal);
+  var maxV = vals.length ? Math.max.apply(null, vals) : 1;
+  var minV = vals.length ? Math.min.apply(null, vals) : 0;
+  if (!isFinite(maxV) || maxV <= 0) maxV = 1;
+  var tightRange = minV > 0 && maxV > minV && (minV / maxV) > 0.55;
+  var baseV = tightRange ? minV * 0.65 : 0;
+  var spanV = Math.max(1e-6, maxV - baseV);
 
   var stage = el("div", "v-stage");
   var bands = el("div", "v-bands");
@@ -313,8 +329,10 @@ html, body {
   var hlTone = null;
   pts.forEach(function (p, i) {
     p = p || {};
-    var v = Number(p.value); if (!isFinite(v) || v < 0) v = 0;
-    var pct = Math.max(4, Math.min(100, v / maxV * 100));
+    var v = vals[i]; if (!isFinite(v) || v < 0) v = 0;
+    var pct = tightRange
+      ? Math.max(12, Math.min(100, ((v - baseV) / spanV) * 82 + 18))
+      : Math.max(6, Math.min(100, (v / maxV) * 100));
     var isHl = p.highlight === true;
     var tn = resolveTone(p.tone || "primary");
     if (isHl && !hlTone) hlTone = tn;

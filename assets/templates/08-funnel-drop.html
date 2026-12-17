@@ -117,25 +117,32 @@ html, body {
 .fd-list {
   flex: 1 1 auto;
   margin-top: 10px;
-  display: grid;
-  grid-template-columns: fit-content(36%) minmax(0, 1fr) auto;
-  grid-auto-rows: minmax(var(--v-row-h), 1fr);
-  column-gap: 8px;
-  row-gap: var(--v-row-gap);
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
 }
-.fd-row { display: contents; }
+.fd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "lab badge" "track track";
+  column-gap: 8px;
+  row-gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
 .fd-label {
+  grid-area: lab;
   min-width: 0;
   padding-left: 7px;
   border-left: 3px solid var(--v-tone, var(--v-sub));
   font-size: 13px;
   font-weight: 700;
-  line-height: 22px;
+  line-height: 1.35;
   white-space: normal;
   overflow: visible;
   color: var(--v-ink); overflow-wrap: anywhere; line-break: strict; }
 .fd-track {
+  grid-area: track;
   position: relative;
   height: 22px;
   min-width: 0;
@@ -179,16 +186,21 @@ html, body {
 .fd-last .fd-label { color: var(--v-tone, var(--v-ink)); }
 
 .fd-badge {
+  grid-area: badge;
   justify-self: end;
-  height: 22px;
-  line-height: 22px;
-  padding: 0 8px;
+  height: auto;
+  min-height: 22px;
+  line-height: 1.3;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--v-tone-soft, var(--v-tag-bg));
   color: var(--v-tone, var(--v-sub));
   font-size: 13px;
   font-weight: 700;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: right;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .fd-last .fd-badge { background: var(--v-tone, var(--v-secondary)); color: #ffffff; }
 
@@ -197,7 +209,16 @@ html, body {
   .paper-board[data-v-count="3"] { --v-row-h: 48px; --v-row-gap: 8px; }
   .paper-board[data-v-count="4"] { --v-row-h: 40px; --v-row-gap: 6px; }
   .paper-board[data-v-count="5"] { --v-row-h: 34px; --v-row-gap: 5px; }
-  .fd-list { column-gap: 12px; grid-template-columns: fit-content(32%) minmax(0, 1fr) auto; }
+  .fd-list {
+    display: grid;
+    grid-template-columns: fit-content(30%) minmax(140px, 1fr) fit-content(36%);
+    grid-auto-rows: minmax(var(--v-row-h), 1fr);
+    column-gap: 12px;
+    row-gap: var(--v-row-gap);
+    align-items: center;
+  }
+  .fd-row { display: contents; }
+  .fd-label, .fd-track, .fd-badge { grid-area: auto; }
   .fd-label { font-size: 14px; }
   .fd-val { font-size: 14px; }
   .fd-last .fd-val { font-size: 16px; }
@@ -381,12 +402,17 @@ html, body {
 
   var head = mk("h2", "fd-head");
   var hl = str(data.headline);
-  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var re = /\{\{(primary|secondary|blue|red|neutral):([^}]*)\}\}/g;
   var last = 0, m;
   while ((m = re.exec(hl)) !== null) {
     if (m.index > last) head.appendChild(document.createTextNode(hl.slice(last, m.index)));
     var span = mk("span", "fd-hl", m[2]);
-    setTone(span, m[1]);
+    if (m[1] === "neutral") {
+      span.style.setProperty("--v-tone", "var(--v-ink)");
+      span.style.setProperty("--v-tone-soft", "var(--v-tag-bg)");
+    } else {
+      setTone(span, m[1]);
+    }
     head.appendChild(span);
     last = re.lastIndex;
   }

@@ -71,6 +71,7 @@ html, body {
 }
 .v-hl.is-p { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
 .v-hl.is-s { --v-hl: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+.v-hl.is-n { --v-hl: var(--v-ink); --v-hl-soft: var(--v-tag-bg); }
 
 /* ---- tabs (mobile) ---- */
 .v-tabs {
@@ -311,12 +312,13 @@ html, body {
   var hd = el("div", "v-hd");
   var h = el("h2", "v-h");
   var text = str(data.headline);
-  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g;
   var last = 0, m;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) h.appendChild(document.createTextNode(text.slice(last, m.index)));
     var k = m[1];
-    var span = el("span", "v-hl " + ((k === "primary" || k === "blue") ? "is-p" : "is-s"), m[2]);
+    var hlCls = k === "neutral" ? "is-n" : ((k === "primary" || k === "blue") ? "is-p" : "is-s");
+    var span = el("span", "v-hl " + hlCls, m[2]);
     h.appendChild(span);
     last = re.lastIndex;
   }

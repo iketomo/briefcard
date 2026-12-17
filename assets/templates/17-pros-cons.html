@@ -79,6 +79,7 @@ html, body {
 }
 .v-hl-p { --v-hl: var(--v-primary); --v-hl-soft: var(--v-primary-soft); }
 .v-hl-s { --v-hl: var(--v-secondary); --v-hl-soft: var(--v-secondary-soft); }
+.v-hl-n { --v-hl: var(--v-ink); --v-hl-soft: var(--v-tag-bg); }
 
 /* ===== Body ===== */
 .v-body { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: 8px; min-width: 0; }
@@ -305,12 +306,12 @@ html, body {
 
   var h = el("h2", "v-h");
   var hl = str(data.headline, "");
-  var re = /\{\{(primary|secondary|blue|red):([\s\S]*?)\}\}/g;
+  var re = /\{\{(primary|secondary|neutral|blue|red):([\s\S]*?)\}\}/g;
   var last = 0, m;
   while ((m = re.exec(hl)) !== null) {
     if (m.index > last) h.appendChild(document.createTextNode(hl.slice(last, m.index)));
-    var isP = (m[1] === "primary" || m[1] === "blue");
-    h.appendChild(el("span", "v-hl " + (isP ? "v-hl-p" : "v-hl-s"), m[2]));
+    var hlCls = m[1] === "neutral" ? "v-hl-n" : ((m[1] === "primary" || m[1] === "blue") ? "v-hl-p" : "v-hl-s");
+    h.appendChild(el("span", "v-hl " + hlCls, m[2]));
     last = re.lastIndex;
   }
   if (last < hl.length) h.appendChild(document.createTextNode(hl.slice(last)));

@@ -373,12 +373,17 @@ body {
   /* ---- Headline ---- */
   var h = el("h2", "sc-headline");
   var src = String(data.headline || "");
-  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g;
   var last = 0, m;
   while ((m = re.exec(src)) !== null) {
     if (m.index > last) h.appendChild(document.createTextNode(src.slice(last, m.index)));
     var hl = el("span", "sc-hl", m[2]);
-    applyTone(hl, m[1]);
+    if (m[1] === "neutral") {
+      hl.style.setProperty("--v-tone", "var(--v-ink)");
+      hl.style.setProperty("--v-tone-soft", "var(--v-tag-bg)");
+    } else {
+      applyTone(hl, m[1]);
+    }
     h.appendChild(hl);
     last = re.lastIndex;
   }

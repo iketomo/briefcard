@@ -97,6 +97,7 @@ html, body {
 }
 .v-hl-p { --v-tone: var(--v-primary); --v-tone-soft: var(--v-primary-soft); }
 .v-hl-s { --v-tone: var(--v-secondary); --v-tone-soft: var(--v-secondary-soft); }
+.v-hl-n { --v-tone: var(--v-ink); --v-tone-soft: var(--v-tag-bg); }
 .v-stage {
   margin-top: 10px;
   height: 148px;
@@ -323,13 +324,13 @@ html, body {
 
   var head = document.getElementById("v-head");
   var hl = data.headline != null ? String(data.headline) : "";
-  var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g;
+  var re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g;
   var last = 0, m;
   while ((m = re.exec(hl)) !== null) {
     if (m.index > last) head.appendChild(document.createTextNode(hl.slice(last, m.index)));
     var sp = document.createElement("span");
-    var isP = (m[1] === "primary" || m[1] === "blue");
-    sp.className = "v-hl " + (isP ? "v-hl-p" : "v-hl-s");
+    var hlCls = m[1] === "neutral" ? "v-hl-n" : ((m[1] === "primary" || m[1] === "blue") ? "v-hl-p" : "v-hl-s");
+    sp.className = "v-hl " + hlCls;
     sp.textContent = m[2];
     head.appendChild(sp);
     last = re.lastIndex;

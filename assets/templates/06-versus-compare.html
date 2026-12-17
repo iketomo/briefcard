@@ -441,11 +441,11 @@ html, body {
   }
 
   function fillHeadline(node, str) {
-    var re = /\{\{(primary|secondary|blue|red):([\s\S]*?)\}\}/g;
+    var re = /\{\{(primary|secondary|neutral|blue|red):([\s\S]*?)\}\}/g;
     var last = 0, m, hi = 0;
     while ((m = re.exec(str)) !== null) {
       if (m.index > last) node.appendChild(document.createTextNode(str.slice(last, m.index)));
-      var kind = (m[1] === "primary" || m[1] === "blue") ? "primary" : "secondary";
+      var kind = m[1] === "neutral" ? "neutral" : ((m[1] === "primary" || m[1] === "blue") ? "primary" : "secondary");
       var s = el("span", "vs-hl vs-t-" + kind, m[2]);
       s.style.setProperty("--v-hi", String(hi++));
       node.appendChild(s);

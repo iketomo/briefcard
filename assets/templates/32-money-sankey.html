@@ -363,12 +363,17 @@
   function renderHeadline(el, str) {
     clear(el);
     str = String(str || '');
-    var re = /\{\{(primary|secondary|blue|red):([^}]*)\}\}/g, last = 0, m;
+    var re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g, last = 0, m;
     while ((m = re.exec(str))) {
       if (m.index > last) el.appendChild(document.createTextNode(str.slice(last, m.index)));
       var sp = document.createElement('span');
       sp.className = 'v-hl';
-      applyTone(sp, m[1]);
+      if (m[1] === 'neutral') {
+        sp.style.setProperty('--v-tone', 'var(--v-ink)');
+        sp.style.setProperty('--v-tone-soft', 'var(--v-tag-bg)');
+      } else {
+        applyTone(sp, m[1]);
+      }
       sp.textContent = m[2];
       el.appendChild(sp);
       last = re.lastIndex;

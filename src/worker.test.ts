@@ -111,6 +111,16 @@ test('applies palette, custom HEX settings, and validates archive folder safety 
     const tplHtml = fs.readFileSync(path.join(tplDir, `${t.id}.html`), 'utf8')
     assert.equal(/text-overflow:\s*ellipsis/i.test(tplHtml), false, `${t.id} should not use ellipsis`)
     assert.equal(/-webkit-line-clamp:\s*\d+/i.test(tplHtml), false, `${t.id} should not use line-clamp`)
+    assert.equal(
+      /\\\{\\\{\(\?:?(?:primary\|secondary\|blue\|red)\):/.test(tplHtml),
+      false,
+      `${t.id} headline regex must include neutral`,
+    )
+    assert.equal(
+      /\\\{\\\{[^\n]*(?:neutral|\[a-zA-Z\]\+)[^\n]*:/i.test(tplHtml),
+      true,
+      `${t.id} should support {{neutral:...}} headline highlight tokens`,
+    )
   }
 
   const nextState = await worker.request('state.get')

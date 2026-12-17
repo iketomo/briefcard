@@ -56,6 +56,7 @@ html, body {
 }
 .pg-hl-p { color: var(--v-primary); background-image: linear-gradient(transparent 60%, var(--v-primary-soft) 60%); }
 .pg-hl-s { color: var(--v-secondary); background-image: linear-gradient(transparent 60%, var(--v-secondary-soft) 60%); }
+.pg-hl-n { color: var(--v-ink); background-image: linear-gradient(transparent 60%, var(--v-tag-bg) 60%); }
 
 /* ---------- pillars (mobile: slim rows) ---------- */
 .pg-grid { margin-top: 6px; display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
@@ -63,11 +64,12 @@ html, body {
   --v-tone: var(--v-ink); --v-tone-soft: var(--v-tag-bg); --v-i: 0;
   position: relative; isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "head metric" "note metric";
-  column-gap: 10px; row-gap: 2px; align-items: center;
-  padding: 6px 12px 6px 14px;
+  grid-template-columns: minmax(0, 1fr) fit-content(44%);
+  grid-template-areas: "head metric" "note note";
+  column-gap: 10px; row-gap: 5px; align-items: start;
+  padding: 8px 12px 8px 14px;
   border-radius: calc(var(--radius, 12px) - 4px);
+  min-width: 0;
 }
 .pl-bg {
   position: absolute; inset: 0; z-index: -1;
@@ -81,32 +83,42 @@ html, body {
   border-radius: calc(var(--radius, 12px) - 4px) 0 0 calc(var(--radius, 12px) - 4px);
   transform-origin: center bottom;
 }
-.pl-head { grid-area: head; display: flex; align-items: center; gap: 6px; overflow: hidden; }
+.pl-head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  overflow: visible;
+}
 .pl-role {
-  flex: 0 0 auto; font-size: 13px; line-height: 20px; font-weight: 700;
-  padding: 0 7px; border-radius: 999px;
-  background: var(--v-tag-bg); color: var(--v-sub); white-space: nowrap;
+  flex: 0 0 auto; font-size: 13px; line-height: 1.3; font-weight: 700;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--v-tag-bg); color: var(--v-sub);
+  white-space: normal; max-width: 100%; overflow-wrap: anywhere; line-break: strict;
 }
 .pl.is-hl .pl-role { background: var(--v-tone); color: #ffffff; }
 .pl-name {
-  font-size: 14.5px; line-height: 1.25; font-weight: 800; color: var(--v-ink);
-  white-space: normal; overflow: visible; overflow-wrap: anywhere; line-break: strict; }
+  font-size: 14.5px; line-height: 1.28; font-weight: 800; color: var(--v-ink);
+  white-space: normal; overflow: visible; overflow-wrap: anywhere; line-break: strict; min-width: 0; max-width: 100%; }
 .pl-note {
-  grid-area: note; font-size: 13px; line-height: 17px; color: var(--v-sub);
-  white-space: normal; overflow: visible; overflow-wrap: anywhere; line-break: strict; }
+  grid-area: note; font-size: 13px; line-height: 1.35; color: var(--v-sub);
+  white-space: normal; overflow: visible; overflow-wrap: anywhere; line-break: strict; min-width: 0; }
 .pl-metric {
-  grid-area: metric; font-size: 23px; line-height: 1; font-weight: 900;
-  color: var(--v-tone); letter-spacing: -0.01em; white-space: nowrap;
-  font-variant-numeric: tabular-nums; transform-origin: right center;
+  grid-area: metric; font-size: clamp(18px, 4.5vw, 24px); line-height: 1.15; font-weight: 900;
+  color: var(--v-tone); letter-spacing: -0.01em; white-space: normal; text-align: right; align-self: center;
+  font-variant-numeric: tabular-nums; transform-origin: right center; overflow-wrap: anywhere; line-break: strict;
 }
-.pl.is-hl .pl-metric { font-size: 25px; }
-.pg-grid[data-count="2"] .pl { padding-top: 13px; padding-bottom: 13px; }
-.pg-grid[data-count="4"] { gap: 4px; }
-.pg-grid[data-count="4"] .pl { padding-top: 3px; padding-bottom: 3px; row-gap: 0; }
-.pg-grid[data-count="4"] .pl-role { line-height: 17px; }
-.pg-grid[data-count="4"] .pl-note { line-height: 16px; }
-.pg-grid[data-count="4"] .pl-metric { font-size: 21px; }
-.pg-grid[data-count="4"] .pl.is-hl .pl-metric { font-size: 22px; }
+.pl.is-hl .pl-metric { font-size: clamp(19px, 4.8vw, 25px); }
+.pg-grid[data-count="2"] .pl { padding-top: 12px; padding-bottom: 12px; }
+.pg-grid[data-count="4"] { gap: 6px; }
+.pg-grid[data-count="4"] .pl { padding: 8px 12px 8px 14px; row-gap: 5px; }
+.pg-grid[data-count="4"] .pl-role { line-height: 1.3; }
+.pg-grid[data-count="4"] .pl-note { line-height: 1.35; }
+.pg-grid[data-count="4"] .pl-metric { font-size: clamp(18px, 4.2vw, 22px); }
+.pg-grid[data-count="4"] .pl.is-hl .pl-metric { font-size: clamp(19px, 4.4vw, 23px); }
 
 /* ---------- >=480: columns / 2x2 ---------- */
 @media (min-width: 480px) {
@@ -131,17 +143,17 @@ html, body {
   }
   .pg-grid:not([data-count="4"]) .pl-name { font-size: 15.5px; max-width: 100%; }
   .pg-grid:not([data-count="4"]) .pl-metric {
-    order: 2; margin-top: auto; padding-top: 8px;
-    font-size: clamp(26px, 4.6vw, 36px); transform-origin: left bottom;
+    order: 2; margin-top: auto; padding-top: 8px; align-self: flex-start; text-align: left;
+    font-size: clamp(24px, 4.2vw, 34px); transform-origin: left bottom; max-width: 100%;
   }
-  .pg-grid:not([data-count="4"]) .pl.is-hl .pl-metric { font-size: clamp(28px, 5vw, 40px); }
+  .pg-grid:not([data-count="4"]) .pl.is-hl .pl-metric { font-size: clamp(26px, 4.6vw, 38px); }
   .pg-grid:not([data-count="4"]) .pl-note { order: 3; margin-top: 4px; max-width: 100%; }
 
-  .pg-grid[data-count="4"] .pl { padding: 9px 12px 9px 15px; row-gap: 3px; }
-  .pg-grid[data-count="4"] .pl-role { line-height: 20px; }
-  .pg-grid[data-count="4"] .pl-note { line-height: 17px; }
-  .pg-grid[data-count="4"] .pl-metric { font-size: 25px; }
-  .pg-grid[data-count="4"] .pl.is-hl .pl-metric { font-size: 27px; }
+  .pg-grid[data-count="4"] .pl { grid-template-columns: minmax(0, 1fr) fit-content(48%); padding: 10px 12px 10px 15px; row-gap: 5px; }
+  .pg-grid[data-count="4"] .pl-role { line-height: 1.3; }
+  .pg-grid[data-count="4"] .pl-note { line-height: 1.35; }
+  .pg-grid[data-count="4"] .pl-metric { font-size: clamp(16px, 2.4vw, 21px); }
+  .pg-grid[data-count="4"] .pl.is-hl .pl-metric { font-size: clamp(17px, 2.6vw, 22px); }
 }
 
 /* ---------- motion (only while .is-anim) ---------- */
@@ -266,13 +278,13 @@ html, body {
 
   var head = document.getElementById("pg-head");
   var text = str(data.headline);
-  var re = /\{\{(primary|secondary|blue|red):([\s\S]*?)\}\}/g;
+  var re = /\{\{(primary|secondary|blue|red|neutral):([\s\S]*?)\}\}/g;
   var last = 0, m;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) head.appendChild(document.createTextNode(text.slice(last, m.index)));
     var span = document.createElement("span");
-    var isP = m[1] === "primary" || m[1] === "blue";
-    span.className = "pg-hl " + (isP ? "pg-hl-p" : "pg-hl-s");
+    var cls = m[1] === "neutral" ? "pg-hl-n" : ((m[1] === "primary" || m[1] === "blue") ? "pg-hl-p" : "pg-hl-s");
+    span.className = "pg-hl " + cls;
     span.textContent = m[2];
     head.appendChild(span);
     last = re.lastIndex;

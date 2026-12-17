@@ -132,6 +132,10 @@ html, body {
   color: var(--v-secondary);
   background-image: linear-gradient(var(--v-secondary-soft), var(--v-secondary-soft));
 }
+.v-hl-neutral {
+  color: var(--v-ink);
+  background-image: linear-gradient(var(--v-tag-bg), var(--v-tag-bg));
+}
 
 /* ---------- list ---------- */
 .v-list {
@@ -171,7 +175,7 @@ html, body {
   color: var(--v-tone-ink, var(--v-ink));
 }
 .v-num-ghost { visibility: hidden; }
-.v-num-live { position: absolute; top: 0; right: 0; }
+.v-num-live { position: absolute; inset: 0; width: 100%; }
 
 .v-nm {
   display: block;
@@ -199,10 +203,11 @@ html, body {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   min-width: 0;
 }
-.v-hero-l { flex: 1 1 auto; min-width: 0; }
+.v-hero-l { flex: 1 1 140px; min-width: 0; }
 .rank-hero .v-nm {
   font-size: 14px;
   line-height: 1.2;
@@ -264,7 +269,7 @@ html, body {
 /* dense (5–6 items) */
 .is-dense .rank-hero {
   display: grid;
-  grid-template-columns: 42% minmax(0, 1fr) 76px;
+  grid-template-columns: minmax(0, 38%) minmax(96px, 1fr) max-content;
   column-gap: 10px;
   align-items: center;
   padding: 8px 10px 8px 12px;
@@ -276,7 +281,7 @@ html, body {
 .is-dense .rank-hero .v-nm { font-size: 14px; line-height: 22px; }
 .is-dense .v-note { display: none; }
 .is-dense .rank-item {
-  grid-template-columns: 42% minmax(0, 1fr) 64px;
+  grid-template-columns: minmax(0, 38%) minmax(96px, 1fr) max-content;
   grid-template-areas: "nm bar num";
   column-gap: 10px;
   row-gap: 0;
@@ -284,6 +289,93 @@ html, body {
 }
 .is-dense .rank-item .v-nm { line-height: 19px; font-size: 14px; }
 .is-dense .rank-item .v-num { line-height: 19px; font-size: 15px; }
+
+.is-dense.is-long-val .rank-hero {
+  display: block;
+  padding: 8px 12px;
+}
+.is-dense.is-long-val .v-hero-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.is-dense.is-long-val .v-hero-l { flex: 1 1 150px; min-width: 0; }
+.is-dense.is-long-val .rank-hero .v-num {
+  flex: 0 1 auto;
+  font-size: clamp(16px, 4.4vw, 20px);
+  line-height: 1.25;
+  white-space: normal;
+  text-align: right;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.is-dense.is-long-val .rank-hero .v-track {
+  margin-top: 6px;
+  width: 100%;
+  height: 14px;
+}
+.is-dense.is-long-val .rank-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "nm num" "bar bar";
+  column-gap: 10px;
+  row-gap: 4px;
+  padding: 5px 4px;
+}
+.is-dense.is-long-val .rank-item .v-nm { line-height: 1.28; }
+.is-dense.is-long-val .rank-item .v-num {
+  font-size: 14px;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: right;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 479px) {
+  .is-dense .rank-hero {
+    display: block;
+    padding: 8px 12px;
+  }
+  .is-dense .v-hero-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .is-dense .v-hero-l { flex: 1 1 140px; min-width: 0; }
+  .is-dense .rank-hero .v-num {
+    flex: 0 1 auto;
+    font-size: clamp(16px, 4.4vw, 20px);
+    line-height: 1.25;
+    white-space: normal;
+    text-align: right;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .is-dense .rank-hero .v-track {
+    margin-top: 6px;
+    width: 100%;
+    height: 14px;
+  }
+  .is-dense .rank-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "nm num" "bar bar";
+    column-gap: 10px;
+    row-gap: 4px;
+    padding: 5px 4px;
+  }
+  .is-dense .rank-item .v-nm { line-height: 1.28; }
+  .is-dense .rank-item .v-num {
+    font-size: 14px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: right;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
 
 /* ---------- motion (only while .is-anim) ---------- */
 .is-anim .v-tag,
@@ -436,14 +528,14 @@ html, body {
   var head = el("h2", "v-head");
   var headIn = el("span", "v-head-in");
   var hl = data.headline != null ? String(data.headline) : "";
-  var re = /\{\{(primary|secondary|blue|red):([\s\S]*?)\}\}/g;
+  var re = /\{\{(primary|secondary|blue|red|neutral):([\s\S]*?)\}\}/g;
   var last = 0, m, plain = "";
   while ((m = re.exec(hl)) !== null) {
     if (m.index > last) {
       headIn.appendChild(document.createTextNode(hl.slice(last, m.index)));
       plain += hl.slice(last, m.index);
     }
-    var kind = (m[1] === "primary" || m[1] === "blue") ? "primary" : "secondary";
+    var kind = m[1] === "neutral" ? "neutral" : ((m[1] === "primary" || m[1] === "blue") ? "primary" : "secondary");
     headIn.appendChild(el("span", "v-hl v-hl-" + kind, m[2]));
     plain += m[2];
     last = re.lastIndex;
@@ -469,6 +561,11 @@ html, body {
   }
   var allPct = items.every(function (it) { return typeof it.pct === "number" && isFinite(it.pct); });
   var maxVal = items.reduce(function (a, it) { return Math.max(a, numFrom(it)); }, 0) || 1;
+  var hasLongVal = items.some(function (it) {
+    var d = it.display != null && String(it.display) !== "" ? String(it.display) : (Math.round(numFrom(it) * 10) / 10) + "%";
+    return Array.from(d).length > 7;
+  });
+  if (hasLongVal) board.classList.add("is-long-val");
 
   var heroIdx = -1;
   for (var i = 0; i < n; i++) { if (items[i].highlight === true) { heroIdx = i; break; } }
