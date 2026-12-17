@@ -76,7 +76,7 @@ const COMPACT_HINTS = {
 const manifestRaw = JSON.parse(
   fs.readFileSync(path.join(PLUGIN_ROOT, 'orca-plugin.json'), 'utf8'),
 )
-const PLUGIN_VERSION = manifestRaw.version || '0.1.5'
+const PLUGIN_VERSION = manifestRaw.version || '0.1.6'
 const palettesMap = JSON.parse(
   fs.readFileSync(path.join(PLUGIN_ROOT, 'assets', 'palettes.json'), 'utf8'),
 )
@@ -881,6 +881,7 @@ function injectAutofitLayer(html) {
     var tag = el.tagName;
     if (tag === "SCRIPT" || tag === "STYLE" || tag === "SVG" || tag === "BUTTON") return false;
     if (el.closest && el.closest("svg")) return false;
+    if (el.closest && el.closest("[data-bf-skip]")) return false;
     if (!el.textContent || !el.textContent.trim()) return false;
     for (var i = 0; i < el.children.length; i++) {
       var c = el.children[i];

@@ -238,6 +238,7 @@ export function injectAutofitLayer(html: string): string {
     var tag = el.tagName;
     if (tag === "SCRIPT" || tag === "STYLE" || tag === "SVG" || tag === "BUTTON") return false;
     if (el.closest && el.closest("svg")) return false;
+    if (el.closest && el.closest("[data-bf-skip]")) return false;
     if (!el.textContent || !el.textContent.trim()) return false;
     for (var i = 0; i < el.children.length; i++) {
       var c = el.children[i];

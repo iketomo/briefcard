@@ -332,3 +332,75 @@ test('BriefCard MCP defaults visualFrequency to balanced and reflects proactive 
     fs.rmSync(scratchDir, { recursive: true, force: true })
   }
 })
+
+test('BriefCard positioning maps (10-quadrant-map, 25-positioning-bubble) render with outer axes, data-bf-skip, and valid data', async () => {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-pos-state-'))
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-pos-scratch-'))
+  fs.writeFileSync(
+    path.join(stateDir, 'runtime-state.json'),
+    JSON.stringify({ schemaVersion: 2, settings: { defaultPalette: 'paper' }, customPresets: [] }),
+  )
+  const client = startMcpClient({
+    BRIEFCARD_STATE_DIR: stateDir,
+    ORCA_CHAT_SCRATCH_DIR: scratchDir,
+  })
+  try {
+    await client.rpc('initialize', { protocolVersion: '2024-11-05' })
+    const qmRes = await client.rpc('tools/call', {
+      name: 'render_visual_template',
+      arguments: {
+        templateId: '10-quadrant-map',
+        outFile: 'quad-test.html',
+        data: {
+          tag: 'テスト',
+          headline: '右上を狙う',
+          xAxis: { left: '左軸', right: '右軸' },
+          yAxis: { top: '上軸', bottom: '下軸' },
+          points: [
+            { name: '点A', x: 25, y: 75, tone: 'neutral' },
+            { name: '点B', x: 80, y: 80, tone: 'primary', highlight: true },
+          ],
+        },
+      },
+    })
+    assert.equal(qmRes.result.isError, undefined)
+    const qmHtml = fs.readFileSync(path.join(scratchDir, 'quad-test.html'), 'utf8')
+    assert.ok(qmHtml.includes('data-bf-skip="1"') || qmHtml.includes('setAttribute("data-bf-skip", "1")'))
+    assert.ok(qmHtml.includes('qm-xbar'))
+    assert.ok(qmHtml.includes('qm-legend'))
+    assert.ok(qmHtml.includes('closest("[data-bf-skip]")'))
+    const qmMatch = qmHtml.match(/<script id="orca-data" type="application\/json">([\s\S]*?)<\/script>/)
+    assert.ok(qmMatch)
+    assert.equal(JSON.parse(qmMatch[1]).points.length, 2)
+
+    const bubRes = await client.rpc('tools/call', {
+      name: 'render_visual_template',
+      arguments: {
+        templateId: '25-positioning-bubble',
+        outFile: 'bubble-test.html',
+        data: {
+          tag: 'バブルテスト',
+          headline: '空白を狙う',
+          xAxis: { left: '左', right: '右' },
+          yAxis: { top: '上', bottom: '下' },
+          bubbles: [
+            { name: 'A社', x: 30, y: 40, size: 70, tone: 'secondary', shiftTo: { x: 60, y: 75 } },
+            { name: 'B社', x: 80, y: 80, size: 50, tone: 'primary', highlight: true },
+          ],
+        },
+      },
+    })
+    assert.equal(bubRes.result.isError, undefined)
+    const bubHtml = fs.readFileSync(path.join(scratchDir, 'bubble-test.html'), 'utf8')
+    assert.ok(bubHtml.includes('setAttribute("data-bf-skip", "1")'))
+    assert.ok(bubHtml.includes('v-xbar'))
+    assert.ok(bubHtml.includes('v-legend'))
+    const bubMatch = bubHtml.match(/<script id="orca-data" type="application\/json">([\s\S]*?)<\/script>/)
+    assert.ok(bubMatch)
+    assert.equal(JSON.parse(bubMatch[1]).bubbles.length, 2)
+  } finally {
+    client.close()
+    fs.rmSync(stateDir, { recursive: true, force: true })
+    fs.rmSync(scratchDir, { recursive: true, force: true })
+  }
+})

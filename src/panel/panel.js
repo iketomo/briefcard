@@ -541,7 +541,7 @@
       var board = doc && doc.querySelector ? doc.querySelector('.paper-board') : null;
       var h = board ? board.scrollHeight : (doc && doc.documentElement ? doc.documentElement.scrollHeight : 0);
       if (h && h >= 180) {
-        measuredH = Math.min(560, Math.max(fallbackH, Math.ceil(h + 6)));
+        measuredH = Math.min(760, Math.max(fallbackH, Math.ceil(h + 6)));
       }
     } catch (e) {}
     var scale = Math.min(1, avail / logicalW);

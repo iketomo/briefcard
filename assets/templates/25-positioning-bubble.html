@@ -43,42 +43,31 @@ body {
   .paper-board { padding: 18px 22px; }
 }
 
-/* ---------- adaptive text ---------- */
-.v-adapt .v-sm { display: inline; }
-.v-adapt .v-md, .v-adapt .v-lg { display: none; }
-@media (min-width: 480px) and (max-width: 679.98px) {
-  .v-adapt .v-md { display: inline; }
-  .v-adapt .v-sm, .v-adapt .v-lg { display: none; }
-}
-@media (min-width: 680px) {
-  .v-adapt .v-lg { display: inline; }
-  .v-adapt .v-sm, .v-adapt .v-md { display: none; }
-}
-
 /* ---------- header ---------- */
 .v-meta {
   display: flex;
   align-items: center;
   gap: 8px;
   height: auto; min-height: 26px;
-  min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+  min-width: 0; flex-wrap: wrap; row-gap: 4px;
+}
 .v-tag {
   flex: 0 1 auto;
   min-width: 0;
-  
   padding: 2px 8px;
   border-radius: 4px;
   background: var(--v-tag-bg);
   color: var(--v-ink);
   font-size: 13px;
-  
   font-weight: 800;
-  letter-spacing: 0.02em; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px); }
+  letter-spacing: 0.02em; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; max-width: calc(100% - 78px);
+}
 .v-src {
   flex: 1 1 auto;
   min-width: 0;
   color: var(--v-sub);
-  font-size: 13px; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
+  font-size: 13px; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3;
+}
 .v-replay {
   flex: 0 0 auto;
   margin-left: auto;
@@ -100,7 +89,7 @@ body {
 .v-replay[disabled] { opacity: 0.5; cursor: default; }
 
 .v-head {
-  margin: 2px 0 0;
+  margin: 6px 0 0;
   font-size: clamp(16.5px, 4.1vw, 22px);
   line-height: 1.26;
   font-weight: 800;
@@ -121,69 +110,79 @@ body {
   box-decoration-break: clone;
 }
 
-/* ---------- canvas ---------- */
+/* ---------- outer axes & canvas ---------- */
+.v-wrap {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v-ybar {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.v-ax-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--v-sub);
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+.v-arw {
+  flex: none;
+  color: var(--v-muted);
+  font-size: 11px;
+  line-height: 1;
+}
+
 .v-canvas {
   position: relative;
-  margin-top: 5px;
-  height: 164px;
+  width: 100%;
+  height: 300px;
   background: var(--v-card);
   border: 1px solid var(--v-line);
   border-radius: 10px;
   overflow: hidden;
 }
-@media (min-width: 480px) {
-  .v-canvas { height: 184px; }
-}
-.v-plot {
+.v-grid-line {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 8px;
-  bottom: 26px;
+  pointer-events: none;
+  opacity: 0.34;
 }
-.v-xbase {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 24px;
-  height: 0;
-  border-top: 1px solid var(--v-track);
+.v-grid-h {
+  left: 0; right: 0; height: 0;
+  border-top: 1px solid var(--v-line);
 }
-@media (min-width: 480px) {
-  .v-plot { left: 16px; right: 16px; top: 10px; bottom: 28px; }
-  .v-xbase { left: 14px; right: 14px; bottom: 26px; }
+.v-grid-v {
+  top: 0; bottom: 0; width: 0;
+  border-left: 1px solid var(--v-line);
 }
 .v-ax-h {
   position: absolute;
-  left: 0; right: 0; top: 50%;
+  left: 10px; right: 10px; top: 50%;
   height: 0;
   border-top: 1.5px dashed var(--v-muted);
   transform-origin: 50% 50%;
+  pointer-events: none;
 }
 .v-ax-v {
   position: absolute;
-  top: 0; bottom: 0; left: 50%;
+  top: 10px; bottom: 10px; left: 50%;
   width: 0;
   border-left: 1.5px dashed var(--v-muted);
   transform-origin: 50% 50%;
-}
-.v-axl {
-  position: absolute;
-  font-size: 13px;
-  line-height: 16px;
-  font-weight: 700;
-  color: var(--v-sub);
-  white-space: nowrap;
-  text-shadow: 0 0 3px var(--v-card), 0 0 3px var(--v-card);
-}
-.v-axl .v-arw { color: var(--v-muted); font-weight: 700; }
-.v-ytop { top: 1px; right: calc(50% + 6px); }
-.v-ybot { bottom: 1px; left: calc(50% + 6px); }
-.v-xl { bottom: 4px; left: 10px; }
-.v-xr { bottom: 4px; right: 10px; }
-@media (min-width: 480px) {
-  .v-xl { bottom: 5px; left: 14px; }
-  .v-xr { bottom: 5px; right: 14px; }
+  pointer-events: none;
 }
 
 .v-zone {
@@ -193,17 +192,23 @@ body {
   background: var(--v-primary-soft);
   background: color-mix(in srgb, var(--v-primary) 6%, transparent);
   transform-origin: 50% 50%;
+  pointer-events: none;
 }
 .v-zone-lab {
   position: absolute;
   right: 6px;
-  bottom: 2px;
-  font-size: 13px;
-  line-height: 16px;
+  top: 4px;
+  font-size: 12px;
+  line-height: 1.25;
   font-weight: 800;
   color: var(--v-primary);
-  white-space: nowrap;
-  text-shadow: 0 0 3px var(--v-card), 0 0 3px var(--v-card);
+  background: color-mix(in srgb, var(--v-card) 88%, transparent);
+  padding: 1px 6px;
+  border-radius: 4px;
+  max-width: calc(100% - 12px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-break: strict;
 }
 
 .v-svg {
@@ -211,7 +216,35 @@ body {
   left: 0; top: 0;
   width: 100%;
   height: 100%;
+  z-index: 2;
   overflow: visible;
+  pointer-events: none;
+}
+.v-leaders {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+.v-ghosts {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.v-bubbles {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.v-labs {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
   pointer-events: none;
 }
 
@@ -220,6 +253,7 @@ body {
   width: 0;
   height: 0;
 }
+.v-node.is-hl { z-index: 4; }
 .v-bubble, .v-ghost {
   position: absolute;
   left: 0;
@@ -232,11 +266,14 @@ body {
 }
 .v-bubble {
   background: var(--v-tone-soft);
-  background: color-mix(in srgb, var(--v-tone) 20%, transparent);
+  background: color-mix(in srgb, var(--v-tone) 22%, var(--v-card));
   border: 1.5px solid var(--v-tone);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .v-node.is-hl .v-bubble {
-  background: color-mix(in srgb, var(--v-tone) 30%, transparent);
+  background: color-mix(in srgb, var(--v-tone) 30%, var(--v-card));
   border-width: 2px;
   box-shadow: 0 0 0 2.5px var(--v-card), 0 0 0 4px var(--v-tone);
 }
@@ -245,31 +282,192 @@ body {
   background: transparent;
   opacity: 0.85;
 }
+.v-bnums {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  display: none;
+}
+.v-bnum {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--v-tone);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1.5px var(--v-card), 0 1px 3px rgba(17, 21, 30, 0.2);
+}
+
+.v-canvas.is-legend .v-labs { display: none; }
+.v-canvas.is-legend .v-bubble {
+  min-width: 24px;
+  min-height: 24px;
+}
+.v-canvas.is-legend .v-bnums { display: block; }
+
+/* Label pills */
 .v-lab {
   position: absolute;
+  left: 0;
   top: 0;
-  transform: translateY(-50%);
-  white-space: nowrap;
-  font-size: 13px;
-  line-height: 1.2;
-  font-weight: 700;
-  color: var(--v-ink);
-  text-shadow: 0 0 2px var(--v-card), 0 0 2px var(--v-card), 0 0 4px var(--v-card);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--v-card) 96%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v-tone) 38%, var(--v-line));
+  box-shadow: 0 1px 3px rgba(17, 21, 30, 0.08);
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  line-break: strict;
+  pointer-events: auto;
 }
-.v-lab.is-r { left: calc(var(--v-d) / 2 + 5px); text-align: left; }
-.v-lab.is-l { right: calc(var(--v-d) / 2 + 5px); text-align: right; }
-.v-node.is-hl .v-lab.is-r { left: calc(var(--v-d) / 2 + 8px); }
-.v-node.is-hl .v-lab.is-l { right: calc(var(--v-d) / 2 + 8px); }
-.v-node:not(.v-k-neutral) .v-name { color: var(--v-tone); }
-.v-node.is-hl .v-name { font-weight: 800; }
-.v-scale {
-  display: none;
+.v-lab.is-neutral {
+  border-color: var(--v-line);
+}
+.v-lab.is-hl {
+  z-index: 5;
+  background: var(--v-tone);
+  border-color: var(--v-tone);
+  box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--v-tone) 65%, transparent);
+}
+.v-name {
   font-size: 13px;
-  font-weight: 500;
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--v-ink);
+}
+.v-lab:not(.is-neutral):not(.is-hl) .v-name { color: var(--v-tone); }
+.v-lab.is-hl .v-name { color: var(--v-card); }
+.v-scale {
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
   color: var(--v-sub);
 }
-@media (min-width: 680px) {
-  .v-scale { display: block; }
+.v-lab.is-hl .v-scale {
+  color: color-mix(in srgb, var(--v-card) 90%, transparent);
+}
+
+/* ---------- bottom X-axis bar ---------- */
+.v-xbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--v-tag-bg) 52%, var(--v-card));
+  border: 1px solid var(--v-line);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--v-sub);
+  min-width: 0;
+}
+.v-x-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 47%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+.v-x-right {
+  text-align: right;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.v-x-line {
+  flex: 1 1 16px;
+  min-width: 12px;
+  height: 0;
+  border-top: 1.5px dashed var(--v-muted);
+  opacity: 0.65;
+}
+@media (max-width: 379px) {
+  .v-x-line { display: none; }
+}
+
+/* ---------- legend fallback ---------- */
+.v-legend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 2px;
+}
+.v-legend[hidden] { display: none; }
+@media (min-width: 520px) {
+  .v-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.v-leg-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  min-width: 0;
+}
+.v-leg-item.is-hl {
+  background: var(--v-tone-soft);
+  border-color: color-mix(in srgb, var(--v-tone) 45%, var(--v-line));
+}
+.v-leg-badge {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--v-tone);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.v-leg-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.v-leg-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--v-ink);
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+.v-leg-item.is-hl .v-leg-name {
+  color: var(--v-tone);
+  font-weight: 800;
+}
+.v-leg-scale {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--v-sub);
+  overflow-wrap: anywhere;
 }
 
 /* ---------- motion (only while .is-anim) ---------- */
@@ -289,12 +487,14 @@ body {
 
 .paper-board.is-anim .v-ax-h { animation: v-growx 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
 .paper-board.is-anim .v-ax-v { animation: v-growy 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0.04s both; }
-.paper-board.is-anim .v-axl { animation: v-fade 0.3s ease-out 0.16s both; }
-.paper-board.is-anim .v-xbase { animation: v-growx 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
-.paper-board.is-anim .v-zone { animation: v-zone 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.26s both; }
+.paper-board.is-anim .v-ax-pill,
+.paper-board.is-anim .v-xbar { animation: v-fade 0.3s ease-out 0.14s both; }
+.paper-board.is-anim .v-zone { animation: v-zone 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.22s both; }
 .paper-board.is-anim .v-hl { animation: v-hl 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both; }
 .paper-board.is-anim .v-bubble { animation: v-pop 0.42s cubic-bezier(0.3, 0.7, 0.3, 1.2) var(--v-delay, 0s) both; }
 .paper-board.is-anim .v-lab { animation: v-fade 0.3s ease-out var(--v-ldelay, 0s) both; }
+.paper-board.is-anim .v-leaders { animation: v-fade 0.28s ease-out 0.45s both; }
+.paper-board.is-anim .v-legend { animation: v-fade 0.3s ease-out 0.45s both; }
 .paper-board.is-anim .v-ghost { animation: v-ghost 0.3s ease-out var(--v-delay, 0s) both; }
 .paper-board.is-anim .v-reveal { animation: v-draw 0.34s cubic-bezier(0.3, 0.7, 0.2, 1) var(--v-delay, 0s) both; }
 
@@ -431,40 +631,18 @@ body {
   }
   function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
   function clampN(v, a, b) { return Math.min(b, Math.max(a, v)); }
-  function str(v) { return v == null ? "" : String(v); }
+  function str(v) {
+    if (v && typeof v === "object" && v.text != null) return String(v.text);
+    return v == null ? "" : String(v);
+  }
 
   var HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
   function resolveTone(t) {
     t = typeof t === "string" ? t.trim() : "";
-    if (HEX.test(t)) return { c: t, soft: "color-mix(in srgb, " + t + " 14%, var(--v-card))", kind: "hex" };
-    if (t === "primary" || t === "blue") return { c: "var(--v-primary)", soft: "var(--v-primary-soft)", kind: "primary" };
-    if (t === "secondary" || t === "red") return { c: "var(--v-secondary)", soft: "var(--v-secondary-soft)", kind: "secondary" };
-    return { c: "var(--v-sub)", soft: "var(--v-tag-bg)", kind: "neutral" };
-  }
-
-  function cut(s, n) {
-    var a = Array.from(s);
-    return a.length > n ? a.slice(0, Math.max(1, n)).join("") + "…" : s;
-  }
-  function makeAdaptiveText(val, maxSm, maxMd) {
-    var text, medium, short;
-    if (val && typeof val === "object") {
-      text = str(val.text);
-      medium = val.medium;
-      short = val.short;
-    } else {
-      text = str(val);
-    }
-    var stripped = text.replace(/（[^）]*）|\([^)]*\)/g, "").replace(/\s+/g, " ").trim() || text;
-    if (short == null || str(short).trim() === "") short = cut(stripped, maxSm);
-    if (medium == null || str(medium).trim() === "") {
-      medium = Array.from(text).length > maxMd ? cut(stripped, maxMd) : text;
-    }
-    var wrap = el("span", "v-adapt");
-    wrap.appendChild(el("span", "v-sm", short));
-    wrap.appendChild(el("span", "v-md", medium));
-    wrap.appendChild(el("span", "v-lg", text));
-    return wrap;
+    if (HEX.test(t)) return { c: t, soft: "color-mix(in srgb, " + t + " 14%, var(--v-card))", leader: t, kind: "hex" };
+    if (t === "primary" || t === "blue") return { c: "var(--v-primary)", soft: "var(--v-primary-soft)", leader: "var(--v-primary)", kind: "primary" };
+    if (t === "secondary" || t === "red") return { c: "var(--v-secondary)", soft: "var(--v-secondary-soft)", leader: "var(--v-secondary)", kind: "secondary" };
+    return { c: "var(--v-sub)", soft: "var(--v-tag-bg)", leader: "#64748B", kind: "neutral" };
   }
 
   function appendHeadline(target, s) {
@@ -501,120 +679,177 @@ body {
   appendHeadline(head, headStr);
   board.appendChild(head);
 
-  /* ---------- canvas ---------- */
-  var canvas = el("div", "v-canvas");
-  canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", headStr.replace(/\{\{[a-z]+:([^{}]*)\}\}/g, "$1"));
-  var plot = el("div", "v-plot");
-  canvas.appendChild(el("div", "v-xbase"));
-  canvas.appendChild(plot);
-
-  plot.appendChild(el("div", "v-ax-h"));
-  plot.appendChild(el("div", "v-ax-v"));
-
+  /* ---------- outer axes + canvas wrapper ---------- */
+  var wrap = el("div", "v-wrap");
   var xAxis = data.xAxis && typeof data.xAxis === "object" ? data.xAxis : {};
   var yAxis = data.yAxis && typeof data.yAxis === "object" ? data.yAxis : {};
 
-  function axisLabel(cls, val, arrow, arrowFirst) {
-    var d = el("div", "v-axl " + cls);
-    var a = el("span", "v-arw", arrow);
-    var t = makeAdaptiveText(val, 8, 14);
-    if (arrowFirst) { d.appendChild(a); d.appendChild(document.createTextNode(" ")); d.appendChild(t); }
-    else { d.appendChild(t); d.appendChild(document.createTextNode(" ")); d.appendChild(a); }
-    return d;
+  if (str(yAxis.top)) {
+    var yTopBar = el("div", "v-ybar v-ybar-top");
+    var yTopPill = el("span", "v-ax-pill");
+    yTopPill.appendChild(el("span", "v-arw", "▲"));
+    yTopPill.appendChild(el("span", "", str(yAxis.top)));
+    yTopBar.appendChild(yTopPill);
+    wrap.appendChild(yTopBar);
   }
-  if (yAxis.top) plot.appendChild(axisLabel("v-ytop", yAxis.top, "↑", true));
-  if (yAxis.bottom) plot.appendChild(axisLabel("v-ybot", yAxis.bottom, "↓", true));
-  if (xAxis.left) canvas.appendChild(axisLabel("v-xl", xAxis.left, "←", true));
-  if (xAxis.right) canvas.appendChild(axisLabel("v-xr", xAxis.right, "→", false));
 
-  /* whitespace zone */
+  var canvas = el("div", "v-canvas");
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("data-bf-skip", "1");
+  canvas.setAttribute("aria-label", headStr.replace(/\{\{[a-z]+:([^{}]*)\}\}/g, "$1"));
+
+  var gh1 = el("div", "v-grid-line v-grid-h");
+  var gh2 = el("div", "v-grid-line v-grid-h");
+  var gv1 = el("div", "v-grid-line v-grid-v");
+  var gv2 = el("div", "v-grid-line v-grid-v");
+  canvas.appendChild(gh1); canvas.appendChild(gh2); canvas.appendChild(gv1); canvas.appendChild(gv2);
+  canvas.appendChild(el("div", "v-ax-h"));
+  canvas.appendChild(el("div", "v-ax-v"));
+
+  var zoneEl = null, zlabEl = null, wsSpec = null;
   var ws = data.whitespace;
   if (ws && typeof ws === "object" && isFinite(Number(ws.x)) && isFinite(Number(ws.y))) {
-    var wx = clampN(num(ws.x, 80), 0, 100), wy = clampN(num(ws.y, 80), 0, 100);
-    var W = 40, H = 46;
-    var zl = clampN(wx - W / 2, 1, 99 - W);
-    var zt = clampN((100 - wy) - H / 2, 1, 99 - H);
-    var zone = el("div", "v-zone");
-    zone.style.left = zl + "%";
-    zone.style.top = zt + "%";
-    zone.style.width = W + "%";
-    zone.style.height = H + "%";
-    if (ws.label) {
-      var zlab = el("div", "v-zone-lab");
-      zlab.appendChild(makeAdaptiveText(ws.label, 7, 14));
-      zone.appendChild(zlab);
+    wsSpec = {
+      x: clampN(num(ws.x, 80), 0, 100),
+      y: clampN(num(ws.y, 80), 0, 100),
+      label: str(ws.label)
+    };
+    zoneEl = el("div", "v-zone");
+    if (wsSpec.label) {
+      zlabEl = el("div", "v-zone-lab", wsSpec.label);
+      zoneEl.appendChild(zlabEl);
     }
-    plot.appendChild(zone);
+    canvas.appendChild(zoneEl);
   }
 
-  /* svg layer */
   var svg = svgEl("svg", { "class": "v-svg", "aria-hidden": "true", focusable: "false" });
   var defs = svgEl("defs");
   svg.appendChild(defs);
-  plot.appendChild(svg);
+  canvas.appendChild(svg);
 
-  /* bubbles */
+  var leadersSvg = svgEl("svg", { "class": "v-leaders", "aria-hidden": "true", focusable: "false" });
+  canvas.appendChild(leadersSvg);
+
+  var ghostLayer = el("div", "v-ghosts");
+  canvas.appendChild(ghostLayer);
+
+  var bubblesLayer = el("div", "v-bubbles");
+  bubblesLayer.setAttribute("data-bf-skip", "1");
+  canvas.appendChild(bubblesLayer);
+
+  var labsLayer = el("div", "v-labs");
+  labsLayer.setAttribute("data-bf-skip", "1");
+  canvas.appendChild(labsLayer);
+
+  var bnumsLayer = el("div", "v-bnums");
+  bnumsLayer.setAttribute("data-bf-skip", "1");
+  canvas.appendChild(bnumsLayer);
+
+  wrap.appendChild(canvas);
+
+  if (str(yAxis.bottom)) {
+    var yBotBar = el("div", "v-ybar v-ybar-bottom");
+    var yBotPill = el("span", "v-ax-pill");
+    yBotPill.appendChild(el("span", "v-arw", "▼"));
+    yBotPill.appendChild(el("span", "", str(yAxis.bottom)));
+    yBotBar.appendChild(yBotPill);
+    wrap.appendChild(yBotBar);
+  }
+
+  if (str(xAxis.left) || str(xAxis.right)) {
+    var xbar = el("div", "v-xbar");
+    var xL = el("span", "v-x-side v-x-left");
+    if (str(xAxis.left)) {
+      xL.appendChild(el("span", "v-arw", "◀"));
+      xL.appendChild(el("span", "", str(xAxis.left)));
+    }
+    var xLine = el("span", "v-x-line");
+    xLine.setAttribute("aria-hidden", "true");
+    var xR = el("span", "v-x-side v-x-right");
+    if (str(xAxis.right)) {
+      xR.appendChild(el("span", "", str(xAxis.right)));
+      xR.appendChild(el("span", "v-arw", "▶"));
+    }
+    xbar.appendChild(xL);
+    xbar.appendChild(xLine);
+    xbar.appendChild(xR);
+    wrap.appendChild(xbar);
+  }
+
+  var legend = el("div", "v-legend");
+  legend.hidden = true;
+  wrap.appendChild(legend);
+
+  board.appendChild(wrap);
+
+  /* ---------- bubbles ---------- */
   var list = (Array.isArray(data.bubbles) ? data.bubbles : [])
     .filter(function (b) { return b && typeof b === "object"; })
-    .slice(0, 7);
+    .slice(0, 10);
   var n = list.length;
   var order = list.map(function (b, i) { return { i: i, s: clampN(num(b.size, 50), 20, 100) }; })
     .sort(function (a, b) { return a.s - b.s || a.i - b.i; });
   var rank = [];
   order.forEach(function (o, r) { rank[o.i] = r; });
   var BASE = 0.34;
-  var STEP = n > 1 ? Math.min(0.1, 0.36 / (n - 1)) : 0;
+  var STEP = n > 1 ? Math.min(0.09, 0.36 / (n - 1)) : 0;
   var lastPop = BASE + STEP * Math.max(0, n - 1);
-  var ARROW_AT = lastPop + 0.2;
+  var ARROW_AT = lastPop + 0.18;
 
   var uid = "v" + Math.random().toString(36).slice(2, 8);
-  var arrows = [];
-  var ghostLayer = el("div");
-  ghostLayer.style.position = "absolute";
-  ghostLayer.style.left = "0"; ghostLayer.style.top = "0";
-  ghostLayer.style.width = "100%"; ghostLayer.style.height = "100%";
-  plot.appendChild(ghostLayer);
+  var items = [];
+  var ghosts = [];
 
   list.forEach(function (b, i) {
     var x = clampN(num(b.x, 50), 0, 100);
     var y = clampN(num(b.y, 50), 0, 100);
     var s = clampN(num(b.size, 50), 20, 100);
-    var d = 22 + 32 * Math.sqrt((s - 20) / 80);
-    var dStr = "clamp(22px, " + (d * 0.25).toFixed(2) + "vw, " + d.toFixed(1) + "px)";
+    var dMax = 22 + 32 * Math.sqrt((s - 20) / 80);
+    var dStr = "clamp(20px, " + (dMax * 0.22).toFixed(2) + "vw, " + dMax.toFixed(1) + "px)";
     var tn = resolveTone(b.tone);
     var delay = BASE + STEP * rank[i];
+    var isHl = !!b.highlight;
 
-    var node = el("div", "v-node v-k-" + tn.kind + (b.highlight ? " is-hl" : ""));
-    node.style.left = x + "%";
-    node.style.top = (100 - y) + "%";
+    var node = el("div", "v-node v-k-" + tn.kind + (isHl ? " is-hl" : ""));
     node.style.setProperty("--v-d", dStr);
     node.style.setProperty("--v-tone", tn.c);
     node.style.setProperty("--v-tone-soft", tn.soft);
     node.style.setProperty("--v-delay", delay.toFixed(2) + "s");
-    node.style.setProperty("--v-ldelay", (delay + 0.12).toFixed(2) + "s");
 
     var bub = el("div", "v-bubble");
     node.appendChild(bub);
+    bubblesLayer.appendChild(node);
+
+    var bnum = el("span", "v-bnum", String(i + 1));
+    bnum.style.setProperty("--v-tone", tn.kind === "neutral" ? "#475569" : tn.c);
+    bnumsLayer.appendChild(bnum);
+
+    var lab = el("div", "v-lab" + (isHl ? " is-hl" : "") + (tn.kind === "neutral" && !isHl ? " is-neutral" : ""));
+    lab.style.setProperty("--v-tone", tn.c);
+    lab.style.setProperty("--v-ldelay", (delay + 0.12).toFixed(2) + "s");
+    lab.appendChild(el("span", "v-name", str(b.name)));
+    if (str(b.scaleText)) lab.appendChild(el("span", "v-scale", str(b.scaleText)));
+    labsLayer.appendChild(lab);
+
+    /* Legend row */
+    var legRow = el("div", "v-leg-item" + (isHl ? " is-hl" : ""));
+    legRow.style.setProperty("--v-tone", tn.c);
+    legRow.style.setProperty("--v-tone-soft", tn.soft);
+    legRow.appendChild(el("span", "v-leg-badge", String(i + 1)));
+    var legBody = el("div", "v-leg-body");
+    legBody.appendChild(el("span", "v-leg-name", str(b.name)));
+    if (str(b.scaleText)) legBody.appendChild(el("span", "v-leg-scale", str(b.scaleText)));
+    legRow.appendChild(legBody);
+    legend.appendChild(legRow);
 
     var st = b.shiftTo && typeof b.shiftTo === "object" &&
       isFinite(Number(b.shiftTo.x)) && isFinite(Number(b.shiftTo.y)) ? b.shiftTo : null;
     var sx = st ? clampN(num(st.x, x), 0, 100) : null;
     var sy = st ? clampN(num(st.y, y), 0, 100) : null;
-
-    var leftSide = x > 65 || (st && sx > x && x >= 22);
-    var lab = el("div", "v-lab " + (leftSide ? "is-l" : "is-r"));
-    var nameWrap = el("span", "v-name");
-    nameWrap.appendChild(makeAdaptiveText({ text: str(b.name), short: b.short }, 5, 12));
-    lab.appendChild(nameWrap);
-    if (b.scaleText) lab.appendChild(el("span", "v-scale", b.scaleText));
-    node.appendChild(lab);
-    plot.appendChild(node);
+    var arrowObj = null;
 
     if (st) {
       var gnode = el("div", "v-node v-k-" + tn.kind);
-      gnode.style.left = sx + "%";
-      gnode.style.top = (100 - sy) + "%";
       gnode.style.setProperty("--v-d", dStr);
       gnode.style.setProperty("--v-tone", tn.c);
       gnode.style.setProperty("--v-delay", (ARROW_AT + 0.16).toFixed(2) + "s");
@@ -642,49 +877,511 @@ body {
       g.appendChild(headP);
       svg.appendChild(g);
 
-      arrows.push({ x: x, y: y, sx: sx, sy: sy, bub: bub, hl: !!b.highlight, g: g, line: line, head: headP, mline: mline, mask: mask });
+      arrowObj = { x: x, y: y, sx: sx, sy: sy, gnode: gnode, bub: bub, hl: isHl, g: g, line: line, head: headP, mline: mline, mask: mask, r: 15, qx: 0, qy: 0 };
+      ghosts.push(arrowObj);
     }
+
+    items.push({
+      idx: i,
+      x: x,
+      y: y,
+      isHl: isHl,
+      toneLeader: tn.leader,
+      node: node,
+      bub: bub,
+      bnum: bnum,
+      lab: lab,
+      arrow: arrowObj,
+      cx: 0,
+      cy: 0,
+      r: 15,
+      w: 0,
+      h: 0,
+      rect: null
+    });
   });
 
-  board.appendChild(canvas);
+  /* ---------- geometry helpers ---------- */
+  function rectsOverlapArea(a, b, pad) {
+    var ix = Math.min(a.r + pad, b.r + pad) - Math.max(a.l - pad, b.l - pad);
+    if (ix <= 0) return 0;
+    var iy = Math.min(a.b + pad, b.b + pad) - Math.max(a.t - pad, b.t - pad);
+    return iy > 0 ? ix * iy : 0;
+  }
+  function ccw(ax, ay, bx, by, cx, cy) {
+    return (cy - ay) * (bx - ax) > (by - ay) * (cx - ax);
+  }
+  function segIntersectsSeg(x1, y1, x2, y2, x3, y3, x4, y4) {
+    return ccw(x1, y1, x3, y3, x4, y4) !== ccw(x2, y2, x3, y3, x4, y4) &&
+           ccw(x1, y1, x2, y2, x3, y3) !== ccw(x1, y1, x2, y2, x4, y4);
+  }
+  function segIntersectsRect(x1, y1, x2, y2, r) {
+    if ((x1 < r.l && x2 < r.l) || (x1 > r.r && x2 > r.r) ||
+        (y1 < r.t && y2 < r.t) || (y1 > r.b && y2 > r.b)) return false;
+    if (x1 >= r.l && x1 <= r.r && y1 >= r.t && y1 <= r.b) return true;
+    if (x2 >= r.l && x2 <= r.r && y2 >= r.t && y2 <= r.b) return true;
+    return segIntersectsSeg(x1, y1, x2, y2, r.l, r.t, r.r, r.t) ||
+           segIntersectsSeg(x1, y1, x2, y2, r.r, r.t, r.r, r.b) ||
+           segIntersectsSeg(x1, y1, x2, y2, r.r, r.b, r.l, r.b) ||
+           segIntersectsSeg(x1, y1, x2, y2, r.l, r.b, r.l, r.t);
+  }
+  function nearestPointOnRect(cx, cy, r) {
+    return { x: clampN(cx, r.l, r.r), y: clampN(cy, r.t, r.b) };
+  }
 
-  /* ---------- arrow layout (px) ---------- */
+  function buildObstacles(W, H) {
+    var obs = [];
+    items.forEach(function (it) {
+      var dr = it.r + (it.isHl ? 7 : 4);
+      obs.push({ l: it.cx - dr, t: it.cy - dr, r: it.cx + dr, b: it.cy + dr, idx: it.idx, hard: true });
+    });
+    ghosts.forEach(function (g) {
+      var dr = g.r + 4;
+      obs.push({ l: g.qx - dr, t: g.qy - dr, r: g.qx + dr, b: g.qy + dr, idx: -1, hard: true });
+    });
+    if (zlabEl && zoneEl) {
+      var zr = canvas.getBoundingClientRect();
+      var lr = zlabEl.getBoundingClientRect();
+      if (lr.width > 0 && lr.height > 0) {
+        obs.push({
+          l: lr.left - zr.left - 3,
+          t: lr.top - zr.top - 3,
+          r: lr.right - zr.left + 3,
+          b: lr.bottom - zr.top + 3,
+          idx: -2,
+          hard: false
+        });
+      }
+    }
+    return obs;
+  }
+
+  function evalCandidate(cand, item, others, obs, placedLines, W, H, extraBonus) {
+    var cost = extraBonus || 0;
+    for (var i = 0; i < others.length; i++) {
+      var o = others[i];
+      if (!o || o.idx === item.idx || !o.rect) continue;
+      var hard = rectsOverlapArea(cand, o.rect, 0);
+      if (hard > 0) cost += 100000 + hard * 200;
+      else {
+        var soft = rectsOverlapArea(cand, o.rect, 4);
+        if (soft > 0) cost += 1200 + soft * 6;
+      }
+    }
+    for (var d = 0; d < obs.length; d++) {
+      var ob = obs[d];
+      var oArea = rectsOverlapArea(cand, ob, 0);
+      if (oArea > 0) {
+        cost += ob.hard ? (85000 + oArea * 150) : (2500 + oArea * 12);
+      }
+    }
+
+    for (var m2 = 0; m2 < placedLines.length; m2++) {
+      var ln3 = placedLines[m2];
+      if (!ln3 || ln3.idx === item.idx) continue;
+      if (segIntersectsRect(ln3.x1, ln3.y1, ln3.x2, ln3.y2, { l: cand.l - 2, t: cand.t - 2, r: cand.r + 2, b: cand.b + 2 })) {
+        cost += 2200;
+      }
+    }
+
+    var ap = nearestPointOnRect(item.cx, item.cy, cand);
+    var dx = ap.x - item.cx, dy = ap.y - item.cy;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    cost += dist * 3.4;
+
+    if (dist > item.r + 6) {
+      var ux = dx / dist, uy = dy / dist;
+      var sx = item.cx + ux * (item.r + 3), sy = item.cy + uy * (item.r + 3);
+      for (var k = 0; k < others.length; k++) {
+        var oc = others[k];
+        if (!oc || oc.idx === item.idx || !oc.rect) continue;
+        if (segIntersectsRect(sx, sy, ap.x, ap.y, { l: oc.rect.l - 2, t: oc.rect.t - 2, r: oc.rect.r + 2, b: oc.rect.b + 2 })) {
+          cost += 2200;
+        }
+      }
+      for (var m = 0; m < placedLines.length; m++) {
+        var ln = placedLines[m];
+        if (!ln || ln.idx === item.idx) continue;
+        if (segIntersectsSeg(sx, sy, ap.x, ap.y, ln.x1, ln.y1, ln.x2, ln.y2)) {
+          cost += 1200;
+        }
+      }
+      for (var q = 0; q < obs.length; q++) {
+        if (!obs[q].hard || obs[q].idx === item.idx) continue;
+        if (segIntersectsRect(sx, sy, ap.x, ap.y, obs[q])) {
+          cost += 1800;
+        }
+      }
+    }
+
+    var rcx = (cand.l + cand.r) / 2, rcy = (cand.t + cand.b) / 2;
+    if ((item.cx >= W / 2 && rcx < W / 2) || (item.cx < W / 2 && rcx >= W / 2)) cost += 140;
+    if ((item.cy <= H / 2 && rcy > H / 2) || (item.cy > H / 2 && rcy <= H / 2)) cost += 140;
+
+    return cost;
+  }
+
+  function makeCandidates(item, W, H, margin) {
+    var w = item.w, h = item.h;
+    var maxL = Math.max(margin, W - margin - w);
+    var maxT = Math.max(margin, H - margin - h);
+    var cx = item.cx, cy = item.cy, r = item.r;
+    var g = r + 8;
+    var cands = [];
+    var seen = Object.create(null);
+
+    function add(rawL, rawT, bonus) {
+      var l = Math.round(clampN(rawL, margin, maxL));
+      var t = Math.round(clampN(rawT, margin, maxT));
+      var key = l + "," + t;
+      if (seen[key]) return;
+      seen[key] = 1;
+      cands.push({ l: l, t: t, r: l + w, b: t + h, bonus: bonus || 0 });
+    }
+
+    var preferLeft = item.x >= 58;
+    var preferDown = item.y >= 62;
+    add(cx + g, cy - h / 2, preferLeft ? 8 : -16);
+    add(cx - w - g, cy - h / 2, preferLeft ? -16 : 8);
+    add(cx - w / 2, cy - h - g, preferDown ? 10 : -12);
+    add(cx - w / 2, cy + g, preferDown ? -12 : 10);
+    add(cx + g, cy - h - g * 0.7, 0);
+    add(cx - w - g, cy - h - g * 0.7, 0);
+    add(cx + g, cy + g * 0.7, 0);
+    add(cx - w - g, cy + g * 0.7, 0);
+
+    var radii = [26, 48, 74, 104, 138, 174];
+    for (var ri = 0; ri < radii.length; ri++) {
+      var dist = radii[ri];
+      for (var ai = 0; ai < 16; ai++) {
+        var ang = (ai * Math.PI) / 8;
+        var ux = Math.cos(ang), uy = Math.sin(ang);
+        var px = cx + ux * (r + dist);
+        var py = cy + uy * (r + dist);
+        var bx = ux > 0.25 ? px : (ux < -0.25 ? px - w : px - w / 2);
+        var by = uy > 0.25 ? py : (uy < -0.25 ? py - h : py - h / 2);
+        add(bx, by, 18);
+      }
+    }
+
+    var cols = 11, rows = 9;
+    for (var gy = 0; gy < rows; gy++) {
+      var yt = margin + (rows > 1 ? (gy / (rows - 1)) * (maxT - margin) : 0);
+      for (var gx = 0; gx < cols; gx++) {
+        var xl = margin + (cols > 1 ? (gx / (cols - 1)) * (maxL - margin) : 0);
+        add(xl, yt, 32);
+      }
+    }
+    return cands;
+  }
+
+  function solveDirect(W, H) {
+    var margin = 8;
+    var obs = buildObstacles(W, H);
+    var order = items.slice().sort(function (a, b) {
+      if (a.isHl !== b.isHl) return a.isHl ? -1 : 1;
+      var minA = 1e9, minB = 1e9;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].idx !== a.idx) minA = Math.min(minA, Math.hypot(items[i].cx - a.cx, items[i].cy - a.cy));
+        if (items[i].idx !== b.idx) minB = Math.min(minB, Math.hypot(items[i].cx - b.cx, items[i].cy - b.cy));
+      }
+      return minA - minB || a.idx - b.idx;
+    });
+
+    items.forEach(function (it) { it.rect = null; });
+    var placedLines = [];
+
+    function lineFor(it, r) {
+      var ap = nearestPointOnRect(it.cx, it.cy, r);
+      var dx = ap.x - it.cx, dy = ap.y - it.cy;
+      var d = Math.hypot(dx, dy);
+      if (d <= it.r + 10) return null;
+      return { idx: it.idx, x1: it.cx + (dx / d) * (it.r + 3), y1: it.cy + (dy / d) * (it.r + 3), x2: ap.x, y2: ap.y };
+    }
+
+    for (var s = 0; s < order.length; s++) {
+      var it = order[s];
+      var cands = makeCandidates(it, W, H, margin);
+      var best = cands[0], bestCost = Infinity;
+      for (var c = 0; c < cands.length; c++) {
+        var cost = evalCandidate(cands[c], it, items, obs, placedLines, W, H, cands[c].bonus);
+        if (cost < bestCost) {
+          bestCost = cost;
+          best = cands[c];
+        }
+      }
+      it.rect = best;
+      var ln = lineFor(it, best);
+      if (ln) placedLines.push(ln);
+    }
+
+    for (var pass = 0; pass < 2; pass++) {
+      for (var s2 = 0; s2 < order.length; s2++) {
+        var it2 = order[s2];
+        var cands2 = makeCandidates(it2, W, H, margin);
+        var activeLines = [];
+        for (var j = 0; j < items.length; j++) {
+          if (items[j].idx !== it2.idx && items[j].rect) {
+            var ln2 = lineFor(items[j], items[j].rect);
+            if (ln2) activeLines.push(ln2);
+          }
+        }
+        var best2 = it2.rect, bestCost2 = Infinity;
+        for (var c2 = 0; c2 < cands2.length; c2++) {
+          var cost2 = evalCandidate(cands2[c2], it2, items, obs, activeLines, W, H, cands2[c2].bonus);
+          if (cost2 < bestCost2) {
+            bestCost2 = cost2;
+            best2 = cands2[c2];
+          }
+        }
+        it2.rect = best2;
+      }
+    }
+
+    var hardCount = 0;
+    for (var i = 0; i < items.length; i++) {
+      for (var j2 = i + 1; j2 < items.length; j2++) {
+        if (rectsOverlapArea(items[i].rect, items[j2].rect, 0) > 0) hardCount++;
+      }
+      for (var d = 0; d < obs.length; d++) {
+        if (obs[d].hard && rectsOverlapArea(items[i].rect, obs[d], 0) > 0) hardCount++;
+      }
+    }
+    return hardCount;
+  }
+
   function f(v) { return v.toFixed(1); }
-  function layout() {
-    var w = plot.clientWidth, h = plot.clientHeight;
-    if (!w || !h) return;
-    svg.setAttribute("width", String(w));
-    svg.setAttribute("height", String(h));
-    arrows.forEach(function (a) {
-      var px = a.x / 100 * w, py = (1 - a.y / 100) * h;
-      var qx = a.sx / 100 * w, qy = (1 - a.sy / 100) * h;
-      var dx = qx - px, dy = qy - py;
-      var L = Math.sqrt(dx * dx + dy * dy);
-      var r = (a.bub.offsetWidth || 30) / 2;
-      if (L < 2 * r + 16) { a.g.style.display = "none"; return; }
-      a.g.style.display = "";
-      var ux = dx / L, uy = dy / L;
-      var s0x = px + ux * (r + (a.hl ? 7 : 4)), s0y = py + uy * (r + (a.hl ? 7 : 4));
-      var ex = qx - ux * (r + 4), ey = qy - uy * (r + 4);
-      a.mask.setAttribute("width", String(w));
-      a.mask.setAttribute("height", String(h));
-      a.mline.setAttribute("x1", f(s0x)); a.mline.setAttribute("y1", f(s0y));
-      a.mline.setAttribute("x2", f(ex)); a.mline.setAttribute("y2", f(ey));
-      a.line.setAttribute("x1", f(s0x)); a.line.setAttribute("y1", f(s0y));
-      a.line.setAttribute("x2", f(ex - ux * 6)); a.line.setAttribute("y2", f(ey - uy * 6));
-      var bx = ex - ux * 8.5, by = ey - uy * 8.5;
-      var nx = -uy * 4.8, ny = ux * 4.8;
-      a.head.setAttribute("d",
-        "M" + f(ex) + " " + f(ey) +
-        " L" + f(bx + nx) + " " + f(by + ny) +
-        " L" + f(bx - nx) + " " + f(by - ny) + " Z");
+
+  function applyPositions(W, H, padX, padY) {
+    var innerW = W - 2 * padX, innerH = H - 2 * padY;
+    gh1.style.top = f(padY + 0.75 * innerH) + "px";
+    gh2.style.top = f(padY + 0.25 * innerH) + "px";
+    gv1.style.left = f(padX + 0.25 * innerW) + "px";
+    gv2.style.left = f(padX + 0.75 * innerW) + "px";
+
+    if (zoneEl && wsSpec) {
+      var zw = 0.42 * innerW, zh = 0.46 * innerH;
+      var wx = padX + (wsSpec.x / 100) * innerW;
+      var wy = padY + ((100 - wsSpec.y) / 100) * innerH;
+      var zl = clampN(wx - zw / 2, 8, W - 8 - zw);
+      var zt = clampN(wy - zh / 2, 8, H - 8 - zh);
+      zoneEl.style.left = f(zl) + "px";
+      zoneEl.style.top = f(zt) + "px";
+      zoneEl.style.width = f(zw) + "px";
+      zoneEl.style.height = f(zh) + "px";
+      zoneEl._rect = { l: zl, t: zt, r: zl + zw, b: zt + zh };
+    }
+
+    svg.setAttribute("width", String(W));
+    svg.setAttribute("height", String(H));
+
+    items.forEach(function (it) {
+      it.cx = padX + (it.x / 100) * innerW;
+      it.cy = padY + ((100 - it.y) / 100) * innerH;
+      it.node.style.left = f(it.cx) + "px";
+      it.node.style.top = f(it.cy) + "px";
+      it.r = (it.bub.offsetWidth || 30) / 2;
+
+      var a = it.arrow;
+      if (a) {
+        a.r = it.r;
+        a.qx = padX + (a.sx / 100) * innerW;
+        a.qy = padY + ((100 - a.sy) / 100) * innerH;
+        a.gnode.style.left = f(a.qx) + "px";
+        a.gnode.style.top = f(a.qy) + "px";
+
+        var dx = a.qx - it.cx, dy = a.qy - it.cy;
+        var L = Math.sqrt(dx * dx + dy * dy);
+        if (L < 2 * it.r + 14) {
+          a.g.style.display = "none";
+        } else {
+          a.g.style.display = "";
+          var ux = dx / L, uy = dy / L;
+          var s0x = it.cx + ux * (it.r + (a.hl ? 7 : 4));
+          var s0y = it.cy + uy * (it.r + (a.hl ? 7 : 4));
+          var ex = a.qx - ux * (it.r + 4), ey = a.qy - uy * (it.r + 4);
+          a.mask.setAttribute("width", String(W));
+          a.mask.setAttribute("height", String(H));
+          a.mline.setAttribute("x1", f(s0x)); a.mline.setAttribute("y1", f(s0y));
+          a.mline.setAttribute("x2", f(ex)); a.mline.setAttribute("y2", f(ey));
+          a.line.setAttribute("x1", f(s0x)); a.line.setAttribute("y1", f(s0y));
+          a.line.setAttribute("x2", f(ex - ux * 6)); a.line.setAttribute("y2", f(ey - uy * 6));
+          var bx = ex - ux * 8.5, by = ey - uy * 8.5;
+          var nx = -uy * 4.8, ny = ux * 4.8;
+          a.head.setAttribute("d",
+            "M" + f(ex) + " " + f(ey) +
+            " L" + f(bx + nx) + " " + f(by + ny) +
+            " L" + f(bx - nx) + " " + f(by - ny) + " Z");
+        }
+      }
     });
   }
-  layout();
-  if (typeof ResizeObserver === "function") {
-    try { new ResizeObserver(function () { layout(); }).observe(plot); } catch (e) { /* noop */ }
+
+  function measureLabs(labMaxW) {
+    var totalArea = 0;
+    items.forEach(function (it) {
+      it.lab.style.maxWidth = labMaxW + "px";
+      it.w = Math.max(28, it.lab.offsetWidth);
+      it.h = Math.max(22, it.lab.offsetHeight);
+      totalArea += it.w * it.h;
+    });
+    return totalArea;
   }
-  window.addEventListener("resize", layout);
+
+  function placeZoneLabel(W, H) {
+    if (!zlabEl || !zoneEl || !zoneEl._rect) return;
+    var zr = zoneEl._rect;
+    var lw = zlabEl.offsetWidth || 80, lh = zlabEl.offsetHeight || 20;
+    var corners = [
+      { top: "4px", bottom: "auto", right: "6px", left: "auto", box: { l: zr.r - 6 - lw, t: zr.t + 4, r: zr.r - 6, b: zr.t + 4 + lh } },
+      { top: "auto", bottom: "4px", right: "6px", left: "auto", box: { l: zr.r - 6 - lw, t: zr.b - 4 - lh, r: zr.r - 6, b: zr.b - 4 } },
+      { top: "4px", bottom: "auto", left: "6px", right: "auto", box: { l: zr.l + 6, t: zr.t + 4, r: zr.l + 6 + lw, b: zr.t + 4 + lh } },
+      { top: "auto", bottom: "4px", left: "6px", right: "auto", box: { l: zr.l + 6, t: zr.b - 4 - lh, r: zr.l + 6 + lw, b: zr.b - 4 } }
+    ];
+    var bestCorner = corners[0], bestScore = Infinity;
+    corners.forEach(function (c, idx) {
+      var sc = idx * 0.5;
+      items.forEach(function (it) {
+        var b = { l: it.cx - it.r - 3, t: it.cy - it.r - 3, r: it.cx + it.r + 3, b: it.cy + it.r + 3 };
+        sc += rectsOverlapArea(c.box, b, 0);
+      });
+      ghosts.forEach(function (g) {
+        var b = { l: g.qx - g.r - 3, t: g.qy - g.r - 3, r: g.qx + g.r + 3, b: g.qy + g.r + 3 };
+        sc += rectsOverlapArea(c.box, b, 0) * 0.5;
+      });
+      if (sc < bestScore) { bestScore = sc; bestCorner = c; }
+    });
+    zlabEl.style.top = bestCorner.top;
+    zlabEl.style.bottom = bestCorner.bottom;
+    zlabEl.style.left = bestCorner.left;
+    zlabEl.style.right = bestCorner.right;
+  }
+
+  function layout() {
+    var W = canvas.clientWidth;
+    if (!W) return;
+
+    var baseH = W >= 620 ? (n >= 5 ? 340 : 300) : (W >= 440 ? 290 : 250);
+    var padX = W >= 440 ? 34 : 28;
+    var padY = W >= 440 ? 32 : 26;
+    var baseMaxW = W >= 620
+      ? (n >= 6 ? Math.min(206, Math.round(W * 0.30)) : Math.min(228, Math.round(W * 0.34)))
+      : (W >= 440 ? (n >= 5 ? Math.min(172, Math.round(W * 0.35)) : Math.min(185, Math.round(W * 0.38))) : Math.min(148, Math.round(W * 0.45)));
+
+    canvas.classList.remove("is-legend");
+    legend.hidden = true;
+    canvas.style.height = baseH + "px";
+
+    var H = baseH;
+    applyPositions(W, H, padX, padY);
+    placeZoneLabel(W, H);
+    var labArea = measureLabs(baseMaxW);
+
+    var forceLegendOnMobile = W < 420 && (n >= 5 || labArea > 0.44 * W * H);
+    var hardOverlaps = forceLegendOnMobile ? 1 : solveDirect(W, H);
+
+    if (!forceLegendOnMobile && hardOverlaps > 0 && W >= 420) {
+      for (var attempt = 1; attempt <= 2 && hardOverlaps > 0; attempt++) {
+        H = Math.min(430, baseH + attempt * 50);
+        canvas.style.height = H + "px";
+        applyPositions(W, H, padX, padY);
+        placeZoneLabel(W, H);
+        if (attempt === 2) measureLabs(Math.max(130, Math.round(baseMaxW * 0.88)));
+        hardOverlaps = solveDirect(W, H);
+      }
+    }
+
+    leadersSvg.innerHTML = "";
+
+    if (forceLegendOnMobile || hardOverlaps > 0) {
+      var legH = W < 440 ? 235 : Math.min(280, baseH);
+      canvas.style.height = legH + "px";
+      canvas.classList.add("is-legend");
+      legend.hidden = false;
+      applyPositions(W, legH, padX, padY);
+      placeZoneLabel(W, legH);
+
+      var bpos = items.map(function (it) { return { x: it.cx, y: it.cy, dx: 0, dy: 0 }; });
+      for (var iter = 0; iter < 10; iter++) {
+        for (var i = 0; i < bpos.length; i++) {
+          for (var j = i + 1; j < bpos.length; j++) {
+            var vx = (bpos[j].x + bpos[j].dx) - (bpos[i].x + bpos[i].dx);
+            var vy = (bpos[j].y + bpos[j].dy) - (bpos[i].y + bpos[i].dy);
+            var d = Math.hypot(vx, vy);
+            if (d < 25) {
+              var push = (25 - d) * 0.52;
+              var ux = d > 0.1 ? vx / d : (i % 2 ? 1 : -1);
+              var uy = d > 0.1 ? vy / d : 0;
+              bpos[i].dx = clampN(bpos[i].dx - ux * push, -16, 16);
+              bpos[i].dy = clampN(bpos[i].dy - uy * push, -16, 16);
+              bpos[j].dx = clampN(bpos[j].dx + ux * push, -16, 16);
+              bpos[j].dy = clampN(bpos[j].dy + uy * push, -16, 16);
+            }
+          }
+        }
+      }
+      leadersSvg.setAttribute("viewBox", "0 0 " + W + " " + legH);
+      items.forEach(function (it, idx) {
+        var nx = clampN(bpos[idx].x + bpos[idx].dx, 14, W - 14);
+        var ny = clampN(bpos[idx].y + bpos[idx].dy, 14, legH - 14);
+        it.bnum.style.left = f(nx) + "px";
+        it.bnum.style.top = f(ny) + "px";
+        if (Math.hypot(nx - it.cx, ny - it.cy) > 5) {
+          leadersSvg.appendChild(svgEl("line", {
+            x1: f(it.cx), y1: f(it.cy), x2: f(nx), y2: f(ny),
+            stroke: it.toneLeader, "stroke-width": "1.2", "stroke-opacity": "0.55"
+          }));
+        }
+      });
+      return;
+    }
+
+    leadersSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    items.forEach(function (it) {
+      var r = it.rect;
+      it.lab.style.left = r.l + "px";
+      it.lab.style.top = r.t + "px";
+
+      var ap = nearestPointOnRect(it.cx, it.cy, r);
+      var dx = ap.x - it.cx, dy = ap.y - it.cy;
+      var dist = Math.hypot(dx, dy);
+      if (dist > it.r + 10) {
+        var ux = dx / dist, uy = dy / dist;
+        leadersSvg.appendChild(svgEl("line", {
+          x1: f(it.cx + ux * (it.r + 3)),
+          y1: f(it.cy + uy * (it.r + 3)),
+          x2: f(ap.x),
+          y2: f(ap.y),
+          stroke: it.toneLeader,
+          "stroke-width": "1.4",
+          "stroke-opacity": "0.48",
+          "stroke-linecap": "round"
+        }));
+      }
+    });
+  }
+
+  layout();
+  var raf = 0;
+  function scheduleLayout() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(layout);
+  }
+  if (typeof ResizeObserver === "function") {
+    try {
+      var lastW = canvas.clientWidth;
+      new ResizeObserver(function () {
+        if (Math.abs(canvas.clientWidth - lastW) >= 2) {
+          lastW = canvas.clientWidth;
+          scheduleLayout();
+        }
+      }).observe(canvas);
+    } catch (e) { /* noop */ }
+  }
+  window.addEventListener("resize", scheduleLayout);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleLayout).catch(function () {});
+  }
 
   /* ---------- motion ---------- */
   var reduce = false;
