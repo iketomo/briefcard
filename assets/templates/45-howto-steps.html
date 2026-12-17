@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>45-howto-steps 番号付き手順ガイド</title>
+<style>
+html, body { margin: 0; padding: 0; background: var(--background, #ffffff); color: var(--foreground, #171717); }
+body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif); }
+
+.paper-board {
+  --v-bg: #F2F7F4; --v-card: #FFFFFF; --v-ink: #0F1F18; --v-sub: #466056; --v-line: #CFE0D8; --v-tag-bg: #DFECE6;
+  --v-primary: #047857; --v-primary-soft: #D1FAE5; --v-secondary: #DC2626; --v-secondary-soft: #FEE2E2;
+  --v-track: #D9E8E1; --v-muted: #8AA398;
+  box-sizing: border-box;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 13px;
+  padding: 16px;
+  border-radius: var(--radius, 12px);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  overflow: hidden;
+  min-width: 0;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+@media (min-width: 480px) { .paper-board { padding: 18px 20px; } }
+
+/* briefcard-mobile-wrap-v1 */
+.v-meta { display: flex; align-items: center; gap: 8px; height: auto !important; min-height: 26px; margin-bottom: 4px; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+.v-tag { flex: 0 0 auto; font-size: 13px; min-height: 22px; line-height: 1.3 !important; padding: 2px 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-weight: 700; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.3 !important; color: var(--v-sub); white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+.v-replay { flex: 0 0 auto; font-family: inherit; font-size: 13px; line-height: 20px; padding: 0 9px; border: 1px solid var(--v-line); background: var(--v-card); color: var(--v-sub); border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.v-replay:hover { color: var(--v-ink); border-color: var(--v-muted); }
+.v-replay.is-off { visibility: hidden; }
+@media (max-width: 479px) {
+  .v-tag { order: 1; }
+  .v-replay { margin-left: auto; order: 2; }
+  .v-source { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .v-meta { flex-wrap: nowrap; }
+  .v-tag { max-width: 52% !important; order: 0; }
+  .v-source { flex: 1 1 auto !important; order: 0; width: auto; }
+  .v-replay { order: 0; }
+}
+
+.v-headline { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--v-line); font-size: clamp(16px, 3.8vw, 21px); line-height: 1.28; font-weight: 800; letter-spacing: 0.01em; color: var(--v-ink); overflow-wrap: anywhere; line-break: strict; }
+.v-hl-primary { color: var(--v-primary); background: linear-gradient(transparent 64%, var(--v-primary-soft) 64%); }
+.v-hl-secondary { color: var(--v-secondary); background: linear-gradient(transparent 64%, var(--v-secondary-soft) 64%); }
+.v-hl-neutral { color: var(--v-ink); background: linear-gradient(transparent 64%, var(--v-tag-bg) 64%); }
+
+.v-summary-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.v-sum-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; background: var(--v-primary-soft); color: var(--v-primary);
+}
+.v-sum-count { font-size: 12px; font-weight: 700; color: var(--v-sub); }
+
+.v-steps { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.v-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 9px;
+  align-items: stretch;
+  min-width: 0;
+  transition: opacity 0.35s ease calc(var(--v-i, 0) * 80ms), transform 0.35s ease calc(var(--v-i, 0) * 80ms);
+}
+.v-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.v-num {
+  width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--v-primary); color: #ffffff;
+  font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums;
+}
+.v-stem {
+  flex: 1 1 auto;
+  width: 2px;
+  margin-top: 4px;
+  background: var(--v-line);
+  border-radius: 2px;
+}
+.v-step:last-child .v-stem { display: none; }
+
+.v-card {
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.v-shead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-width: 0; }
+.v-stitle { font-size: 14px; font-weight: 800; color: var(--v-ink); line-height: 1.3; overflow-wrap: anywhere; line-break: strict; }
+.v-stime {
+  font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+  background: var(--v-tag-bg); color: var(--v-ink); white-space: nowrap;
+}
+.v-sdetail { font-size: 13px; color: var(--v-sub); line-height: 1.45; overflow-wrap: anywhere; line-break: strict; }
+
+.v-scode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--v-bg);
+  border: 1px solid var(--v-line);
+  color: var(--v-ink);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.v-callouts { display: flex; flex-wrap: wrap; gap: 5px 8px; min-width: 0; }
+.v-callout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+.v-callout-tip { background: var(--v-primary-soft); color: var(--v-primary); }
+.v-callout-warn { background: var(--v-secondary-soft); color: var(--v-secondary); }
+.v-c-tag { font-weight: 900; white-space: nowrap; }
+
+.paper-board.v-pre .v-step { opacity: 0; transform: translateY(6px); }
+@media (prefers-reduced-motion: reduce) {
+  .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board">
+  <div class="v-meta">
+    <span class="v-tag" id="v-tag"></span>
+    <span class="v-source" id="v-source"></span>
+    <button type="button" class="v-replay" id="v-replay" aria-label="アニメーションを再生">↻ 再生</button>
+  </div>
+  <h2 class="v-headline" id="v-headline"></h2>
+  <div class="v-summary-bar" id="v-summary-bar"></div>
+  <div class="v-steps" id="v-steps"></div>
+</div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "週次棚卸し手順ガイド",
+  "source": "毎週5分で未整理タスク・ログを片付ける運用手順",
+  "headline": "判断に迷う操作は使わず、{{primary:抽出→確認→一括整理}}の{{neutral:4ステップ}}で週次完了",
+  "palette": "emerald",
+  "motion": true,
+  "totalTime": "所要 約5分",
+  "steps": [
+    {
+      "title": "未整理の候補を一覧表示する",
+      "time": "1分",
+      "detail": "直近7日分の未分類データをまとめて並べ、全体量を先に把握する。",
+      "code": "status:pending --limit 20",
+      "tip": "最初から1件ずつ開かず一覧で俯瞰する"
+    },
+    {
+      "title": "背景が曖昧な項目だけ要約確認",
+      "time": "2分",
+      "detail": "タイトルだけで内容が読めない項目だけ詳細要約を開いて文脈を確認する。",
+      "tip": "明白な完了分は開かずに次へ飛ばす"
+    },
+    {
+      "title": "不要項目を番号指定で一括アーカイブ",
+      "time": "1分",
+      "detail": "対象外の候補を番号でまとめて指定し、削除ではなくアーカイブへ移す。",
+      "warn": "完全削除（delete）は復元不可のため原則使わない"
+    },
+    {
+      "title": "残った本命だけ次週フォルダへ確定",
+      "time": "1分",
+      "detail": "継続対応が必要な1〜3件だけを週次リストへ移して棚卸しを閉じる。",
+      "tip": "週末5分ルーチン化で月曜の立ち上がりが軽くなる"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var PALETTES = {
+    paper:     { bg: "#F6F5F0", card: "#FFFFFF", ink: "#11151E", sub: "#525968", line: "#DCD9CE", tagBg: "#E7E4DA", primary: "#1D4ED8", primarySoft: "#E8F0FE", secondary: "#C81E1E", secondarySoft: "#FDECEC", track: "#E4E1D6", muted: "#989EAC" },
+    navy:      { bg: "#F1F4F9", card: "#FFFFFF", ink: "#0F172A", sub: "#475569", line: "#CBD5E1", tagBg: "#E2E8F0", primary: "#1E3A8A", primarySoft: "#DBEAFE", secondary: "#B45309", secondarySoft: "#FEF3C7", track: "#DFE6F0", muted: "#94A3B8" },
+    emerald:   { bg: "#F2F7F4", card: "#FFFFFF", ink: "#0F1F18", sub: "#466056", line: "#CFE0D8", tagBg: "#DFECE6", primary: "#047857", primarySoft: "#D1FAE5", secondary: "#DC2626", secondarySoft: "#FEE2E2", track: "#D9E8E1", muted: "#8AA398" },
+    warm:      { bg: "#FAF6F0", card: "#FFFFFF", ink: "#1C1510", sub: "#665548", line: "#E6D9CC", tagBg: "#EFE4D7", primary: "#C2410C", primarySoft: "#FFEDD5", secondary: "#1D4ED8", secondarySoft: "#DBEAFE", track: "#ECE0D3", muted: "#A69485" },
+    editorial: { bg: "#F7F5EE", card: "#FFFFFF", ink: "#161614", sub: "#57564E", line: "#DCD8CA", tagBg: "#E9E5D8", primary: "#14532D", primarySoft: "#DCFCE7", secondary: "#9F1239", secondarySoft: "#FFE4E6", track: "#E5E1D4", muted: "#949184" },
+    mono:      { bg: "#F5F5F5", card: "#FFFFFF", ink: "#111111", sub: "#525252", line: "#D4D4D4", tagBg: "#E5E5E5", primary: "#171717", primarySoft: "#E5E5E5", secondary: "#DC2626", secondarySoft: "#FEE2E2", track: "#E2E2E2", muted: "#8A8A8A" }
+  };
+  var THEME_KEYS = { bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line", tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft", secondary: "--v-secondary", secondarySoft: "--v-secondary-soft", track: "--v-track", muted: "--v-muted" };
+
+  var board = document.getElementById("v-board");
+  var data = {};
+  try { data = JSON.parse(document.getElementById("orca-data").textContent || "{}") || {}; } catch (e) { data = {}; }
+
+  var pal = PALETTES[data.palette] || PALETTES.emerald;
+  var theme = data._resolvedTheme || data.theme || {};
+  Object.keys(THEME_KEYS).forEach(function (k) {
+    var v = (theme && typeof theme === "object" && theme[k]) ? theme[k] : pal[k];
+    if (typeof v === "string" && v) board.style.setProperty(THEME_KEYS[k], v);
+  });
+
+  function renderHeadline(el, str) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var s = String(str || ""), re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) el.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var span = document.createElement("span");
+      span.className = m[1] === "neutral" ? "v-hl-neutral" : ((m[1] === "primary" || m[1] === "blue") ? "v-hl-primary" : "v-hl-secondary");
+      span.textContent = m[2]; el.appendChild(span); last = re.lastIndex;
+    }
+    if (last < s.length) el.appendChild(document.createTextNode(s.slice(last)));
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n;
+  }
+
+  document.getElementById("v-tag").textContent = data.tag || "手順ガイド";
+  document.getElementById("v-source").textContent = data.source || "";
+  renderHeadline(document.getElementById("v-headline"), data.headline || "");
+
+  var steps = (Array.isArray(data.steps) ? data.steps : []).slice(0, 6);
+  var sumBar = document.getElementById("v-summary-bar");
+  if (data.totalTime) sumBar.appendChild(el("span", "v-sum-pill", String(data.totalTime)));
+  sumBar.appendChild(el("span", "v-sum-count", "全" + steps.length + "ステップ"));
+
+  var list = document.getElementById("v-steps");
+  steps.forEach(function (st, idx) {
+    st = st || {};
+    var row = el("div", "v-step");
+    row.style.setProperty("--v-i", String(idx));
+
+    var rail = el("div", "v-rail");
+    rail.appendChild(el("span", "v-num", String(idx + 1)));
+    rail.appendChild(el("span", "v-stem"));
+    row.appendChild(rail);
+
+    var card = el("div", "v-card");
+    var head = el("div", "v-shead");
+    head.appendChild(el("div", "v-stitle", st.title || ("ステップ " + (idx + 1))));
+    if (st.time) head.appendChild(el("span", "v-stime", st.time));
+    card.appendChild(head);
+    if (st.detail) card.appendChild(el("div", "v-sdetail", st.detail));
+    if (st.code) card.appendChild(el("div", "v-scode", st.code));
+
+    if (st.tip || st.warn) {
+      var calls = el("div", "v-callouts");
+      if (st.tip) {
+        var tc = el("div", "v-callout v-callout-tip");
+        tc.appendChild(el("span", "v-c-tag", "コツ"));
+        tc.appendChild(el("span", "", st.tip));
+        calls.appendChild(tc);
+      }
+      if (st.warn) {
+        var wc = el("div", "v-callout v-callout-warn");
+        wc.appendChild(el("span", "v-c-tag", "注意"));
+        wc.appendChild(el("span", "", st.warn));
+        calls.appendChild(wc);
+      }
+      card.appendChild(calls);
+    }
+    row.appendChild(card);
+    list.appendChild(row);
+  });
+
+  var replayBtn = document.getElementById("v-replay");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motionOn = data.motion !== false && !reduce;
+  if (!motionOn) replayBtn.classList.add("is-off");
+
+  function play() {
+    if (!motionOn) return;
+    board.classList.add("v-pre");
+    void board.offsetWidth;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { board.classList.remove("v-pre"); }); });
+  }
+  replayBtn.addEventListener("click", play);
+  if (motionOn) play();
+})();
+</script>
+</body>
+</html>

@@ -71,12 +71,22 @@ const COMPACT_HINTS = {
   '36-cohort-heatmap': 'コホート濃淡表',
   '37-gap-trend': '2系列開き・逆転',
   '38-target-pace': '目標進捗ブレット',
+  '39-stacked-trend': '期間別積み上げ推移',
+  '40-grouped-bars': '複数候補グループ棒',
+  '41-multi-period-pl': '多期P/L・収支表',
+  '42-io-pipeline': '入出力連携パイプライン',
+  '43-hub-integration': 'ハブ&スポーク構成図',
+  '44-boundary-gate': '権限境界・関所フロー',
+  '45-howto-steps': '番号付き手順ガイド',
+  '46-do-dont-checklist': 'OK/NG安全チェック',
+  '47-troubleshoot-map': '症状→原因→対処早見',
+  '48-ops-impact-guide': '操作別・影響範囲早見',
 }
 
 const manifestRaw = JSON.parse(
   fs.readFileSync(path.join(PLUGIN_ROOT, 'orca-plugin.json'), 'utf8'),
 )
-const PLUGIN_VERSION = manifestRaw.version || '0.1.7'
+const PLUGIN_VERSION = manifestRaw.version || '0.2.0'
 const palettesMap = JSON.parse(
   fs.readFileSync(path.join(PLUGIN_ROOT, 'assets', 'palettes.json'), 'utf8'),
 )
@@ -1324,7 +1334,7 @@ const TOOLS = [
   {
     name: 'list_visual_templates',
     description:
-      '利用可能な全テンプレート（内蔵38型＋自作プリセット）を返します。既定(compact=true)では約1,150文字の超軽量メニューのみを返します。',
+      '利用可能な全テンプレート（内蔵48型＋自作プリセット）を返します。既定(compact=true)では約1,450文字の超軽量メニューのみを返します。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1559,7 +1569,7 @@ function handleMessage(msg) {
         {
           uri: 'briefcard://catalog-menu',
           name: 'BriefCard 超軽量メニュー',
-          description: '全38型＋自作プリセットのカテゴリ別1行選択メニュー（約1,150文字）',
+          description: '全48型＋自作プリセットのカテゴリ別1行選択メニュー（約1,450文字）',
           mimeType: 'text/plain',
         },
         {

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>39-stacked-trend 期間別・積み上げ推移グラフ</title>
+<style>
+html, body { margin: 0; padding: 0; background: var(--background, #ffffff); color: var(--foreground, #171717); }
+body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif); }
+
+.paper-board {
+  --v-bg: #F1F4F9; --v-card: #FFFFFF; --v-ink: #0F172A; --v-sub: #475569; --v-line: #CBD5E1; --v-tag-bg: #E2E8F0;
+  --v-primary: #1E3A8A; --v-primary-soft: #DBEAFE; --v-secondary: #B45309; --v-secondary-soft: #FEF3C7;
+  --v-track: #DFE6F0; --v-muted: #94A3B8;
+  --v-tone: var(--v-primary); --v-tone-soft: var(--v-primary-soft);
+  box-sizing: border-box;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 13px;
+  padding: 16px;
+  border-radius: var(--radius, 12px);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  overflow: hidden;
+  min-width: 0;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+@media (min-width: 480px) { .paper-board { padding: 18px 20px; } }
+
+.v-adapt .v-sm { display: inline; }
+.v-adapt .v-md, .v-adapt .v-lg { display: none; }
+@media (min-width: 480px) and (max-width: 679px) { .v-adapt .v-md { display: inline; } .v-adapt .v-sm, .v-adapt .v-lg { display: none; } }
+@media (min-width: 680px) { .v-adapt .v-lg { display: inline; } .v-adapt .v-sm, .v-adapt .v-md { display: none; } }
+
+/* briefcard-mobile-wrap-v1 */
+.v-meta { display: flex; align-items: center; gap: 8px; height: auto !important; min-height: 26px; margin-bottom: 4px; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+.v-tag { flex: 0 0 auto; font-size: 13px; min-height: 22px; line-height: 1.3 !important; padding: 2px 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-weight: 700; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.3 !important; color: var(--v-sub); white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+.v-replay { flex: 0 0 auto; font-family: inherit; font-size: 13px; line-height: 20px; padding: 0 9px; border: 1px solid var(--v-line); background: var(--v-card); color: var(--v-sub); border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.v-replay:hover { color: var(--v-ink); border-color: var(--v-muted); }
+.v-replay.is-off { visibility: hidden; }
+@media (max-width: 479px) {
+  .v-tag { order: 1; }
+  .v-replay { margin-left: auto; order: 2; }
+  .v-source { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .v-meta { flex-wrap: nowrap; }
+  .v-tag { max-width: 52% !important; order: 0; }
+  .v-source { flex: 1 1 auto !important; order: 0; width: auto; }
+  .v-replay { order: 0; }
+}
+
+.v-headline { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--v-line); font-size: clamp(16px, 3.8vw, 21px); line-height: 1.28; font-weight: 800; letter-spacing: 0.01em; color: var(--v-ink); overflow-wrap: anywhere; line-break: strict; }
+.v-hl-primary { color: var(--v-primary); background: linear-gradient(transparent 64%, var(--v-primary-soft) 64%); }
+.v-hl-secondary { color: var(--v-secondary); background: linear-gradient(transparent 64%, var(--v-secondary-soft) 64%); }
+.v-hl-neutral { color: var(--v-ink); background: linear-gradient(transparent 64%, var(--v-tag-bg) 64%); }
+
+.v-toprow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 10px; min-width: 0; }
+.v-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.v-lg-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--v-ink); }
+.v-swatch { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 auto; }
+.v-unit { font-size: 12px; color: var(--v-sub); font-weight: 600; white-space: nowrap; }
+
+.v-chart-card {
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: 10px;
+  padding: 12px 10px 10px;
+  min-width: 0;
+}
+@media (min-width: 480px) { .v-chart-card { padding: 14px 16px 12px; } }
+
+.v-plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--v-cols, 3), minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  padding-top: 34px;
+  min-width: 0;
+}
+@media (min-width: 480px) { .v-plot { gap: 14px; padding-top: 36px; } }
+
+.v-guides {
+  position: absolute;
+  left: 0; right: 0; top: 34px; bottom: 28px;
+  pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.v-guide { border-top: 1px dashed var(--v-line); opacity: 0.75; height: 1px; }
+
+.v-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+  padding: 4px 2px 2px;
+  border-radius: 8px;
+  outline: none;
+  border: 1.5px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.v-col:hover { background: rgba(17, 21, 30, 0.03); }
+.v-col.is-sel { background: rgba(17, 21, 30, 0.035); border-color: var(--v-line); }
+.v-col.is-hl.is-sel { border-color: var(--v-primary); background: color-mix(in srgb, var(--v-primary-soft) 45%, var(--v-card)); }
+.v-col:focus-visible { border-color: var(--v-ink); }
+
+.v-stack-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 78px;
+  height: 152px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+@media (min-width: 480px) { .v-stack-wrap { height: 168px; max-width: 96px; } }
+
+.v-total-tag {
+  position: absolute;
+  bottom: calc(var(--v-h, 50%) + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.v-total-val { font-size: 13px; font-weight: 900; color: var(--v-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.v-col.is-hl .v-total-val { color: var(--v-primary); }
+.v-delta {
+  font-size: 11px; font-weight: 800; line-height: 1.15; padding: 1px 6px; border-radius: 999px;
+  background: var(--v-primary-soft); color: var(--v-primary); font-variant-numeric: tabular-nums;
+}
+.v-delta.is-neg { background: var(--v-secondary-soft); color: var(--v-secondary); }
+
+.v-stack {
+  width: 74%;
+  max-width: 64px;
+  min-width: 28px;
+  height: var(--v-h, 50%);
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 6px 6px 3px 3px;
+  overflow: hidden;
+  border: 1px solid rgba(17, 21, 30, 0.08);
+  transform-origin: center bottom;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--v-ci, 0) * 90ms);
+}
+.v-seg {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+}
+.v-seg:last-child { border-top: 0; }
+.v-seg-txt { pointer-events: none; white-space: nowrap; }
+.v-seg.is-tight .v-seg-txt { display: none; }
+
+.v-xlabel {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--v-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.v-col.is-hl .v-xlabel { color: var(--v-primary); }
+
+.v-detail {
+  margin-top: 10px;
+  padding: 9px 11px;
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.v-det-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.v-det-period { font-size: 13px; font-weight: 900; color: var(--v-ink); }
+.v-det-note { font-size: 12.5px; color: var(--v-sub); overflow-wrap: anywhere; line-break: strict; }
+.v-det-chips { display: flex; flex-wrap: wrap; gap: 5px 8px; }
+.v-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; border-radius: 999px; background: var(--v-bg); border: 1px solid var(--v-line);
+  font-size: 12px; font-weight: 700; color: var(--v-ink); font-variant-numeric: tabular-nums;
+}
+.v-chip-dot { width: 7px; height: 7px; border-radius: 2px; flex: 0 0 auto; }
+
+.paper-board.v-pre .v-stack { transform: scaleY(0); }
+.paper-board.v-pre .v-total-tag { opacity: 0; }
+.v-total-tag { transition: opacity 0.35s ease 0.4s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board">
+  <div class="v-meta">
+    <span class="v-tag" id="v-tag"></span>
+    <span class="v-source" id="v-source"></span>
+    <button type="button" class="v-replay" id="v-replay" aria-label="アニメーションを再生">↻ 再生</button>
+  </div>
+  <h2 class="v-headline" id="v-headline"></h2>
+  <div class="v-toprow">
+    <div class="v-legend" id="v-legend"></div>
+    <span class="v-unit" id="v-unit"></span>
+  </div>
+  <div class="v-chart-card">
+    <div class="v-plot" id="v-plot" data-bf-skip="1">
+      <div class="v-guides" aria-hidden="true">
+        <div class="v-guide"></div>
+        <div class="v-guide"></div>
+        <div class="v-guide"></div>
+        <div class="v-guide"></div>
+      </div>
+    </div>
+  </div>
+  <div class="v-detail" id="v-detail" aria-live="polite"></div>
+</div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "期間別・売上構成推移",
+  "source": "Q1（10〜12月）3期比較（税抜・万円）",
+  "headline": "法人支援の拡大で{{primary:総売上は2期連続で大幅増}}、{{secondary:収益柱がシフト}}",
+  "palette": "navy",
+  "motion": true,
+  "unit": "万円",
+  "series": [
+    { "key": "enterprise", "label": "法人伴走支援", "tone": "primary" },
+    { "key": "seminar", "label": "公開ゼミ・講演", "tone": "neutral" },
+    { "key": "digital", "label": "動画・教材販売", "tone": "secondary" }
+  ],
+  "periods": [
+    {
+      "label": { "text": "2024 Q1", "medium": "24 Q1", "short": "24Q1" },
+      "values": [820, 680, 340],
+      "delta": "",
+      "note": "法人支援45%・公開ゼミ37%の均衡期"
+    },
+    {
+      "label": { "text": "2025 Q1", "medium": "25 Q1", "short": "25Q1" },
+      "values": [1290, 810, 420],
+      "delta": "+37%",
+      "note": "継続支援契約が増え法人比率が51%へ上昇"
+    },
+    {
+      "label": { "text": "2026 Q1", "medium": "26 Q1", "short": "26Q1" },
+      "values": [2140, 960, 620],
+      "delta": "+48%",
+      "highlight": true,
+      "note": "大型AI実装案件が牽引し法人比率58%に到達"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var PALETTES = {
+    paper:     { bg: "#F6F5F0", card: "#FFFFFF", ink: "#11151E", sub: "#525968", line: "#DCD9CE", tagBg: "#E7E4DA", primary: "#1D4ED8", primarySoft: "#E8F0FE", secondary: "#C81E1E", secondarySoft: "#FDECEC", track: "#E4E1D6", muted: "#989EAC" },
+    navy:      { bg: "#F1F4F9", card: "#FFFFFF", ink: "#0F172A", sub: "#475569", line: "#CBD5E1", tagBg: "#E2E8F0", primary: "#1E3A8A", primarySoft: "#DBEAFE", secondary: "#B45309", secondarySoft: "#FEF3C7", track: "#DFE6F0", muted: "#94A3B8" },
+    emerald:   { bg: "#F2F7F4", card: "#FFFFFF", ink: "#0F1F18", sub: "#466056", line: "#CFE0D8", tagBg: "#DFECE6", primary: "#047857", primarySoft: "#D1FAE5", secondary: "#DC2626", secondarySoft: "#FEE2E2", track: "#D9E8E1", muted: "#8AA398" },
+    warm:      { bg: "#FAF6F0", card: "#FFFFFF", ink: "#1C1510", sub: "#665548", line: "#E6D9CC", tagBg: "#EFE4D7", primary: "#C2410C", primarySoft: "#FFEDD5", secondary: "#1D4ED8", secondarySoft: "#DBEAFE", track: "#ECE0D3", muted: "#A69485" },
+    editorial: { bg: "#F7F5EE", card: "#FFFFFF", ink: "#161614", sub: "#57564E", line: "#DCD8CA", tagBg: "#E9E5D8", primary: "#14532D", primarySoft: "#DCFCE7", secondary: "#9F1239", secondarySoft: "#FFE4E6", track: "#E5E1D4", muted: "#949184" },
+    mono:      { bg: "#F5F5F5", card: "#FFFFFF", ink: "#111111", sub: "#525252", line: "#D4D4D4", tagBg: "#E5E5E5", primary: "#171717", primarySoft: "#E5E5E5", secondary: "#DC2626", secondarySoft: "#FEE2E2", track: "#E2E2E2", muted: "#8A8A8A" }
+  };
+  var THEME_KEYS = { bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line", tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft", secondary: "--v-secondary", secondarySoft: "--v-secondary-soft", track: "--v-track", muted: "--v-muted" };
+
+  var board = document.getElementById("v-board");
+  var data = {};
+  try { data = JSON.parse(document.getElementById("orca-data").textContent || "{}") || {}; } catch (e) { data = {}; }
+
+  var pal = PALETTES[data.palette] || PALETTES.navy;
+  var theme = data._resolvedTheme || data.theme || {};
+  Object.keys(THEME_KEYS).forEach(function (k) {
+    var v = (theme && typeof theme === "object" && theme[k]) ? theme[k] : pal[k];
+    if (typeof v === "string" && v) board.style.setProperty(THEME_KEYS[k], v);
+  });
+
+  function chars(s) { return Array.from(String(s == null ? "" : s)); }
+  function trunc(s, max) {
+    var a = chars(s);
+    if (!max || a.length <= max) return a.join("");
+    return a.slice(0, Math.max(1, max - 1)).join("") + "…";
+  }
+  function stripParen(s) {
+    var out = String(s == null ? "" : s).replace(/\s*[（(][^（）()]*[）)]\s*/g, " ").replace(/\s{2,}/g, " ").trim();
+    return out || String(s == null ? "" : s);
+  }
+  function makeAdaptiveText(val, maxSm, maxMd) {
+    maxSm = maxSm || 6; maxMd = maxMd || 12;
+    var text = "", medium = null, short = null;
+    if (val && typeof val === "object") {
+      text = String(val.text != null ? val.text : (val.medium != null ? val.medium : (val.short != null ? val.short : "")));
+      if (val.medium != null) medium = String(val.medium);
+      if (val.short != null) short = String(val.short);
+    } else {
+      text = String(val == null ? "" : val);
+    }
+    if (medium == null) medium = trunc(stripParen(text), maxMd);
+    if (short == null) short = trunc(stripParen(medium), maxSm);
+    var wrap = document.createElement("span");
+    wrap.className = "v-adapt";
+    wrap.title = text;
+    [["v-sm", short], ["v-md", medium], ["v-lg", text]].forEach(function (p) {
+      var s = document.createElement("span"); s.className = p[0]; s.textContent = p[1]; wrap.appendChild(s);
+    });
+    return wrap;
+  }
+  function renderHeadline(el, str) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var s = String(str || ""), re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) el.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var span = document.createElement("span");
+      span.className = m[1] === "neutral" ? "v-hl-neutral" : ((m[1] === "primary" || m[1] === "blue") ? "v-hl-primary" : "v-hl-secondary");
+      span.textContent = m[2];
+      el.appendChild(span);
+      last = re.lastIndex;
+    }
+    if (last < s.length) el.appendChild(document.createTextNode(s.slice(last)));
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function seriesColor(tone, idx) {
+    var t = String(tone || "").trim();
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(t)) return { bg: t, fg: "#FFFFFF" };
+    if (t === "primary" || t === "blue") return { bg: "var(--v-primary)", fg: "#FFFFFF" };
+    if (t === "secondary" || t === "red") return { bg: "var(--v-secondary)", fg: "#FFFFFF" };
+    if (t === "neutral") return { bg: "var(--v-sub)", fg: "#FFFFFF" };
+    if (t === "soft") return { bg: "var(--v-tag-bg)", fg: "var(--v-ink)" };
+    var defaults = [
+      { bg: "var(--v-primary)", fg: "#FFFFFF" },
+      { bg: "var(--v-sub)", fg: "#FFFFFF" },
+      { bg: "var(--v-secondary)", fg: "#FFFFFF" },
+      { bg: "var(--v-tag-bg)", fg: "var(--v-ink)" }
+    ];
+    return defaults[idx % defaults.length];
+  }
+  function fmt(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return "0";
+    return v.toLocaleString("ja-JP", { maximumFractionDigits: 1 });
+  }
+
+  document.getElementById("v-tag").textContent = data.tag || "積み上げ推移";
+  document.getElementById("v-source").textContent = data.source || "";
+  renderHeadline(document.getElementById("v-headline"), data.headline || "");
+
+  var unit = String(data.unit || "");
+  document.getElementById("v-unit").textContent = unit ? ("単位：" + unit) : "";
+
+  var series = (Array.isArray(data.series) ? data.series : []).slice(0, 4).map(function (s, idx) {
+    s = typeof s === "object" && s ? s : { label: String(s || ("系列" + (idx + 1))) };
+    return { label: s.label || ("系列" + (idx + 1)), col: seriesColor(s.tone, idx) };
+  });
+
+  var legendEl = document.getElementById("v-legend");
+  series.forEach(function (s) {
+    var item = el("span", "v-lg-item");
+    var sw = el("span", "v-swatch");
+    sw.style.background = s.col.bg;
+    item.appendChild(sw);
+    item.appendChild(makeAdaptiveText(s.label, 8, 16));
+    legendEl.appendChild(item);
+  });
+
+  var periods = (Array.isArray(data.periods) ? data.periods : []).slice(0, 5).map(function (p) {
+    p = p || {};
+    var vals = series.map(function (_, idx) {
+      var raw = Array.isArray(p.values) ? Number(p.values[idx]) : 0;
+      return isFinite(raw) && raw > 0 ? raw : 0;
+    });
+    var total = p.total != null && isFinite(Number(p.total)) ? Number(p.total) : vals.reduce(function (a, b) { return a + b; }, 0);
+    return { src: p, vals: vals, total: total, delta: String(p.delta || ""), highlight: p.highlight === true, note: p.note || "" };
+  });
+
+  var maxTotal = Math.max.apply(null, periods.map(function (p) { return p.total; }).concat([1]));
+  var plotEl = document.getElementById("v-plot");
+  plotEl.style.setProperty("--v-cols", String(Math.max(1, periods.length)));
+
+  var colEls = [];
+  var segEls = [];
+  var activeIdx = periods.findIndex(function (p) { return p.highlight; });
+  if (activeIdx < 0) activeIdx = Math.max(0, periods.length - 1);
+
+  periods.forEach(function (p, ci) {
+    var col = el("div", "v-col" + (p.highlight ? " is-hl" : ""));
+    col.tabIndex = 0;
+    col.style.setProperty("--v-ci", String(ci));
+
+    var wrap = el("div", "v-stack-wrap");
+    var hPct = Math.max(10, Math.round((p.total / maxTotal) * 1000) / 10);
+    wrap.style.setProperty("--v-h", hPct + "%");
+
+    var tag = el("div", "v-total-tag");
+    if (p.delta) {
+      var dEl = el("span", "v-delta" + (/^[▲\-]/.test(p.delta) ? " is-neg" : ""), p.delta);
+      tag.appendChild(dEl);
+    }
+    tag.appendChild(el("span", "v-total-val", fmt(p.total)));
+    wrap.appendChild(tag);
+
+    var stack = el("div", "v-stack");
+    p.vals.forEach(function (v, si) {
+      var s = series[si];
+      var pctOfCol = p.total > 0 ? (v / p.total) * 100 : 0;
+      var seg = el("div", "v-seg");
+      seg.style.height = pctOfCol + "%";
+      seg.style.background = s.col.bg;
+      seg.style.color = s.col.fg;
+      var pctTxt = Math.round(pctOfCol) + "%";
+      seg.appendChild(el("span", "v-seg-txt", pctTxt));
+      stack.appendChild(seg);
+      segEls.push(seg);
+    });
+    wrap.appendChild(stack);
+    col.appendChild(wrap);
+
+    var xl = el("div", "v-xlabel");
+    xl.appendChild(makeAdaptiveText(p.src.label || ("P" + (ci + 1)), 5, 8));
+    col.appendChild(xl);
+
+    col.addEventListener("click", function () { select(ci); });
+    col.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(ci); }
+    });
+    plotEl.appendChild(col);
+    colEls.push(col);
+  });
+
+  function checkTightSegments() {
+    segEls.forEach(function (seg) {
+      seg.classList.toggle("is-tight", seg.offsetHeight < 20 || seg.offsetWidth < 26);
+    });
+  }
+
+  var detEl = document.getElementById("v-detail");
+  function select(idx) {
+    var p = periods[idx];
+    if (!p) return;
+    colEls.forEach(function (c, k) { c.classList.toggle("is-sel", k === idx); });
+    while (detEl.firstChild) detEl.removeChild(detEl.firstChild);
+    var head = el("div", "v-det-head");
+    var perSpan = el("span", "v-det-period");
+    perSpan.appendChild(makeAdaptiveText(p.src.label || "", 8, 14));
+    perSpan.appendChild(document.createTextNode(" 計 " + fmt(p.total) + unit));
+    head.appendChild(perSpan);
+    if (p.note) head.appendChild(el("span", "v-det-note", p.note));
+    detEl.appendChild(head);
+
+    var chips = el("div", "v-det-chips");
+    series.forEach(function (s, si) {
+      var v = p.vals[si];
+      var pct = p.total > 0 ? Math.round((v / p.total) * 100) : 0;
+      var chip = el("span", "v-chip");
+      var dot = el("span", "v-chip-dot");
+      dot.style.background = s.col.bg;
+      chip.appendChild(dot);
+      chip.appendChild(makeAdaptiveText(s.label, 12, 16));
+      chip.appendChild(document.createTextNode(" " + fmt(v) + unit + " (" + pct + "%)"));
+      chips.appendChild(chip);
+    });
+    detEl.appendChild(chips);
+  }
+  select(activeIdx);
+
+  requestAnimationFrame(checkTightSegments);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(checkTightSegments).observe(plotEl);
+  }
+
+  var replayBtn = document.getElementById("v-replay");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motionOn = data.motion !== false && !reduce;
+  if (!motionOn) replayBtn.classList.add("is-off");
+
+  function play() {
+    if (!motionOn) return;
+    board.classList.add("v-pre");
+    void board.offsetWidth;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { board.classList.remove("v-pre"); });
+    });
+  }
+  replayBtn.addEventListener("click", play);
+  if (motionOn) play();
+})();
+</script>
+</body>
+</html>

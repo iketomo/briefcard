@@ -27,12 +27,12 @@ afterEach(() => {
   }
 })
 
-test('loads 38 built-in templates, 6 palettes, compact BriefCard menu, and local-only defaults', async () => {
+test('loads 48 built-in templates, 6 palettes, compact BriefCard menu, and local-only defaults', async () => {
   const host = mockHost()
   const worker = await mountWorker(main, { host })
   const state = await worker.request('state.get')
 
-  assert.equal(state.templates.length, 38)
+  assert.equal(state.templates.length, 48)
   assert.equal(state.palettes.length, 6)
   assert.equal(state.settings.defaultPalette, 'paper')
   assert.equal(state.settings.visualFrequency, 'balanced')
@@ -45,8 +45,8 @@ test('loads 38 built-in templates, 6 palettes, compact BriefCard menu, and local
   assert.equal(state.stats.customPresetCount, 0)
   assert.equal(state.onboarding.completed, false)
   assert.equal(state.onboarding.skillInstalled, false)
-  assert.ok(state.compactMenu.includes('[BriefCard 全38型 選択メニュー]'))
-  assert.ok(state.compactMenu.length > 400 && state.compactMenu.length < 1600)
+  assert.ok(state.compactMenu.includes('[BriefCard 全48型 選択メニュー]'))
+  assert.ok(state.compactMenu.length > 400 && state.compactMenu.length < 2200)
   assert.ok(state.liteSkillMarkdown.includes('briefcard-lite'))
   assert.ok(state.liteSkillMarkdown.includes('カード出現頻度 `balanced`'))
   assert.ok(state.liteSkillMarkdown.includes('briefcard-files/'))
@@ -106,7 +106,7 @@ test('applies palette, custom HEX settings, and validates archive folder safety 
   const cat = JSON.parse(fs.readFileSync(path.join(tplDir, 'catalog.json'), 'utf8')) as {
     templates: { id: string }[]
   }
-  assert.equal(cat.templates.length, 38)
+  assert.equal(cat.templates.length, 48)
   for (const t of cat.templates) {
     const tplHtml = fs.readFileSync(path.join(tplDir, `${t.id}.html`), 'utf8')
     assert.equal(/text-overflow:\s*ellipsis/i.test(tplHtml), false, `${t.id} should not use ellipsis`)
@@ -181,7 +181,7 @@ test('validates declarative presets strictly, blocks HTML/CSS injection, and sup
     description: '独自のKPI確認プリセット',
     sampleData,
   })
-  assert.equal(saved.state.templates.length, 39)
+  assert.equal(saved.state.templates.length, 49)
   assert.ok(saved.state.compactMenu.includes('my-kpi-box'))
 
   const renderedPreset = await worker.request('template.render', {
@@ -213,11 +213,11 @@ test('validates declarative presets strictly, blocks HTML/CSS injection, and sup
   assert.equal(dupOverwrite.imported, 1)
 
   const deleted = await worker.request('custom.delete', { templateId: 'my-kpi-box' })
-  assert.equal(deleted.state.templates.length, 38)
+  assert.equal(deleted.state.templates.length, 48)
 
   const reimported = await worker.request('custom.import', { bundleJson: exported.bundleJson })
   assert.equal(reimported.imported, 1)
-  assert.equal(reimported.state.templates.length, 39)
+  assert.equal(reimported.state.templates.length, 49)
   await worker.deactivate()
 })
 

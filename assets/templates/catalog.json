@@ -2417,6 +2417,416 @@
           }
         ]
       }
+    },
+    {
+      "id": "39-stacked-trend",
+      "name": "期間別・積み上げ推移グラフ",
+      "category": "数値・財務",
+      "countRange": "periods: 3〜5期",
+      "defaultPalette": "navy",
+      "motion": true,
+      "description": "複数期にまたがる総量と内訳構成比の同時変化を積み上げ棒＋下部詳細バーで直感可視化。",
+      "sampleData": {
+        "tag": "期間別・売上構成推移",
+        "source": "Q1（10〜12月）3期比較（税抜・万円）",
+        "headline": "法人支援の拡大で{{primary:総売上は2期連続で大幅増}}、{{secondary:収益柱がシフト}}",
+        "palette": "navy",
+        "motion": true,
+        "unit": "万円",
+        "series": [
+          { "key": "enterprise", "label": "法人伴走支援", "tone": "primary" },
+          { "key": "seminar", "label": "公開ゼミ・講演", "tone": "neutral" },
+          { "key": "digital", "label": "動画・教材販売", "tone": "secondary" }
+        ],
+        "periods": [
+          {
+            "label": { "text": "2024 Q1", "medium": "24 Q1", "short": "24Q1" },
+            "values": [820, 680, 340],
+            "delta": "",
+            "note": "法人支援45%・公開ゼミ37%の均衡期"
+          },
+          {
+            "label": { "text": "2025 Q1", "medium": "25 Q1", "short": "25Q1" },
+            "values": [1290, 810, 420],
+            "delta": "+37%",
+            "note": "継続支援契約が増え法人比率が51%へ上昇"
+          },
+          {
+            "label": { "text": "2026 Q1", "medium": "26 Q1", "short": "26Q1" },
+            "values": [2140, 960, 620],
+            "delta": "+48%",
+            "highlight": true,
+            "note": "大型AI実装案件が牽引し法人比率58%に到達"
+          }
+        ]
+      }
+    },
+    {
+      "id": "40-grouped-bars",
+      "name": "複数候補・グループ棒比較",
+      "category": "比較・ポジショニング",
+      "countRange": "groups: 3〜5項目",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "複数候補・複数モデルの実力を項目別グループ横棒で並列比較し、優位差を強調表示。",
+      "sampleData": {
+        "tag": "モデル実務ベンチマーク",
+        "source": "日本語実務48問（ローカル実行評価）",
+        "headline": "ローカル35Bでも思考ONで{{primary:正解率92%前後}}へ到達、{{secondary:弱点診断が大幅改善}}",
+        "palette": "paper",
+        "motion": true,
+        "unit": "%",
+        "series": [
+          { "key": "fast", "label": { "text": "軽量高速モード（思考OFF）", "medium": "軽量モード", "short": "軽量OFF" }, "tone": "neutral" },
+          { "key": "think", "label": { "text": "高精度モード（思考ON）", "medium": "思考ONモード", "short": "思考ON" }, "tone": "primary" }
+        ],
+        "groups": [
+          {
+            "label": { "text": "契約書・規約の抜け漏れ検知", "medium": "契約書チェック", "short": "契約確認" },
+            "badge": "+24pt",
+            "values": [71, 95],
+            "note": "例外条件の突き合わせ精度が大きく向上"
+          },
+          {
+            "label": { "text": "トラブル原因切り分け", "medium": "原因切り分け", "short": "原因診断" },
+            "badge": "+25pt",
+            "values": [64, 89],
+            "note": "複数ログを跨ぐ因果整理で明確に逆転"
+          },
+          {
+            "label": { "text": "数値集計・表データの整形", "medium": "集計・表整形", "short": "集計整形" },
+            "values": [84, 93],
+            "note": "軽微な単位ミスが思考ONでほぼ解消"
+          },
+          {
+            "label": { "text": "会議メモ・手順書の要約", "medium": "メモ・手順要約", "short": "要約" },
+            "values": [88, 91],
+            "note": "定型要約は軽量モードでも実用範囲"
+          }
+        ]
+      }
+    },
+    {
+      "id": "41-multi-period-pl",
+      "name": "多期P/L・収支比較表",
+      "category": "数値・財務",
+      "countRange": "periods: 3〜4期",
+      "defaultPalette": "editorial",
+      "motion": true,
+      "description": "上段の売上×利益ミニ対比棒と下段の純CSSグリッドP/L比較表で3〜4期の収益変化を一望。",
+      "sampleData": {
+        "tag": "4期比較 損益サマリー",
+        "source": "Q1累計（税抜・発生ベース / 単位：万円）",
+        "headline": "売上は{{primary:3年で2.1倍}}へ拡大しつつ、{{secondary:固定費率を42%→31%}}へ圧縮",
+        "palette": "editorial",
+        "motion": true,
+        "unit": "万円",
+        "periods": [
+          { "label": { "text": "2024 Q1", "medium": "24Q1", "short": "'24" } },
+          { "label": { "text": "2025 Q1", "medium": "25Q1", "short": "'25" } },
+          { "label": { "text": "2026 Q1", "medium": "26Q1", "short": "'26" } },
+          { "label": { "text": "2027 予", "medium": "27予", "short": "'27予" }, "highlight": true }
+        ],
+        "rows": [
+          { "label": { "text": "売上高", "medium": "売上高", "short": "売上" }, "values": [2400, 3350, 4480, 5120], "delta": "+14%" },
+          { "label": { "text": "売上原価", "medium": "売上原価", "short": "原価" }, "values": [520, 690, 840, 910], "delta": "+8%" },
+          { "label": { "text": "販管費・人件費", "medium": "販管費", "short": "販管" }, "values": [1010, 1280, 1460, 1590], "delta": "+9%" },
+          { "label": { "text": "営業利益", "medium": "営業利益", "short": "営利" }, "values": [870, 1380, 2180, 2620], "delta": "+20%", "emphasis": true }
+        ],
+        "summaryBars": { "salesRowIndex": 0, "profitRowIndex": 3 }
+      }
+    },
+    {
+      "id": "42-io-pipeline",
+      "name": "入出力データ連携フロー",
+      "category": "構造・ビジネスモデル",
+      "countRange": "inputs: 2〜4 / outputs: 1〜3",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "複数ソースの入力合流から中央の処理エンジンを経て複数成果物へ分岐する実務パイプライン図。",
+      "sampleData": {
+        "tag": "自動集計・生成パイプライン",
+        "source": "成果報告ワークフロー（4ファイル入力 → 2書式出力）",
+        "headline": "分散した{{neutral:4種の元ファイル}}を一括照合し、{{primary:提出用}}と{{secondary:監査控え}}を同時出力",
+        "palette": "paper",
+        "motion": true,
+        "inputsTitle": "入力データ（4種）",
+        "inputs": [
+          { "label": "確定報酬CSV", "sub": "ASP別の月次実績明細" },
+          { "label": "クリック数ログ", "sub": "日次流入・媒体集計" },
+          { "label": "報酬単価マスタ", "sub": "特別単価・条件表" },
+          { "label": "前月確定アーカイブ", "sub": "繰越・重複除外用" }
+        ],
+        "process": {
+          "title": "自動照合・集計エンジン",
+          "badge": "処理 約3秒",
+          "steps": [
+            "① 文字コード・日付フォーマット統一",
+            "② 案件IDキーで実績と単価を名寄せ",
+            "③ 異常値・欠損フラグを自動チェック"
+          ]
+        },
+        "outputsTitle": "生成成果物（2種）",
+        "outputs": [
+          { "label": "提出用 Excel (.xlsx)", "sub": "先方・経理提出用の清書シート", "tone": "primary", "highlight": true },
+          { "label": "社内確認レポート", "sub": "差戻しゼロ検証用の監査控え", "tone": "secondary" }
+        ]
+      }
+    },
+    {
+      "id": "43-hub-integration",
+      "name": "ハブ＆スポーク接続図",
+      "category": "構造・ビジネスモデル",
+      "countRange": "left/right: 各2〜4",
+      "defaultPalette": "navy",
+      "motion": true,
+      "description": "呼び出し元・中央ハブ・連携先ツールの多対多接続とプロトコルバッジを整理する連携構成図。",
+      "sampleData": {
+        "tag": "システム連携構成図",
+        "source": "ローカルハブ中心・マルチツール接続モデル",
+        "headline": "{{primary:ローカルハブ}}が指示元と実行先を仲介し、{{secondary:外部送信ゼロ}}で並列連携",
+        "palette": "navy",
+        "motion": true,
+        "leftTitle": "操作・呼び出し側",
+        "leftNodes": [
+          { "title": "チャットUI", "sub": "会話中の即時図解・指示", "badge": "MCP", "tone": "primary" },
+          { "title": "定期実行バッチ", "sub": "スケジュール監視・自動集約", "badge": "CLI" },
+          { "title": "管理パネル", "sub": "配色・出現頻度の設定同期", "badge": "Worker" }
+        ],
+        "hub": {
+          "kicker": "CORE HUB",
+          "title": "ローカルMCPハブ",
+          "sub": "純JSON検証・パス境界ガード・3幅可変HTML描画を一元処理",
+          "badges": ["完全オフライン", "応答 10ms"]
+        },
+        "rightTitle": "連携・出力先",
+        "rightNodes": [
+          { "title": "チャット埋め込み", "sub": "PC/スマホ対応カード描画", "badge": "HTML", "tone": "primary" },
+          { "title": "案件フォルダ保管", "sub": "再利用一覧ページを自動生成", "badge": "ARCHIVE" },
+          { "title": "ローカル推論API", "sub": "OpenAI互換で端末内モデル呼出", "badge": "LOCAL", "tone": "secondary" }
+        ]
+      }
+    },
+    {
+      "id": "44-boundary-gate",
+      "name": "権限境界・関所フロー",
+      "category": "判断・分析・リスク",
+      "countRange": "rules: 2〜4項目",
+      "defaultPalette": "mono",
+      "motion": true,
+      "description": "ローカル保護領域と外部クラウド領域の境界線上に許可・承認・遮断ルールを明示する統制図。",
+      "sampleData": {
+        "tag": "セキュリティ・権限境界図",
+        "source": "機密データ保護 × 外部AI連携の関所モデル",
+        "headline": "{{neutral:元データと鍵}}は端末内へ閉じ込め、{{secondary:境界ゲート}}で許可項目だけ外部連携",
+        "palette": "mono",
+        "motion": true,
+        "leftZone": {
+          "title": "ローカル保護領域",
+          "subtitle": "社外送信ゼロ・端末内で前処理",
+          "tone": "primary",
+          "items": [
+            { "name": "顧客名簿・契約PDF", "detail": "匿名化・要約はローカルモデルで完結" },
+            { "name": "売上・原価シート", "detail": "スクリプトで集計値のみ抽出" },
+            { "name": "APIキー・認証鍵", "detail": "OS保護領域から絶対に出さない" }
+          ]
+        },
+        "gate": {
+          "title": "権限・監査ゲート",
+          "rules": [
+            { "label": "集計サマリー・公開用草案", "status": "allow" },
+            { "label": "外部メール・Slack送信", "status": "check" },
+            { "label": "生データ・秘密鍵の送信", "status": "block" }
+          ]
+        },
+        "rightZone": {
+          "title": "外部クラウド領域",
+          "subtitle": "最小データのみ・人手承認後に実行",
+          "tone": "secondary",
+          "items": [
+            { "name": "資料・記事の仕上げ", "detail": "機密除去済みの要点のみ投入" },
+            { "name": "社外送信・デプロイ", "detail": "承認操作後に1件ずつ反映" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "45-howto-steps",
+      "name": "番号付き手順ガイド",
+      "category": "ストーリー・要約・実務",
+      "countRange": "steps: 3〜6手順",
+      "defaultPalette": "emerald",
+      "motion": true,
+      "description": "タイムライン風の番号レールに所要時間・コマンド/設定例・コツ・NG注意を添えた実践ハウツー図。",
+      "sampleData": {
+        "tag": "週次棚卸し手順ガイド",
+        "source": "毎週5分で未整理タスク・ログを片付ける運用手順",
+        "headline": "判断に迷う操作は使わず、{{primary:抽出→確認→一括整理}}の{{neutral:4ステップ}}で週次完了",
+        "palette": "emerald",
+        "motion": true,
+        "totalTime": "所要 約5分",
+        "steps": [
+          {
+            "title": "未整理の候補を一覧表示する",
+            "time": "1分",
+            "detail": "直近7日分の未分類データをまとめて並べ、全体量を先に把握する。",
+            "code": "status:pending --limit 20",
+            "tip": "最初から1件ずつ開かず一覧で俯瞰する"
+          },
+          {
+            "title": "背景が曖昧な項目だけ要約確認",
+            "time": "2分",
+            "detail": "タイトルだけで内容が読めない項目だけ詳細要約を開いて文脈を確認する。",
+            "tip": "明白な完了分は開かずに次へ飛ばす"
+          },
+          {
+            "title": "不要項目を番号指定で一括アーカイブ",
+            "time": "1分",
+            "detail": "対象外の候補を番号でまとめて指定し、削除ではなくアーカイブへ移す。",
+            "warn": "完全削除（delete）は復元不可のため原則使わない"
+          },
+          {
+            "title": "残った本命だけ次週フォルダへ確定",
+            "time": "1分",
+            "detail": "継続対応が必要な1〜3件だけを週次リストへ移して棚卸しを閉じる。",
+            "tip": "週末5分ルーチン化で月曜の立ち上がりが軽くなる"
+          }
+        ]
+      }
+    },
+    {
+      "id": "46-do-dont-checklist",
+      "name": "OK/NG安全運用チェック",
+      "category": "ストーリー・要約・実務",
+      "countRange": "rules: 3〜5項目",
+      "defaultPalette": "emerald",
+      "motion": true,
+      "description": "やりがちな失敗例（✕ NG）と推奨動作（○ OK）を対にして必須マーク付きで整理する運用チェック図。",
+      "sampleData": {
+        "tag": "安全運用 OK / NG ルール",
+        "source": "社内AI活用・外部公開前の必須チェック",
+        "headline": "失敗の多くは{{secondary:丸投げ設定}}が原因、{{primary:境界と確認のルール}}で事故ゼロへ",
+        "palette": "emerald",
+        "motion": true,
+        "rules": [
+          {
+            "topic": "入力データの取り扱い",
+            "critical": true,
+            "dont": "個人名・顧客一覧の元ファイルをそのまま貼る",
+            "do": "集計済み数値や匿名化メモだけを渡す",
+            "note": "原本は手元に置き、必要項目だけ切り出す"
+          },
+          {
+            "topic": "対外送信・公開操作",
+            "critical": true,
+            "dont": "生成文を自動送信・即公開までつなぐ",
+            "do": "下書き作成までに留め、最終送信は人が確認",
+            "note": "送信先・数値の最終チェックは10秒で終わる"
+          },
+          {
+            "topic": "メンテナンス・整理操作",
+            "dont": "名前が似ている削除系コマンドを即実行する",
+            "do": "影響範囲と復元可否を一覧で確認してから選ぶ",
+            "note": "消す前に一時退避・アーカイブを優先"
+          }
+        ]
+      }
+    },
+    {
+      "id": "47-troubleshoot-map",
+      "name": "症状→原因→対処早見表",
+      "category": "判断・分析・リスク",
+      "countRange": "items: 3〜5症状",
+      "defaultPalette": "mono",
+      "motion": true,
+      "description": "エラーランプや不具合症状・警告サインから主な原因と即効性のある復旧対処を3列で引く早見カード。",
+      "sampleData": {
+        "tag": "症状・トラブル早見表",
+        "source": "端末LED点滅・録音停止時の一次切り分け",
+        "headline": "故障を疑う前に{{secondary:点滅パターン}}を見分ければ、{{primary:9割は数分で復旧}}できる",
+        "palette": "mono",
+        "motion": true,
+        "items": [
+          {
+            "symptom": "赤ランプが速く点滅して保存停止",
+            "severity": "critical",
+            "severityLabel": "緊急",
+            "cause": "本体ストレージ空き容量または電池残量が下限到達",
+            "fix": "不要な録音済みデータを退避しUSB-C給電へ切替"
+          },
+          {
+            "symptom": "スマホ未接続のまま緑点灯が続く",
+            "severity": "ok",
+            "severityLabel": "正常稼働",
+            "cause": "端末単体で暗号化メモリへ連続録音中のサイン",
+            "fix": "異常ではないためそのまま完了後にアプリ同期で取込"
+          },
+          {
+            "symptom": "給電しているのに待機ランプに戻る",
+            "severity": "warn",
+            "severityLabel": "注意",
+            "cause": "無音自動スリープ閾値またはケーブル接触不良",
+            "fix": "別ケーブルで確認し長会議時は自動休止をOFFに設定"
+          },
+          {
+            "symptom": "接続してもリストに最新件が出ない",
+            "severity": "warn",
+            "severityLabel": "注意",
+            "cause": "バックグラウンド同期の待機キュー残り",
+            "fix": "アプリを手動引き下げ更新し30秒同期完了を待つ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "48-ops-impact-guide",
+      "name": "操作別・影響範囲早見",
+      "category": "判断・分析・リスク",
+      "countRange": "operations: 3〜6操作",
+      "defaultPalette": "paper",
+      "motion": true,
+      "description": "似た名前のコマンド・管理操作ごとに用途・影響範囲・復元可否（安全/要注意/不可逆）を比較する事故防止カード。",
+      "sampleData": {
+        "tag": "メンテナンス操作・影響早見",
+        "source": "端末管理 4操作の削除範囲と復元可否比較",
+        "headline": "似た名前の操作でも{{primary:端末内キャッシュ削除}}は安全、{{secondary:クラウド初期化}}は全端末から消える",
+        "palette": "paper",
+        "motion": true,
+        "operations": [
+          {
+            "name": "再同期（キャッシュ更新）",
+            "risk": "safe",
+            "riskLabel": "安全・可逆",
+            "when": "最新の一覧・設定だけ取り込み直したいとき",
+            "scope": "ローカル表示のみ更新。元データは一切消えない",
+            "note": "迷ったらまずこの操作を実行"
+          },
+          {
+            "name": "一時ファイル削除",
+            "risk": "safe",
+            "riskLabel": "安全・軽量",
+            "when": "端末の空き容量を増やしたいとき",
+            "scope": "送信完了済みの一時コピーのみ消去（本体・クラウドは無傷）",
+            "note": "いつでも再生成でき安心"
+          },
+          {
+            "name": "ローカル領域リセット",
+            "risk": "caution",
+            "riskLabel": "要注意",
+            "when": "動作不良時にアプリ状態を初期化したいとき",
+            "scope": "未送信の下書きと個人設定がリセットされる",
+            "note": "実行前に未送信分だけ控えを取る"
+          },
+          {
+            "name": "アカウントデータ全削除",
+            "risk": "danger",
+            "riskLabel": "不可逆・危険",
+            "when": "退会・完全データ消去を行いたいときのみ",
+            "scope": "クラウド履歴・共有記録を含む全データが復元不能に削除",
+            "note": "通常の整理目的では絶対に使わない"
+          }
+        ]
+      }
     }
   ]
 }

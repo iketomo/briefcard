@@ -492,6 +492,95 @@
         addR(4, 20, 11, 5, c.secondary, 1.5);
         addL(21, 3.5, 21, 26.5, c.secondary, 1.8, '2,2');
         break;
+      case '39-stacked-trend':
+        addL(3, 26, 37, 26, c.line, 1);
+        addR(6, 17, 7, 9, c.primary, 1);
+        addR(6, 13, 7, 4, c.muted, 0.8);
+        addR(16.5, 12, 7, 14, c.primary, 1);
+        addR(16.5, 8, 7, 4, c.secondary, 0.8);
+        addR(27, 7, 7, 19, c.primary, 1);
+        addR(27, 4, 7, 3, c.secondary, 0.8);
+        break;
+      case '40-grouped-bars':
+        addR(4, 4, 22, 3.2, c.muted, 1);
+        addR(4, 8, 30, 3.2, c.primary, 1);
+        addR(4, 14, 17, 3.2, c.muted, 1);
+        addR(4, 18, 26, 3.2, c.primary, 1);
+        addR(4, 24, 14, 3.2, c.secondary, 1);
+        break;
+      case '41-multi-period-pl':
+        addR(4, 4, 32, 4.5, c.ink, 1);
+        addR(4, 10, 32, 16, c.card, 1.5, c.line, 1);
+        addL(15, 10, 15, 26, c.line, 0.9);
+        addL(26, 10, 26, 26, c.line, 0.9);
+        addR(26.5, 20.5, 9, 5, c.primarySoft, 0.8);
+        break;
+      case '42-io-pipeline':
+        addR(3, 5, 8, 5, c.card, 1, c.line, 1);
+        addR(3, 12.5, 8, 5, c.card, 1, c.line, 1);
+        addR(3, 20, 8, 5, c.card, 1, c.line, 1);
+        addR(15.5, 8, 9, 14, c.primary, 1.8);
+        addR(29, 7, 8, 6.5, c.primarySoft, 1, c.primary, 1);
+        addR(29, 16.5, 8, 6.5, c.secondarySoft, 1, c.secondary, 1);
+        addL(11, 7.5, 15.5, 13, c.muted, 1.2);
+        addL(11, 22.5, 15.5, 17, c.muted, 1.2);
+        addL(24.5, 13, 29, 10.2, c.primary, 1.4);
+        addL(24.5, 17, 29, 19.7, c.secondary, 1.4);
+        break;
+      case '43-hub-integration':
+        addC(20, 15, 5.5, c.primary);
+        addR(3, 5, 8, 5, c.card, 1.2, c.line, 1);
+        addR(3, 20, 8, 5, c.card, 1.2, c.line, 1);
+        addR(29, 5, 8, 5, c.card, 1.2, c.line, 1);
+        addR(29, 20, 8, 5, c.card, 1.2, c.secondary, 1);
+        addL(11, 7.5, 15.5, 13, c.primary, 1.2);
+        addL(11, 22.5, 15.5, 17, c.muted, 1.2);
+        addL(24.5, 13, 29, 7.5, c.primary, 1.2);
+        addL(24.5, 17, 29, 22.5, c.secondary, 1.2);
+        break;
+      case '44-boundary-gate':
+        addR(3, 5, 11, 20, c.card, 1.5, c.primary, 1.2);
+        addR(26, 5, 11, 20, c.card, 1.5, c.secondary, 1.2);
+        addL(20, 3, 20, 27, c.ink, 1.4, '2,2');
+        addC(20, 9, 2.2, c.primary);
+        addC(20, 21, 2.2, c.secondary);
+        break;
+      case '45-howto-steps':
+        addL(8, 7, 8, 23, c.line, 1.3);
+        addC(8, 7, 2.8, c.primary);
+        addC(8, 15, 2.8, c.primary);
+        addC(8, 23, 2.8, c.primary);
+        addR(14, 5, 22, 4.5, c.card, 1, c.line, 1);
+        addR(14, 12.8, 22, 4.5, c.card, 1, c.line, 1);
+        addR(14, 20.8, 22, 4.5, c.primarySoft, 1, c.primary, 1);
+        break;
+      case '46-do-dont-checklist':
+        addR(3, 5, 16, 8.5, c.secondarySoft, 1.5, c.secondary, 1);
+        addR(21, 5, 16, 8.5, c.primarySoft, 1.5, c.primary, 1);
+        addR(3, 16.5, 16, 8.5, c.secondarySoft, 1.5, c.secondary, 1);
+        addR(21, 16.5, 16, 8.5, c.primarySoft, 1.5, c.primary, 1);
+        break;
+      case '47-troubleshoot-map':
+        addR(3, 4.5, 34, 6, c.card, 1.2, c.line, 1);
+        addR(3, 12, 34, 6, c.card, 1.2, c.line, 1);
+        addR(3, 19.5, 34, 6, c.card, 1.2, c.line, 1);
+        addC(6.5, 7.5, 1.6, c.secondary);
+        addC(6.5, 15, 1.6, c.ink);
+        addC(6.5, 22.5, 1.6, c.primary);
+        addR(25, 6, 10, 3, c.secondarySoft, 0.8);
+        addR(25, 13.5, 10, 3, c.primarySoft, 0.8);
+        addR(25, 21, 10, 3, c.primarySoft, 0.8);
+        break;
+      case '48-ops-impact-guide':
+        addR(3, 4, 16, 10, c.card, 1.5, c.line, 1);
+        addR(3, 4, 2.5, 10, c.primary, 0.8);
+        addR(21, 4, 16, 10, c.card, 1.5, c.line, 1);
+        addR(21, 4, 2.5, 10, c.ink, 0.8);
+        addR(3, 16, 16, 10, c.card, 1.5, c.line, 1);
+        addR(3, 16, 2.5, 10, c.primary, 0.8);
+        addR(21, 16, 16, 10, c.secondarySoft, 1.5, c.secondary, 1);
+        addR(21, 16, 2.5, 10, c.secondary, 0.8);
+        break;
       default:
         addR(4, 4, 32, 22, c.card, 2, c.primary, 1.4, '3,2');
         addP('20,7 22,12 27,14 22,16 20,21 18,16 13,14 18,12', c.primary);
@@ -773,7 +862,7 @@
       '```',
       '',
       '【ルール】',
-      '1. baseTemplateId は BriefCard 内蔵38型（get_visual_schemas で確認可）から最適な1つを選ぶ。',
+      '1. baseTemplateId は BriefCard 内蔵48型（get_visual_schemas で確認可）から最適な1つを選ぶ。',
       '2. 選んだ baseTemplateId の構造に合わせて sampleData（headline、3幅可変の {text, medium, short}）を組む。',
       '3. html や <script> は書かない（安全な内蔵レンダラーが描画）。',
       '',

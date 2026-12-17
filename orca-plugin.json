@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "briefcard",
   "name": "BriefCard",
-  "version": "0.1.7",
-  "description": "Orcaチャット向けの検証済みインラインHTML図解38型＋6色セットをサイドバーで一覧・3幅プレビュー・設定同期・自作プリセット追加・案件フォルダ再利用保存（briefcard-files/）できる完全オフライン対応ローカルMCP内蔵プラグイン。",
+  "version": "0.2.0",
+  "description": "Orcaチャット向けの検証済みインラインHTML図解48型＋6色セットをサイドバーで一覧・3幅プレビュー・設定同期・自作プリセット追加・案件フォルダ再利用保存（briefcard-files/）できる完全オフライン対応ローカルMCP内蔵プラグイン。",
   "license": "MIT",
   "author": {
     "name": "Tomohiro Ikeda (Workstyle Evolution Inc.)",
@@ -14,7 +14,7 @@
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.png",
-    "alt": "BriefCard — Make AI chat replies dramatically clearer with 38 visual cards"
+    "alt": "BriefCard — Make AI chat replies dramatically clearer with 48 visual cards"
   },
   "screenshots": [
     {

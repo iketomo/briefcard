@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>43-hub-integration ハブ＆スポーク連携図</title>
+<style>
+html, body { margin: 0; padding: 0; background: var(--background, #ffffff); color: var(--foreground, #171717); }
+body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif); }
+
+.paper-board {
+  --v-bg: #F1F4F9; --v-card: #FFFFFF; --v-ink: #0F172A; --v-sub: #475569; --v-line: #CBD5E1; --v-tag-bg: #E2E8F0;
+  --v-primary: #1E3A8A; --v-primary-soft: #DBEAFE; --v-secondary: #B45309; --v-secondary-soft: #FEF3C7;
+  --v-track: #DFE6F0; --v-muted: #94A3B8;
+  box-sizing: border-box;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 13px;
+  padding: 16px;
+  border-radius: var(--radius, 12px);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  overflow: hidden;
+  min-width: 0;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+@media (min-width: 480px) { .paper-board { padding: 18px 20px; } }
+
+/* briefcard-mobile-wrap-v1 */
+.v-meta { display: flex; align-items: center; gap: 8px; height: auto !important; min-height: 26px; margin-bottom: 4px; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+.v-tag { flex: 0 0 auto; font-size: 13px; min-height: 22px; line-height: 1.3 !important; padding: 2px 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-weight: 700; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.3 !important; color: var(--v-sub); white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+.v-replay { flex: 0 0 auto; font-family: inherit; font-size: 13px; line-height: 20px; padding: 0 9px; border: 1px solid var(--v-line); background: var(--v-card); color: var(--v-sub); border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.v-replay:hover { color: var(--v-ink); border-color: var(--v-muted); }
+.v-replay.is-off { visibility: hidden; }
+@media (max-width: 479px) {
+  .v-tag { order: 1; }
+  .v-replay { margin-left: auto; order: 2; }
+  .v-source { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .v-meta { flex-wrap: nowrap; }
+  .v-tag { max-width: 52% !important; order: 0; }
+  .v-source { flex: 1 1 auto !important; order: 0; width: auto; }
+  .v-replay { order: 0; }
+}
+
+.v-headline { margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--v-line); font-size: clamp(16px, 3.8vw, 21px); line-height: 1.28; font-weight: 800; letter-spacing: 0.01em; color: var(--v-ink); overflow-wrap: anywhere; line-break: strict; }
+.v-hl-primary { color: var(--v-primary); background: linear-gradient(transparent 64%, var(--v-primary-soft) 64%); }
+.v-hl-secondary { color: var(--v-secondary); background: linear-gradient(transparent 64%, var(--v-secondary-soft) 64%); }
+.v-hl-neutral { color: var(--v-ink); background: linear-gradient(transparent 64%, var(--v-tag-bg) 64%); }
+
+.v-stage { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.v-svg { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+
+.v-side { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.v-side-title { font-size: 11.5px; font-weight: 800; color: var(--v-sub); padding-left: 2px; }
+.v-nodes { display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 6px; min-width: 0; }
+.v-node {
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  transition: opacity 0.35s ease calc(var(--v-i, 0) * 60ms), transform 0.35s ease calc(var(--v-i, 0) * 60ms);
+}
+.v-node-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; min-width: 0; }
+.v-node-title { font-size: 13px; font-weight: 800; color: var(--v-ink); line-height: 1.25; overflow-wrap: anywhere; line-break: strict; }
+.v-node-badge {
+  font-size: 10.5px; font-weight: 800; line-height: 1.15; padding: 2px 6px; border-radius: 999px;
+  background: var(--v-tag-bg); color: var(--v-ink); white-space: nowrap;
+}
+.v-node.is-pri .v-node-badge { background: var(--v-primary-soft); color: var(--v-primary); }
+.v-node.is-sec .v-node-badge { background: var(--v-secondary-soft); color: var(--v-secondary); }
+.v-node-sub { font-size: 12px; color: var(--v-sub); line-height: 1.35; overflow-wrap: anywhere; line-break: strict; }
+
+.v-hub-wrap { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.v-hub {
+  background: var(--v-primary);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 12px 13px;
+  box-shadow: 0 4px 12px rgba(17, 21, 30, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.v-hub-kick { font-size: 11px; font-weight: 800; opacity: 0.85; letter-spacing: 0.04em; }
+.v-hub-title { font-size: 15.5px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+.v-hub-sub { font-size: 12px; opacity: 0.92; line-height: 1.4; overflow-wrap: anywhere; line-break: strict; }
+.v-hub-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.v-hub-pill {
+  font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18); color: #ffffff; white-space: nowrap;
+}
+
+.v-mob-sep { text-align: center; font-size: 14px; font-weight: 900; color: var(--v-primary); line-height: 1; }
+
+@media (min-width: 540px) {
+  .v-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr);
+    column-gap: 30px;
+    align-items: center;
+  }
+  .v-svg { display: block; }
+  .v-mob-sep { display: none; }
+  .v-nodes { grid-template-columns: minmax(0, 1fr); }
+}
+
+.paper-board.v-pre .v-node { opacity: 0; transform: scale(0.96); }
+.paper-board.v-pre .v-svg path { opacity: 0; }
+.v-svg path { transition: opacity 0.4s ease 0.25s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board">
+  <div class="v-meta">
+    <span class="v-tag" id="v-tag"></span>
+    <span class="v-source" id="v-source"></span>
+    <button type="button" class="v-replay" id="v-replay" aria-label="アニメーションを再生">↻ 再生</button>
+  </div>
+  <h2 class="v-headline" id="v-headline"></h2>
+  <div class="v-stage" id="v-stage">
+    <svg class="v-svg" id="v-svg" data-bf-skip="1" aria-hidden="true"></svg>
+  </div>
+</div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "システム連携構成図",
+  "source": "ローカルハブ中心・マルチツール接続モデル",
+  "headline": "{{primary:ローカルハブ}}が指示元と実行先を仲介し、{{secondary:外部送信ゼロ}}で並列連携",
+  "palette": "navy",
+  "motion": true,
+  "leftTitle": "操作・呼び出し側",
+  "leftNodes": [
+    { "title": "チャットUI", "sub": "会話中の即時図解・指示", "badge": "MCP", "tone": "primary" },
+    { "title": "定期実行バッチ", "sub": "スケジュール監視・自動集約", "badge": "CLI" },
+    { "title": "管理パネル", "sub": "配色・出現頻度の設定同期", "badge": "Worker" }
+  ],
+  "hub": {
+    "kicker": "CORE HUB",
+    "title": "ローカルMCPハブ",
+    "sub": "純JSON検証・パス境界ガード・3幅可変HTML描画を一元処理",
+    "badges": ["完全オフライン", "応答 10ms"]
+  },
+  "rightTitle": "連携・出力先",
+  "rightNodes": [
+    { "title": "チャット埋め込み", "sub": "PC/スマホ対応カード描画", "badge": "HTML", "tone": "primary" },
+    { "title": "案件フォルダ保管", "sub": "再利用一覧ページを自動生成", "badge": "ARCHIVE" },
+    { "title": "ローカル推論API", "sub": "OpenAI互換で端末内モデル呼出", "badge": "LOCAL", "tone": "secondary" }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var PALETTES = {
+    paper:     { bg: "#F6F5F0", card: "#FFFFFF", ink: "#11151E", sub: "#525968", line: "#DCD9CE", tagBg: "#E7E4DA", primary: "#1D4ED8", primarySoft: "#E8F0FE", secondary: "#C81E1E", secondarySoft: "#FDECEC", track: "#E4E1D6", muted: "#989EAC" },
+    navy:      { bg: "#F1F4F9", card: "#FFFFFF", ink: "#0F172A", sub: "#475569", line: "#CBD5E1", tagBg: "#E2E8F0", primary: "#1E3A8A", primarySoft: "#DBEAFE", secondary: "#B45309", secondarySoft: "#FEF3C7", track: "#DFE6F0", muted: "#94A3B8" },
+    emerald:   { bg: "#F2F7F4", card: "#FFFFFF", ink: "#0F1F18", sub: "#466056", line: "#CFE0D8", tagBg: "#DFECE6", primary: "#047857", primarySoft: "#D1FAE5", secondary: "#DC2626", secondarySoft: "#FEE2E2", track: "#D9E8E1", muted: "#8AA398" },
+    warm:      { bg: "#FAF6F0", card: "#FFFFFF", ink: "#1C1510", sub: "#665548", line: "#E6D9CC", tagBg: "#EFE4D7", primary: "#C2410C", primarySoft: "#FFEDD5", secondary: "#1D4ED8", secondarySoft: "#DBEAFE", track: "#ECE0D3", muted: "#A69485" },
+    editorial: { bg: "#F7F5EE", card: "#FFFFFF", ink: "#161614", sub: "#57564E", line: "#DCD8CA", tagBg: "#E9E5D8", primary: "#14532D", primarySoft: "#DCFCE7", secondary: "#9F1239", secondarySoft: "#FFE4E6", track: "#E5E1D4", muted: "#949184" },
+    mono:      { bg: "#F5F5F5", card: "#FFFFFF", ink: "#111111", sub: "#525252", line: "#D4D4D4", tagBg: "#E5E5E5", primary: "#171717", primarySoft: "#E5E5E5", secondary: "#DC2626", secondarySoft: "#FEE2E2", track: "#E2E2E2", muted: "#8A8A8A" }
+  };
+  var THEME_KEYS = { bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line", tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft", secondary: "--v-secondary", secondarySoft: "--v-secondary-soft", track: "--v-track", muted: "--v-muted" };
+
+  var board = document.getElementById("v-board");
+  var data = {};
+  try { data = JSON.parse(document.getElementById("orca-data").textContent || "{}") || {}; } catch (e) { data = {}; }
+
+  var pal = PALETTES[data.palette] || PALETTES.navy;
+  var theme = data._resolvedTheme || data.theme || {};
+  Object.keys(THEME_KEYS).forEach(function (k) {
+    var v = (theme && typeof theme === "object" && theme[k]) ? theme[k] : pal[k];
+    if (typeof v === "string" && v) board.style.setProperty(THEME_KEYS[k], v);
+  });
+
+  function renderHeadline(el, str) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var s = String(str || ""), re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) el.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var span = document.createElement("span");
+      span.className = m[1] === "neutral" ? "v-hl-neutral" : ((m[1] === "primary" || m[1] === "blue") ? "v-hl-primary" : "v-hl-secondary");
+      span.textContent = m[2]; el.appendChild(span); last = re.lastIndex;
+    }
+    if (last < s.length) el.appendChild(document.createTextNode(s.slice(last)));
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n;
+  }
+
+  document.getElementById("v-tag").textContent = data.tag || "ハブ連携図";
+  document.getElementById("v-source").textContent = data.source || "";
+  renderHeadline(document.getElementById("v-headline"), data.headline || "");
+
+  var stage = document.getElementById("v-stage");
+  var svg = document.getElementById("v-svg");
+
+  function buildNodes(title, items, startIdx) {
+    var side = el("div", "v-side");
+    if (title) side.appendChild(el("div", "v-side-title", title));
+    var list = el("div", "v-nodes");
+    var refs = [];
+    (Array.isArray(items) ? items : []).slice(0, 4).forEach(function (it, idx) {
+      it = it || {};
+      var t = it.tone === "primary" || it.tone === "blue" ? "is-pri" : (it.tone === "secondary" || it.tone === "red" ? "is-sec" : "");
+      var n = el("div", "v-node " + t);
+      n.style.setProperty("--v-i", String(startIdx + idx));
+      var top = el("div", "v-node-top");
+      top.appendChild(el("div", "v-node-title", it.title || it.label || ""));
+      if (it.badge) top.appendChild(el("span", "v-node-badge", it.badge));
+      n.appendChild(top);
+      if (it.sub) n.appendChild(el("div", "v-node-sub", it.sub));
+      list.appendChild(n);
+      refs.push({ el: n, tone: it.tone || "neutral" });
+    });
+    side.appendChild(list);
+    return { side: side, refs: refs };
+  }
+
+  var left = buildNodes(data.leftTitle, data.leftNodes, 0);
+  stage.appendChild(left.side);
+  stage.appendChild(el("div", "v-mob-sep", "⇅"));
+
+  var hubWrap = el("div", "v-hub-wrap");
+  var hubData = data.hub || {};
+  var hubEl = el("div", "v-hub");
+  if (hubData.kicker) hubEl.appendChild(el("div", "v-hub-kick", hubData.kicker));
+  hubEl.appendChild(el("div", "v-hub-title", hubData.title || "中央ハブ"));
+  if (hubData.sub) hubEl.appendChild(el("div", "v-hub-sub", hubData.sub));
+  if (Array.isArray(hubData.badges) && hubData.badges.length) {
+    var pills = el("div", "v-hub-pills");
+    hubData.badges.slice(0, 4).forEach(function (b) { pills.appendChild(el("span", "v-hub-pill", String(b))); });
+    hubEl.appendChild(pills);
+  }
+  hubWrap.appendChild(hubEl);
+  stage.appendChild(hubWrap);
+  stage.appendChild(el("div", "v-mob-sep", "⇅"));
+
+  var right = buildNodes(data.rightTitle, data.rightNodes, 3);
+  stage.appendChild(right.side);
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  function drawLinks() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    if (window.innerWidth < 540) return;
+    var sr = stage.getBoundingClientRect();
+    if (!sr.width || !sr.height) return;
+    svg.setAttribute("viewBox", "0 0 " + sr.width + " " + sr.height);
+
+    var hr = hubEl.getBoundingClientRect();
+    var hL = hr.left - sr.left;
+    var hR = hr.right - sr.left;
+    var hMidY = hr.top - sr.top + hr.height / 2;
+
+    function connect(item, idx, total, isLeft) {
+      var r = item.el.getBoundingClientRect();
+      var x1 = isLeft ? (r.right - sr.left + 1) : (hR + 1);
+      var y1 = isLeft ? (r.top - sr.top + r.height / 2) : (hMidY + (total > 1 ? ((idx / (total - 1)) - 0.5) * Math.min(44, hr.height * 0.48) : 0));
+      var x2 = isLeft ? (hL - 1) : (r.left - sr.left - 1);
+      var y2 = isLeft ? (hMidY + (total > 1 ? ((idx / (total - 1)) - 0.5) * Math.min(44, hr.height * 0.48) : 0)) : (r.top - sr.top + r.height / 2);
+      var dx = Math.max(10, (x2 - x1) * 0.5);
+      var stroke = item.tone === "secondary" ? "var(--v-secondary)" : (item.tone === "primary" ? "var(--v-primary)" : "var(--v-muted)");
+      var p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", "M " + x1 + " " + y1 + " C " + (x1 + dx) + " " + y1 + ", " + (x2 - dx) + " " + y2 + ", " + x2 + " " + y2);
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke", stroke);
+      p.setAttribute("stroke-width", item.tone === "neutral" ? "1.6" : "2.1");
+      if (item.tone === "neutral") p.setAttribute("stroke-dasharray", "4 3");
+      svg.appendChild(p);
+
+      var dot = document.createElementNS(SVG_NS, "circle");
+      dot.setAttribute("cx", String(isLeft ? x1 : x2));
+      dot.setAttribute("cy", String(isLeft ? y1 : y2));
+      dot.setAttribute("r", "3");
+      dot.setAttribute("fill", stroke);
+      svg.appendChild(dot);
+    }
+
+    left.refs.forEach(function (item, idx) { connect(item, idx, left.refs.length, true); });
+    right.refs.forEach(function (item, idx) { connect(item, idx, right.refs.length, false); });
+  }
+
+  requestAnimationFrame(drawLinks);
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(function () { requestAnimationFrame(drawLinks); }).observe(stage);
+  window.addEventListener("resize", drawLinks);
+
+  var replayBtn = document.getElementById("v-replay");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motionOn = data.motion !== false && !reduce;
+  if (!motionOn) replayBtn.classList.add("is-off");
+
+  function play() {
+    if (!motionOn) return;
+    board.classList.add("v-pre");
+    void board.offsetWidth;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { board.classList.remove("v-pre"); }); });
+  }
+  replayBtn.addEventListener("click", play);
+  if (motionOn) play();
+})();
+</script>
+</body>
+</html>

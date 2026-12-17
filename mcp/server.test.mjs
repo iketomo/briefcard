@@ -114,7 +114,7 @@ test('BriefCard MCP renders charts/presets securely, restricts scratch outputDir
   try {
     const initRes = await client.rpc('initialize', { protocolVersion: '2024-11-05' })
     assert.equal(initRes.result.serverInfo.name, 'briefcard')
-    assert.ok(initRes.result.instructions.includes('[BriefCard 全39型 選択メニュー]'))
+    assert.ok(initRes.result.instructions.includes('[BriefCard 全49型 選択メニュー]'))
     assert.ok(initRes.result.instructions.includes('my-custom-box'))
     assert.ok(!initRes.result.instructions.includes('legacy-evil'))
 
@@ -398,6 +398,56 @@ test('BriefCard positioning maps (10-quadrant-map, 25-positioning-bubble) render
     const bubMatch = bubHtml.match(/<script id="orca-data" type="application\/json">([\s\S]*?)<\/script>/)
     assert.ok(bubMatch)
     assert.equal(JSON.parse(bubMatch[1]).bubbles.length, 2)
+  } finally {
+    client.close()
+    fs.rmSync(stateDir, { recursive: true, force: true })
+    fs.rmSync(scratchDir, { recursive: true, force: true })
+  }
+})
+
+test('BriefCard v0.2.0 new templates (39..48) render via render_visual_batch with neutral tokens and autofit script', async () => {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-v020-state-'))
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-v020-scratch-'))
+  fs.writeFileSync(
+    path.join(stateDir, 'runtime-state.json'),
+    JSON.stringify({ schemaVersion: 2, settings: { defaultPalette: 'paper' }, customPresets: [] }),
+  )
+  const cat = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'assets', 'templates', 'catalog.json'), 'utf8'))
+  const new10 = cat.templates.filter((t) => /^(39|4[0-8])-/.test(t.id))
+  assert.equal(new10.length, 10)
+
+  const client = startMcpClient({
+    BRIEFCARD_STATE_DIR: stateDir,
+    ORCA_CHAT_SCRATCH_DIR: scratchDir,
+  })
+  try {
+    await client.rpc('initialize', { protocolVersion: '2024-11-05' })
+    const listRes = await client.rpc('tools/call', { name: 'list_visual_templates', arguments: { compact: true } })
+    assert.ok(listRes.result.content[0].text.includes('[BriefCard 全48型 選択メニュー]'))
+
+    for (const chunk of [new10.slice(0, 5), new10.slice(5, 10)]) {
+      const batchRes = await client.rpc('tools/call', {
+        name: 'render_visual_batch',
+        arguments: {
+          items: chunk.map((t) => ({
+            templateId: t.id,
+            outFile: `${t.id}.html`,
+            data: t.sampleData,
+          })),
+        },
+      })
+      assert.equal(batchRes.result.isError, false)
+      assert.ok(batchRes.result.content[0].text.includes(`生成完了: ${chunk.length}/${chunk.length}件`))
+    }
+
+    for (const t of new10) {
+      const outPath = path.join(scratchDir, `${t.id}.html`)
+      assert.ok(fs.existsSync(outPath), `Missing rendered file for ${t.id}`)
+      const html = fs.readFileSync(outPath, 'utf8')
+      assert.ok(html.includes('_resolvedTheme'))
+      assert.ok(html.includes('briefcard-autofit-script'))
+      assert.equal(/<table\b/i.test(html), false, `${t.id} must not contain <table>`)
+    }
   } finally {
     client.close()
     fs.rmSync(stateDir, { recursive: true, force: true })

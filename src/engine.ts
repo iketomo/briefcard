@@ -497,13 +497,13 @@ export function validateCustomPreset(
 
   if (typeof input.html === 'string' && input.html.trim()) {
     errors.push(
-      '安全のため任意HTMLの直接登録は無効です。baseTemplateId（内蔵38型）＋ sampleData（JSON）形式で登録してください。',
+      '安全のため任意HTMLの直接登録は無効です。baseTemplateId（内蔵48型）＋ sampleData（JSON）形式で登録してください。',
     )
   }
 
   const baseId = String(input.baseTemplateId || '').trim()
   if (!baseId || !builtInIds.has(baseId)) {
-    errors.push(`ベース型 "${baseId || '(未指定)'}" は内蔵38型に存在しません。`)
+    errors.push(`ベース型 "${baseId || '(未指定)'}" は内蔵48型に存在しません。`)
   }
 
   if (typeof input.defaultPalette === 'string' && input.defaultPalette.trim()) {
@@ -598,6 +598,16 @@ const COMPACT_HINTS: Record<string, string> = {
   '36-cohort-heatmap': 'コホート濃淡表',
   '37-gap-trend': '2系列開き・逆転',
   '38-target-pace': '目標進捗ブレット',
+  '39-stacked-trend': '期間別積み上げ推移',
+  '40-grouped-bars': '複数候補グループ棒',
+  '41-multi-period-pl': '多期P/L・収支表',
+  '42-io-pipeline': '入出力連携パイプライン',
+  '43-hub-integration': 'ハブ&スポーク構成図',
+  '44-boundary-gate': '権限境界・関所フロー',
+  '45-howto-steps': '番号付き手順ガイド',
+  '46-do-dont-checklist': 'OK/NG安全チェック',
+  '47-troubleshoot-map': '症状→原因→対処早見',
+  '48-ops-impact-guide': '操作別・影響範囲早見',
 }
 
 function shortMenuHint(tpl: { id: string; name: string; isCustom?: boolean }): string {

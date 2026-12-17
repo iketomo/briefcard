@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>48-ops-impact-guide 操作別・影響範囲早見</title>
+<style>
+html, body { margin: 0; padding: 0; background: var(--background, #ffffff); color: var(--foreground, #171717); }
+body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif); }
+
+.paper-board {
+  --v-bg: #F6F5F0; --v-card: #FFFFFF; --v-ink: #11151E; --v-sub: #525968; --v-line: #DCD9CE; --v-tag-bg: #E7E4DA;
+  --v-primary: #1D4ED8; --v-primary-soft: #E8F0FE; --v-secondary: #C81E1E; --v-secondary-soft: #FDECEC;
+  --v-track: #E4E1D6; --v-muted: #989EAC;
+  box-sizing: border-box;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif);
+  font-size: 13px;
+  padding: 16px;
+  border-radius: var(--radius, 12px);
+  border: 1px solid rgba(17, 21, 30, 0.12);
+  overflow: hidden;
+  min-width: 0;
+}
+.paper-board *, .paper-board *::before, .paper-board *::after { box-sizing: border-box; }
+@media (min-width: 480px) { .paper-board { padding: 18px 20px; } }
+
+/* briefcard-mobile-wrap-v1 */
+.v-meta { display: flex; align-items: center; gap: 8px; height: auto !important; min-height: 26px; margin-bottom: 4px; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+.v-tag { flex: 0 0 auto; font-size: 13px; min-height: 22px; line-height: 1.3 !important; padding: 2px 8px; border-radius: 999px; background: var(--v-tag-bg); color: var(--v-ink); font-weight: 700; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: calc(100% - 82px) !important; }
+.v-source { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.3 !important; color: var(--v-sub); white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+.v-replay { flex: 0 0 auto; font-family: inherit; font-size: 13px; line-height: 20px; padding: 0 9px; border: 1px solid var(--v-line); background: var(--v-card); color: var(--v-sub); border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.v-replay:hover { color: var(--v-ink); border-color: var(--v-muted); }
+.v-replay.is-off { visibility: hidden; }
+@media (max-width: 479px) {
+  .v-tag { order: 1; }
+  .v-replay { margin-left: auto; order: 2; }
+  .v-source { flex: 1 1 100% !important; order: 3; width: 100%; }
+}
+@media (min-width: 480px) {
+  .v-meta { flex-wrap: nowrap; }
+  .v-tag { max-width: 52% !important; order: 0; }
+  .v-source { flex: 1 1 auto !important; order: 0; width: auto; }
+  .v-replay { order: 0; }
+}
+
+.v-headline { margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--v-line); font-size: clamp(16px, 3.8vw, 21px); line-height: 1.28; font-weight: 800; letter-spacing: 0.01em; color: var(--v-ink); overflow-wrap: anywhere; line-break: strict; }
+.v-hl-primary { color: var(--v-primary); background: linear-gradient(transparent 64%, var(--v-primary-soft) 64%); }
+.v-hl-secondary { color: var(--v-secondary); background: linear-gradient(transparent 64%, var(--v-secondary-soft) 64%); }
+.v-hl-neutral { color: var(--v-ink); background: linear-gradient(transparent 64%, var(--v-tag-bg) 64%); }
+
+.v-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+@media (min-width: 560px) {
+  .v-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.v-op {
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-left: 4px solid var(--v-primary);
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  transition: opacity 0.35s ease calc(var(--v-i, 0) * 70ms), transform 0.35s ease calc(var(--v-i, 0) * 70ms);
+}
+.v-op.is-caution { border-left-color: var(--v-ink); }
+.v-op.is-danger { border-left-color: var(--v-secondary); background: color-mix(in srgb, var(--v-secondary-soft) 24%, var(--v-card)); }
+
+.v-op-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-width: 0; }
+.v-op-name { font-size: 14px; font-weight: 900; color: var(--v-ink); line-height: 1.25; overflow-wrap: anywhere; line-break: strict; }
+.v-rpill {
+  font-size: 11px; font-weight: 800; line-height: 1.2; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  background: var(--v-primary-soft); color: var(--v-primary);
+}
+.v-op.is-caution .v-rpill { background: var(--v-tag-bg); color: var(--v-ink); }
+.v-op.is-danger .v-rpill { background: var(--v-secondary); color: #ffffff; }
+
+.v-kv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 7px;
+  align-items: baseline;
+  min-width: 0;
+}
+.v-k {
+  font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 4px;
+  background: var(--v-bg); border: 1px solid var(--v-line); color: var(--v-sub); white-space: nowrap;
+}
+.v-v { font-size: 12.5px; color: var(--v-ink); line-height: 1.38; overflow-wrap: anywhere; line-break: strict; }
+.v-op-note {
+  margin-top: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--v-sub);
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--v-bg);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+.v-op.is-danger .v-op-note { background: var(--v-secondary-soft); color: var(--v-secondary); }
+
+.paper-board.v-pre .v-op { opacity: 0; transform: translateY(6px); }
+@media (prefers-reduced-motion: reduce) {
+  .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="paper-board" id="v-board">
+  <div class="v-meta">
+    <span class="v-tag" id="v-tag"></span>
+    <span class="v-source" id="v-source"></span>
+    <button type="button" class="v-replay" id="v-replay" aria-label="アニメーションを再生">↻ 再生</button>
+  </div>
+  <h2 class="v-headline" id="v-headline"></h2>
+  <div class="v-grid" id="v-grid"></div>
+</div>
+
+<script id="orca-data" type="application/json">
+{
+  "tag": "メンテナンス操作・影響早見",
+  "source": "端末管理 4操作の削除範囲と復元可否比較",
+  "headline": "似た名前の操作でも{{primary:端末内キャッシュ削除}}は安全、{{secondary:クラウド初期化}}は全端末から消える",
+  "palette": "paper",
+  "motion": true,
+  "operations": [
+    {
+      "name": "再同期（キャッシュ更新）",
+      "risk": "safe",
+      "riskLabel": "安全・可逆",
+      "when": "最新の一覧・設定だけ取り込み直したいとき",
+      "scope": "ローカル表示のみ更新。元データは一切消えない",
+      "note": "迷ったらまずこの操作を実行"
+    },
+    {
+      "name": "一時ファイル削除",
+      "risk": "safe",
+      "riskLabel": "安全・軽量",
+      "when": "端末の空き容量を増やしたいとき",
+      "scope": "送信完了済みの一時コピーのみ消去（本体・クラウドは無傷）",
+      "note": "いつでも再生成でき安心"
+    },
+    {
+      "name": "ローカル領域リセット",
+      "risk": "caution",
+      "riskLabel": "要注意",
+      "when": "動作不良時にアプリ状態を初期化したいとき",
+      "scope": "未送信の下書きと個人設定がリセットされる",
+      "note": "実行前に未送信分だけ控えを取る"
+    },
+    {
+      "name": "アカウントデータ全削除",
+      "risk": "danger",
+      "riskLabel": "不可逆・危険",
+      "when": "退会・完全データ消去を行いたいときのみ",
+      "scope": "クラウド履歴・共有記録を含む全データが復元不能に削除",
+      "note": "通常の整理目的では絶対に使わない"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var PALETTES = {
+    paper:     { bg: "#F6F5F0", card: "#FFFFFF", ink: "#11151E", sub: "#525968", line: "#DCD9CE", tagBg: "#E7E4DA", primary: "#1D4ED8", primarySoft: "#E8F0FE", secondary: "#C81E1E", secondarySoft: "#FDECEC", track: "#E4E1D6", muted: "#989EAC" },
+    navy:      { bg: "#F1F4F9", card: "#FFFFFF", ink: "#0F172A", sub: "#475569", line: "#CBD5E1", tagBg: "#E2E8F0", primary: "#1E3A8A", primarySoft: "#DBEAFE", secondary: "#B45309", secondarySoft: "#FEF3C7", track: "#DFE6F0", muted: "#94A3B8" },
+    emerald:   { bg: "#F2F7F4", card: "#FFFFFF", ink: "#0F1F18", sub: "#466056", line: "#CFE0D8", tagBg: "#DFECE6", primary: "#047857", primarySoft: "#D1FAE5", secondary: "#DC2626", secondarySoft: "#FEE2E2", track: "#D9E8E1", muted: "#8AA398" },
+    warm:      { bg: "#FAF6F0", card: "#FFFFFF", ink: "#1C1510", sub: "#665548", line: "#E6D9CC", tagBg: "#EFE4D7", primary: "#C2410C", primarySoft: "#FFEDD5", secondary: "#1D4ED8", secondarySoft: "#DBEAFE", track: "#ECE0D3", muted: "#A69485" },
+    editorial: { bg: "#F7F5EE", card: "#FFFFFF", ink: "#161614", sub: "#57564E", line: "#DCD8CA", tagBg: "#E9E5D8", primary: "#14532D", primarySoft: "#DCFCE7", secondary: "#9F1239", secondarySoft: "#FFE4E6", track: "#E5E1D4", muted: "#949184" },
+    mono:      { bg: "#F5F5F5", card: "#FFFFFF", ink: "#111111", sub: "#525252", line: "#D4D4D4", tagBg: "#E5E5E5", primary: "#171717", primarySoft: "#E5E5E5", secondary: "#DC2626", secondarySoft: "#FEE2E2", track: "#E2E2E2", muted: "#8A8A8A" }
+  };
+  var THEME_KEYS = { bg: "--v-bg", card: "--v-card", ink: "--v-ink", sub: "--v-sub", line: "--v-line", tagBg: "--v-tag-bg", primary: "--v-primary", primarySoft: "--v-primary-soft", secondary: "--v-secondary", secondarySoft: "--v-secondary-soft", track: "--v-track", muted: "--v-muted" };
+
+  var board = document.getElementById("v-board");
+  var data = {};
+  try { data = JSON.parse(document.getElementById("orca-data").textContent || "{}") || {}; } catch (e) { data = {}; }
+
+  var pal = PALETTES[data.palette] || PALETTES.paper;
+  var theme = data._resolvedTheme || data.theme || {};
+  Object.keys(THEME_KEYS).forEach(function (k) {
+    var v = (theme && typeof theme === "object" && theme[k]) ? theme[k] : pal[k];
+    if (typeof v === "string" && v) board.style.setProperty(THEME_KEYS[k], v);
+  });
+
+  function renderHeadline(el, str) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var s = String(str || ""), re = /\{\{(primary|secondary|neutral|blue|red):([^}]*)\}\}/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) el.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var span = document.createElement("span");
+      span.className = m[1] === "neutral" ? "v-hl-neutral" : ((m[1] === "primary" || m[1] === "blue") ? "v-hl-primary" : "v-hl-secondary");
+      span.textContent = m[2]; el.appendChild(span); last = re.lastIndex;
+    }
+    if (last < s.length) el.appendChild(document.createTextNode(s.slice(last)));
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n;
+  }
+
+  document.getElementById("v-tag").textContent = data.tag || "操作・影響早見";
+  document.getElementById("v-source").textContent = data.source || "";
+  renderHeadline(document.getElementById("v-headline"), data.headline || "");
+
+  var grid = document.getElementById("v-grid");
+  var RISK_LABELS = { safe: "安全・可逆", caution: "要注意", danger: "不可逆" };
+
+  (Array.isArray(data.operations) ? data.operations : []).slice(0, 6).forEach(function (op, idx) {
+    op = op || {};
+    var rk = String(op.risk || "safe").toLowerCase();
+    if (rk !== "safe" && rk !== "caution" && rk !== "danger") rk = "caution";
+    var card = el("div", "v-op is-" + rk);
+    card.style.setProperty("--v-i", String(idx));
+
+    var head = el("div", "v-op-head");
+    head.appendChild(el("div", "v-op-name", op.name || ("操作 " + (idx + 1))));
+    head.appendChild(el("span", "v-rpill", op.riskLabel || RISK_LABELS[rk]));
+    card.appendChild(head);
+
+    var kv = el("div", "v-kv");
+    if (op.when) {
+      kv.appendChild(el("span", "v-k", "用途"));
+      kv.appendChild(el("span", "v-v", op.when));
+    }
+    if (op.scope) {
+      kv.appendChild(el("span", "v-k", "影響"));
+      kv.appendChild(el("span", "v-v", op.scope));
+    }
+    card.appendChild(kv);
+
+    if (op.note) card.appendChild(el("div", "v-op-note", op.note));
+    grid.appendChild(card);
+  });
+
+  var replayBtn = document.getElementById("v-replay");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motionOn = data.motion !== false && !reduce;
+  if (!motionOn) replayBtn.classList.add("is-off");
+
+  function play() {
+    if (!motionOn) return;
+    board.classList.add("v-pre");
+    void board.offsetWidth;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { board.classList.remove("v-pre"); }); });
+  }
+  replayBtn.addEventListener("click", play);
+  if (motionOn) play();
+})();
+</script>
+</body>
+</html>

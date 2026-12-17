@@ -1,4 +1,4 @@
-# BriefCard for Orca (`v0.1.7`)
+# BriefCard for Orca (`v0.2.0`)
 
 ![BriefCard — How it works in Orca Chat](assets/demo.gif)
 
@@ -6,7 +6,7 @@
 
 Turn long chat replies into clean, easy-to-read visual cards right inside Orca Chat.
 
-- **38 ready-made templates**: KPI cards, bar charts, flows, 2x2 maps, SWOT, tables, and more.
+- **48 ready-made templates**: KPI cards, bar charts, flows, pipelines, how-to guides, troubleshooting cards, 2x2 maps, SWOT, tables, and more.
 - **6 color themes in 1 click**: High-contrast light paper style that works cleanly in dark mode and fits Phone, Fold, and PC screens with zero scrolling.
 - **3 card frequency modes (`minimal` / `balanced` / `proactive`)**: Control how proactively AI attaches visual cards right from Settings.
 - **100% offline & private**: Zero cloud servers, zero tracking, MIT free.
@@ -15,25 +15,25 @@ Turn long chat replies into clean, easy-to-read visual cards right inside Orca C
 orca plugin install iketomo/briefcard
 ```
 
-Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.1.7`
+Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.2.0`
 
 To update later: click **Update** in **Settings → Plugins** or run `orca plugin update iketomo.briefcard` (Orca only asks to re-confirm when a release adds new capabilities or settings).
 
 ---
 
-Orcaチャット向けの検証済みインラインHTML図解 **38型** ＋ **6色カラーパレット** を同梱し、AIの超軽量選定からチャット描画・案件フォルダへの再利用保存（`briefcard-files/`＋一覧 `index.html`）まで完結できる、**完全オフライン・外部通信ゼロ・npm依存ゼロ**のOrcaプラグインです。
+Orcaチャット向けの検証済みインラインHTML図解 **48型** ＋ **6色カラーパレット** を同梱し、AIの超軽量選定からチャット描画・案件フォルダへの再利用保存（`briefcard-files/`＋一覧 `index.html`）まで完結できる、**完全オフライン・外部通信ゼロ・npm依存ゼロ**のOrcaプラグインです。
 
-> **English Summary**: BriefCard brings 38 verified responsive inline HTML visual templates (mobile 320px / foldable 540px / desktop 760px) and 6 curated color palettes into Orca Chat via a local MCP server (`briefcard`), sidebar gallery/settings panel, safe declarative JSON presets, and optional lightweight agent skill (`SKILL.lite.md`). 100% offline — zero external telemetry or network calls.
+> **English Summary**: BriefCard brings 48 verified responsive inline HTML visual templates (mobile 320px / foldable 540px / desktop 760px) and 6 curated color palettes into Orca Chat via a local MCP server (`briefcard`), sidebar gallery/settings panel, safe declarative JSON presets, and optional lightweight agent skill (`SKILL.lite.md`). 100% offline — zero external telemetry or network calls.
 
 ## 主な機能
 
 1. **カラーセット＆出現頻度＆カスタムHEX設定（即座に反映）**
    - 6つの標準カラーセット（`paper` / `navy` / `emerald` / `warm` / `editorial` / `mono`）に加え、**カードの出現頻度（`控えめ` / `標準` / `積極的：1要点1枚・3〜6枚`）**・主色/強調色/背景色のHEX上書き・無音モーションON/OFFを管理パネルからワンクリックで設定できます。
 2. **ライブギャラリー（アイコン一覧＋3幅自動切替プレビュー）**
-   - サイドバーから全38型＋自作プリセットを検索・カテゴリ絞り込みでき、スマホ（320px）・折りたたみ（540px）・PC（760px）の3幅でリアルタイムプレビュー、JSON・指示プロンプト・HTML保存が可能です。
-   - **ダークテーマ＆スマホ自動最適化済み**：チャット背景が暗くても見やすい上質紙カード基調に加え、全38型で1行省略（`...`）を廃止し、狭い画面では自動縮小・折り返しで文字切れを防ぎます。
+   - サイドバーから全48型＋自作プリセットを検索・カテゴリ絞り込みでき、スマホ（320px）・折りたたみ（540px）・PC（760px）の3幅でリアルタイムプレビュー、JSON・指示プロンプト・HTML保存が可能です。
+   - **ダークテーマ＆スマホ自動最適化済み**：チャット背景が暗くても見やすい上質紙カード基調に加え、全48型で1行省略（`...`）を廃止し、狭い画面では自動縮小・折り返しで文字切れを防ぎます。
 3. **AIエージェント主導の自作プリセット追加（安全JSON方式）**
-   - 「自作プリセット」タブの依頼文をAIへ渡すだけで、検証済み内蔵38型をベースにした専用プリセット（ID・ベース型・色設定・サンプルJSONデータ）を生成・取り込みできます。任意HTML/スクリプトの追加や実行は行わない安全な設計です。
+   - 「自作プリセット」タブの依頼文をAIへ渡すだけで、検証済み内蔵48型をベースにした専用プリセット（ID・ベース型・色設定・サンプルJSONデータ）を生成・取り込みできます。任意HTML/スクリプトの追加や実行は行わない安全な設計です。
 4. **超軽量AI連携・ローカルMCPサーバー（`briefcard`）**
    - MCP接続時に約1,400文字前後の軽量選定メニューと出現頻度ルールを共有し、AIは `get_visual_schemas` → `render_visual_template` / `render_visual_batch` でJSONを差し替えるだけで描画できます。
    - 起動時にMCP説明書を自動で読まないエージェント向けに、`SKILL.lite.md` をワンクリックで配置する初期セットアップも備えています（設定変更時は導入済みスキルも自動同期）。
@@ -42,14 +42,14 @@ Orcaチャット向けの検証済みインラインHTML図解 **38型** ＋ **6
 6. **完全オフライン・端末内ローカル履歴のみ**
    - Orcaプラグイン掲載ポリシーに完全準拠し、**外部サーバーへの送信・テレメトリ収集は一切行いません**。設定パネルでは端末内だけの利用回数を確認・リセットできます。
 
-## テンプレート一覧（全38型）
+## テンプレート一覧（全48型）
 
-- **数値・財務（8型）**：`01-kpi-hero`, `02-rank-bars`, `03-bridge-delta`, `04-mix-breakdown`, `31-driver-equation`, `32-money-sankey`, `34-runway-ladder`, `38-target-pace`
+- **数値・財務（10型）**：`01-kpi-hero`, `02-rank-bars`, `03-bridge-delta`, `04-mix-breakdown`, `31-driver-equation`, `32-money-sankey`, `34-runway-ladder`, `38-target-pace`, `39-stacked-trend`, `41-multi-period-pl`
 - **推移・変化（6型）**：`05-trend-steps`, `07-before-after`, `08-funnel-drop`, `09-timeline-alert`, `33-roadmap-lanes`, `37-gap-trend`
-- **比較・ポジショニング（5型）**：`06-versus-compare`, `10-quadrant-map`, `11-tier-pricing`, `12-score-card`, `36-cohort-heatmap`
-- **構造・ビジネスモデル（4型）**：`13-flywheel-loop`, `14-value-chain`, `15-layer-stack`, `16-pillars-grid`
-- **判断・分析・リスク（5型）**：`17-pros-cons`, `18-reality-gap`, `19-decision-tree`, `20-risk-domino`, `35-sensitivity-tornado`
-- **ストーリー・要約・実務（4型）**：`21-story-stepper`, `22-check-matrix`, `23-action-playbook`, `24-punch-quote`
+- **比較・ポジショニング（6型）**：`06-versus-compare`, `10-quadrant-map`, `11-tier-pricing`, `12-score-card`, `36-cohort-heatmap`, `40-grouped-bars`
+- **構造・ビジネスモデル（6型）**：`13-flywheel-loop`, `14-value-chain`, `15-layer-stack`, `16-pillars-grid`, `42-io-pipeline`, `43-hub-integration`
+- **判断・分析・リスク（8型）**：`17-pros-cons`, `18-reality-gap`, `19-decision-tree`, `20-risk-domino`, `35-sensitivity-tornado`, `44-boundary-gate`, `47-troubleshoot-map`, `48-ops-impact-guide`
+- **ストーリー・要約・実務（6型）**：`21-story-stepper`, `22-check-matrix`, `23-action-playbook`, `24-punch-quote`, `45-howto-steps`, `46-do-dont-checklist`
 - **戦略フレームワーク・高機能表（6型）**：`25-positioning-bubble`, `26-swot-matrix`, `27-five-forces`, `28-bcg-portfolio`, `29-strategy-canvas`, `30-smart-table`
 
 ## 権限とファイルアクセス
