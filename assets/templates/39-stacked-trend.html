@@ -131,6 +131,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   gap: 2px;
   white-space: nowrap;
   pointer-events: none;
+  transition: opacity 0.55s ease calc(350ms + var(--v-ci, 0) * var(--v-step, 260ms) + 750ms);
 }
 .v-total-val { font-size: 13px; font-weight: 900; color: var(--v-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .v-col.is-hl .v-total-val { color: var(--v-primary); }
@@ -151,7 +152,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   overflow: hidden;
   border: 1px solid rgba(17, 21, 30, 0.08);
   transform-origin: center bottom;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--v-ci, 0) * 90ms);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) calc(350ms + var(--v-ci, 0) * var(--v-step, 260ms));
 }
 .v-seg {
   width: 100%;
@@ -201,9 +202,9 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 }
 .v-chip-dot { width: 7px; height: 7px; border-radius: 2px; flex: 0 0 auto; }
 
+.paper-board.v-pre * { transition: none !important; }
 .paper-board.v-pre .v-stack { transform: scaleY(0); }
 .paper-board.v-pre .v-total-tag { opacity: 0; }
-.v-total-tag { transition: opacity 0.35s ease 0.4s; }
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
@@ -401,6 +402,8 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var maxTotal = Math.max.apply(null, periods.map(function (p) { return p.total; }).concat([1]));
   var plotEl = document.getElementById("v-plot");
   plotEl.style.setProperty("--v-cols", String(Math.max(1, periods.length)));
+  var cStep = periods.length > 1 ? Math.max(180, Math.min(280, Math.round(1050 / (periods.length - 1)))) : 0;
+  board.style.setProperty("--v-step", cStep + "ms");
 
   var colEls = [];
   var segEls = [];
@@ -498,16 +501,30 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var motionOn = data.motion !== false && !reduce;
   if (!motionOn) replayBtn.classList.add("is-off");
 
+  var played = false;
   function play() {
     if (!motionOn) return;
+    played = true;
     board.classList.add("v-pre");
     void board.offsetWidth;
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { board.classList.remove("v-pre"); });
     });
   }
-  replayBtn.addEventListener("click", play);
-  if (motionOn) play();
+  replayBtn.addEventListener("click", function () { played = true; play(); });
+  if (motionOn) {
+    var once = function () { if (!played) { played = true; play(); } };
+    if ("IntersectionObserver" in window) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { once(); io.disconnect(); } });
+        }, { threshold: 0.2 });
+        io.observe(board);
+      } catch (e) { setTimeout(once, 120); }
+    } else {
+      setTimeout(once, 120);
+    }
+  }
 })();
 </script>
 </body>

@@ -116,11 +116,11 @@
   @keyframes v-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes v-pop { from { opacity: 0; scale: 0.55; } to { opacity: 1; scale: 1; } }
   @keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
-  .paper-board.is-play .v-data { animation: v-wipe 1100ms cubic-bezier(0.4, 0, 0.2, 1) both; }
-  .paper-board.is-play .v-dot { animation: v-pop 360ms ease-out both; animation-delay: calc(var(--v-i, 0) * 240ms + 100ms); }
-  .paper-board.is-play .v-val { animation: v-fade 420ms ease-out 1150ms both; }
-  .paper-board.is-play .v-xbadge { animation: v-fade 420ms ease-out 900ms both; }
-  .paper-board.is-play .v-spread { animation: v-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) 1250ms both; }
+  .paper-board.is-play .v-data { animation: v-wipe 1950ms cubic-bezier(0.4, 0, 0.2, 1) 320ms both; }
+  .paper-board.is-play .v-dot { animation: v-pop 620ms ease-out both; animation-delay: calc(var(--v-i, 0) * 340ms + 500ms); }
+  .paper-board.is-play .v-val { animation: v-fade 680ms ease-out 2150ms both; }
+  .paper-board.is-play .v-xbadge { animation: v-fade 680ms ease-out 1750ms both; }
+  .paper-board.is-play .v-spread { animation: v-pop 720ms cubic-bezier(0.3, 1.4, 0.5, 1) 2250ms both; }
   @media (prefers-reduced-motion: reduce) {
     .paper-board.is-play .v-data, .paper-board.is-play .v-dot, .paper-board.is-play .v-val,
     .paper-board.is-play .v-xbadge, .paper-board.is-play .v-spread { animation: none !important; }

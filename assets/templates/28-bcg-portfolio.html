@@ -267,18 +267,18 @@ html, body {
   from { opacity: 0; transform: translateX(-8px); }
   to { opacity: 1; transform: none; }
 }
-.paper-board.is-anim .v-q-cashcow { animation: v-rise 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
-.paper-board.is-anim .v-q-cashcow::before { animation: v-light 0.9s ease-out 0.1s both; }
-.paper-board.is-anim .v-flow { animation: v-sweep 0.5s cubic-bezier(0.6, 0, 0.2, 1) 0.28s both; }
-.paper-board.is-anim .v-flow-path { animation: v-draw 0.45s ease-out 0.34s both; }
-.paper-board.is-anim .v-flow-text { animation: v-slide 0.4s ease-out 0.42s both; }
-.paper-board.is-anim .v-q-star { animation: v-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.68s both; }
-.paper-board.is-anim .v-q-star::before { animation: v-light 0.6s ease-out 0.72s both; }
-.paper-board.is-anim .v-q-question { animation: v-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.82s both; }
-.paper-board.is-anim .v-q-question::before { animation: v-light 0.6s ease-out 0.86s both; }
-.paper-board.is-anim .v-q-dog { animation: v-fade 0.32s ease-out 0.98s both; }
-.paper-board.is-anim .v-hl { animation: v-sweep 0.5s cubic-bezier(0.6, 0, 0.2, 1) 0.12s both; }
-.paper-board.is-anim .v-hl-secondary { animation-delay: 0.72s; }
+.paper-board.is-anim .v-q-cashcow { animation: v-rise 0.76s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
+.paper-board.is-anim .v-q-cashcow::before { animation: v-light 1.89s ease-out 0.21s both; }
+.paper-board.is-anim .v-flow { animation: v-sweep 1.05s cubic-bezier(0.6, 0, 0.2, 1) 0.59s both; }
+.paper-board.is-anim .v-flow-path { animation: v-draw 0.95s ease-out 0.71s both; }
+.paper-board.is-anim .v-flow-text { animation: v-slide 0.84s ease-out 0.88s both; }
+.paper-board.is-anim .v-q-star { animation: v-rise 0.84s cubic-bezier(0.2, 0.8, 0.2, 1) 1.43s both; }
+.paper-board.is-anim .v-q-star::before { animation: v-light 1.26s ease-out 1.51s both; }
+.paper-board.is-anim .v-q-question { animation: v-rise 0.84s cubic-bezier(0.2, 0.8, 0.2, 1) 1.72s both; }
+.paper-board.is-anim .v-q-question::before { animation: v-light 1.26s ease-out 1.81s both; }
+.paper-board.is-anim .v-q-dog { animation: v-fade 0.67s ease-out 2.06s both; }
+.paper-board.is-anim .v-hl { animation: v-sweep 1.05s cubic-bezier(0.6, 0, 0.2, 1) 0.25s both; }
+.paper-board.is-anim .v-hl-secondary { animation-delay: 1.51s; }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *, .paper-board.is-anim *::before { animation: none !important; }
 }
@@ -545,7 +545,7 @@ html, body {
     timer = setTimeout(function () {
       board.classList.remove("is-anim");
       timer = null;
-    }, 1450);
+    }, 3410);
   }
 
   if (!motionOn) {

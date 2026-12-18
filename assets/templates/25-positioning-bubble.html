@@ -485,18 +485,18 @@ body {
 @keyframes v-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes v-hl { from { background-size: 0% 40%; } to { background-size: 100% 40%; } }
 
-.paper-board.is-anim .v-ax-h { animation: v-growx 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
-.paper-board.is-anim .v-ax-v { animation: v-growy 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) 0.04s both; }
+.paper-board.is-anim .v-ax-h { animation: v-growx 0.76s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
+.paper-board.is-anim .v-ax-v { animation: v-growy 0.76s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
 .paper-board.is-anim .v-ax-pill,
-.paper-board.is-anim .v-xbar { animation: v-fade 0.3s ease-out 0.14s both; }
-.paper-board.is-anim .v-zone { animation: v-zone 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.22s both; }
-.paper-board.is-anim .v-hl { animation: v-hl 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both; }
-.paper-board.is-anim .v-bubble { animation: v-pop 0.42s cubic-bezier(0.3, 0.7, 0.3, 1.2) var(--v-delay, 0s) both; }
-.paper-board.is-anim .v-lab { animation: v-fade 0.3s ease-out var(--v-ldelay, 0s) both; }
-.paper-board.is-anim .v-leaders { animation: v-fade 0.28s ease-out 0.45s both; }
-.paper-board.is-anim .v-legend { animation: v-fade 0.3s ease-out 0.45s both; }
-.paper-board.is-anim .v-ghost { animation: v-ghost 0.3s ease-out var(--v-delay, 0s) both; }
-.paper-board.is-anim .v-reveal { animation: v-draw 0.34s cubic-bezier(0.3, 0.7, 0.2, 1) var(--v-delay, 0s) both; }
+.paper-board.is-anim .v-xbar { animation: v-fade 0.63s ease-out 0.29s both; }
+.paper-board.is-anim .v-zone { animation: v-zone 0.84s cubic-bezier(0.2, 0.8, 0.2, 1) 0.46s both; }
+.paper-board.is-anim .v-hl { animation: v-hl 1.26s cubic-bezier(0.3, 0.7, 0.2, 1) 0.42s both; }
+.paper-board.is-anim .v-bubble { animation: v-pop 0.88s cubic-bezier(0.3, 0.7, 0.3, 1.2) var(--v-delay, 0s) both; }
+.paper-board.is-anim .v-lab { animation: v-fade 0.63s ease-out var(--v-ldelay, 0s) both; }
+.paper-board.is-anim .v-leaders { animation: v-fade 0.59s ease-out 0.95s both; }
+.paper-board.is-anim .v-legend { animation: v-fade 0.63s ease-out 0.95s both; }
+.paper-board.is-anim .v-ghost { animation: v-ghost 0.63s ease-out var(--v-delay, 0s) both; }
+.paper-board.is-anim .v-reveal { animation: v-draw 0.71s cubic-bezier(0.3, 0.7, 0.2, 1) var(--v-delay, 0s) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim * { animation: none !important; }
@@ -791,10 +791,10 @@ body {
     .sort(function (a, b) { return a.s - b.s || a.i - b.i; });
   var rank = [];
   order.forEach(function (o, r) { rank[o.i] = r; });
-  var BASE = 0.34;
-  var STEP = n > 1 ? Math.min(0.09, 0.36 / (n - 1)) : 0;
+  var BASE = 0.68;
+  var STEP = n > 1 ? Math.min(0.19, 0.76 / (n - 1)) : 0;
   var lastPop = BASE + STEP * Math.max(0, n - 1);
-  var ARROW_AT = lastPop + 0.18;
+  var ARROW_AT = lastPop + 0.38;
 
   var uid = "v" + Math.random().toString(36).slice(2, 8);
   var items = [];
@@ -826,7 +826,7 @@ body {
 
     var lab = el("div", "v-lab" + (isHl ? " is-hl" : "") + (tn.kind === "neutral" && !isHl ? " is-neutral" : ""));
     lab.style.setProperty("--v-tone", tn.c);
-    lab.style.setProperty("--v-ldelay", (delay + 0.12).toFixed(2) + "s");
+    lab.style.setProperty("--v-ldelay", (delay + 0.25).toFixed(2) + "s");
     lab.appendChild(el("span", "v-name", str(b.name)));
     if (str(b.scaleText)) lab.appendChild(el("span", "v-scale", str(b.scaleText)));
     labsLayer.appendChild(lab);
@@ -852,7 +852,7 @@ body {
       var gnode = el("div", "v-node v-k-" + tn.kind);
       gnode.style.setProperty("--v-d", dStr);
       gnode.style.setProperty("--v-tone", tn.c);
-      gnode.style.setProperty("--v-delay", (ARROW_AT + 0.16).toFixed(2) + "s");
+      gnode.style.setProperty("--v-delay", (ARROW_AT + 0.34).toFixed(2) + "s");
       gnode.appendChild(el("div", "v-ghost"));
       ghostLayer.appendChild(gnode);
 
@@ -1397,7 +1397,7 @@ body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 1800);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 4000);
   }
   function autoPlay() {
     if (played) return;

@@ -192,19 +192,19 @@ html, body {
 @keyframes v-mark { from { background-size: 0% 44%; } }
 
 .paper-board.is-anim .v-bar {
-  animation: v-grow .46s cubic-bezier(.2, .85, .25, 1) var(--v-d, 0s) both;
+  animation: v-grow 0.97s cubic-bezier(.2, .85, .25, 1) var(--v-d, 0s) both;
 }
 .paper-board.is-anim .v-badge {
-  animation: v-pop .32s cubic-bezier(.2, .8, .3, 1) calc(var(--v-d, 0s) + .26s) both;
+  animation: v-pop 0.67s cubic-bezier(.2, .8, .3, 1) calc(var(--v-d, 0s) + 0.55s) both;
 }
 .paper-board.is-anim .v-conn {
-  animation: v-line .24s ease-out calc(var(--v-d, 0s) + .36s) both;
+  animation: v-line 0.50s ease-out calc(var(--v-d, 0s) + 0.76s) both;
 }
 .paper-board.is-anim .v-label {
-  animation: v-fade .3s ease-out var(--v-d, 0s) both;
+  animation: v-fade 0.63s ease-out var(--v-d, 0s) both;
 }
 .paper-board.is-anim .v-hl {
-  animation: v-mark .55s cubic-bezier(.3, .7, .2, 1) .6s both;
+  animation: v-mark 1.16s cubic-bezier(.3, .7, .2, 1) 1.26s both;
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim * { animation: none !important; }
@@ -381,7 +381,7 @@ html, body {
   function pct(v) { return ((v - vmin) / span * 100).toFixed(3) + "%"; }
   if (vmin < 0) board.style.setProperty("--v-pb", "20px");
 
-  var stagger = n > 1 ? 0.6 / (n - 1) : 0;
+  var stagger = n > 1 ? 1.26 / (n - 1) : 0;
   var zero = pct(0);
 
   segs.forEach(function (g, i) {
@@ -397,7 +397,7 @@ html, body {
     col.className = "v-col" + (g.type === "total" ? " is-total" : "");
     col.style.setProperty("--v-tone", tn.c);
     col.style.setProperty("--v-tone-soft", tn.s);
-    col.style.setProperty("--v-d", (i * stagger).toFixed(3) + "s");
+    col.style.setProperty("--v-d", (0.28 + i * stagger).toFixed(3) + "s");
 
     var zone = document.createElement("div");
     zone.className = "v-zone";
@@ -469,7 +469,7 @@ html, body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 1500);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 3500);
   }
   function auto() {
     if (played || !motionOn) return;

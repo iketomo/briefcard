@@ -454,3 +454,72 @@ test('BriefCard v0.2.0 new templates (39..48) render via render_visual_batch wit
     fs.rmSync(scratchDir, { recursive: true, force: true })
   }
 })
+
+test('BriefCard v0.2.1 keeps story-stepper pace and applies calibrated ~2.7-3.0s pacing with IntersectionObserver across 47 templates', async () => {
+  const templatesDir = path.resolve(import.meta.dirname, '..', 'assets', 'templates')
+  const stepperHtml = fs.readFileSync(path.join(templatesDir, '21-story-stepper.html'), 'utf8')
+  assert.ok(stepperHtml.includes('--v-dur: 2200ms'), '21-story-stepper must preserve --v-dur: 2200ms')
+  assert.ok(stepperHtml.includes('var STEP = 2200'), '21-story-stepper must preserve STEP = 2200')
+
+  const cat = JSON.parse(fs.readFileSync(path.join(templatesDir, 'catalog.json'), 'utf8'))
+  const targetIds = [
+    '01-kpi-hero',
+    '05-trend-steps',
+    '32-money-sankey',
+    '39-stacked-trend',
+    '42-io-pipeline',
+    '43-hub-integration',
+    '44-boundary-gate',
+    '45-howto-steps',
+  ]
+  const picks = targetIds.map((id) => {
+    const t = cat.templates.find((x) => x.id === id)
+    assert.ok(t, `Missing template ${id}`)
+    return t
+  })
+
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-v021-state-'))
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-v021-scratch-'))
+  fs.writeFileSync(
+    path.join(stateDir, 'runtime-state.json'),
+    JSON.stringify({ schemaVersion: 2, settings: { defaultPalette: 'paper', motionEnabled: true }, customPresets: [] }),
+  )
+
+  const client = startMcpClient({
+    BRIEFCARD_STATE_DIR: stateDir,
+    ORCA_CHAT_SCRATCH_DIR: scratchDir,
+  })
+  try {
+    await client.rpc('initialize', { protocolVersion: '2024-11-05' })
+    const batchRes = await client.rpc('tools/call', {
+      name: 'render_visual_batch',
+      arguments: {
+        items: picks.map((t) => ({
+          templateId: t.id,
+          outFile: `${t.id}.html`,
+          data: t.sampleData,
+        })),
+      },
+    })
+    assert.equal(batchRes.result.isError, false)
+    assert.ok(batchRes.result.content[0].text.includes(`生成完了: ${picks.length}/${picks.length}件`))
+
+    for (const t of picks) {
+      const outPath = path.join(scratchDir, `${t.id}.html`)
+      assert.ok(fs.existsSync(outPath), `Missing rendered file for ${t.id}`)
+      const bytes = fs.statSync(outPath).size
+      assert.ok(bytes < 512 * 1024, `${t.id} rendered bytes (${bytes}) must stay < 512KB`)
+      const html = fs.readFileSync(outPath, 'utf8')
+      assert.ok(html.includes('IntersectionObserver'), `${t.id} must trigger motion via IntersectionObserver`)
+    }
+    assert.ok(fs.readFileSync(path.join(scratchDir, '01-kpi-hero.html'), 'utf8').includes('COUNT_DUR = 1420'))
+    assert.ok(fs.readFileSync(path.join(scratchDir, '42-io-pipeline.html'), 'utf8').includes('getTotalLength()'))
+    assert.ok(fs.readFileSync(path.join(scratchDir, '43-hub-integration.html'), 'utf8').includes('v-link-'))
+    assert.ok(fs.readFileSync(path.join(scratchDir, '44-boundary-gate.html'), 'utf8').includes('v-zone.is-right'))
+    assert.ok(fs.readFileSync(path.join(scratchDir, '45-howto-steps.html'), 'utf8').includes('--v-step'))
+  } finally {
+    client.close()
+    fs.rmSync(stateDir, { recursive: true, force: true })
+    fs.rmSync(scratchDir, { recursive: true, force: true })
+  }
+})

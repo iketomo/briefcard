@@ -60,7 +60,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   flex-direction: column;
   gap: 7px;
   min-width: 0;
-  transition: opacity 0.35s ease calc(var(--v-i, 0) * 70ms), transform 0.35s ease calc(var(--v-i, 0) * 70ms);
+  transition: opacity 580ms ease calc(320ms + var(--v-i, 0) * var(--v-step, 360ms)), transform 580ms cubic-bezier(0.22, 1, 0.36, 1) calc(320ms + var(--v-i, 0) * var(--v-step, 360ms));
 }
 .v-rule.is-crit { border-color: color-mix(in srgb, var(--v-secondary) 45%, var(--v-line)); }
 .v-rhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-width: 0; }
@@ -100,6 +100,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 .v-btxt { font-size: 12.5px; font-weight: 700; color: var(--v-ink); line-height: 1.38; overflow-wrap: anywhere; line-break: strict; }
 .v-rnote { font-size: 12px; color: var(--v-sub); line-height: 1.35; overflow-wrap: anywhere; line-break: strict; }
 
+.paper-board.v-pre * { transition: none !important; }
 .paper-board.v-pre .v-rule { opacity: 0; transform: translateY(6px); }
 @media (prefers-reduced-motion: reduce) {
   .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
@@ -193,7 +194,10 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   renderHeadline(document.getElementById("v-headline"), data.headline || "");
 
   var rulesEl = document.getElementById("v-rules");
-  (Array.isArray(data.rules) ? data.rules : []).slice(0, 5).forEach(function (r, idx) {
+  var rulesList = (Array.isArray(data.rules) ? data.rules : []).slice(0, 5);
+  var stepMs = rulesList.length > 1 ? Math.max(240, Math.min(900, Math.round(1800 / (rulesList.length - 1)))) : 0;
+  board.style.setProperty("--v-step", stepMs + "ms");
+  rulesList.forEach(function (r, idx) {
     r = r || {};
     var card = el("div", "v-rule" + (r.critical ? " is-crit" : ""));
     card.style.setProperty("--v-i", String(idx));
@@ -224,14 +228,28 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var motionOn = data.motion !== false && !reduce;
   if (!motionOn) replayBtn.classList.add("is-off");
 
+  var played = false;
   function play() {
     if (!motionOn) return;
+    played = true;
     board.classList.add("v-pre");
     void board.offsetWidth;
     requestAnimationFrame(function () { requestAnimationFrame(function () { board.classList.remove("v-pre"); }); });
   }
-  replayBtn.addEventListener("click", play);
-  if (motionOn) play();
+  replayBtn.addEventListener("click", function () { played = true; play(); });
+  if (motionOn) {
+    var once = function () { if (!played) { played = true; play(); } };
+    if ("IntersectionObserver" in window) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { once(); io.disconnect(); } });
+        }, { threshold: 0.2 });
+        io.observe(board);
+      } catch (e) { setTimeout(once, 120); }
+    } else {
+      setTimeout(once, 120);
+    }
+  }
 })();
 </script>
 </body>

@@ -70,7 +70,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  transition: opacity 0.35s ease calc(var(--v-i, 0) * 70ms), transform 0.35s ease calc(var(--v-i, 0) * 70ms);
+  transition: opacity 580ms ease calc(320ms + var(--v-i, 0) * var(--v-step, 360ms)), transform 580ms cubic-bezier(0.22, 1, 0.36, 1) calc(320ms + var(--v-i, 0) * var(--v-step, 360ms));
 }
 .v-op.is-caution { border-left-color: var(--v-ink); }
 .v-op.is-danger { border-left-color: var(--v-secondary); background: color-mix(in srgb, var(--v-secondary-soft) 24%, var(--v-card)); }
@@ -110,6 +110,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 }
 .v-op.is-danger .v-op-note { background: var(--v-secondary-soft); color: var(--v-secondary); }
 
+.paper-board.v-pre * { transition: none !important; }
 .paper-board.v-pre .v-op { opacity: 0; transform: translateY(6px); }
 @media (prefers-reduced-motion: reduce) {
   .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
@@ -217,7 +218,10 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var grid = document.getElementById("v-grid");
   var RISK_LABELS = { safe: "安全・可逆", caution: "要注意", danger: "不可逆" };
 
-  (Array.isArray(data.operations) ? data.operations : []).slice(0, 6).forEach(function (op, idx) {
+  var opsList = (Array.isArray(data.operations) ? data.operations : []).slice(0, 6);
+  var stepMs = opsList.length > 1 ? Math.max(240, Math.min(900, Math.round(1800 / (opsList.length - 1)))) : 0;
+  board.style.setProperty("--v-step", stepMs + "ms");
+  opsList.forEach(function (op, idx) {
     op = op || {};
     var rk = String(op.risk || "safe").toLowerCase();
     if (rk !== "safe" && rk !== "caution" && rk !== "danger") rk = "caution";
@@ -249,14 +253,28 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var motionOn = data.motion !== false && !reduce;
   if (!motionOn) replayBtn.classList.add("is-off");
 
+  var played = false;
   function play() {
     if (!motionOn) return;
+    played = true;
     board.classList.add("v-pre");
     void board.offsetWidth;
     requestAnimationFrame(function () { requestAnimationFrame(function () { board.classList.remove("v-pre"); }); });
   }
-  replayBtn.addEventListener("click", play);
-  if (motionOn) play();
+  replayBtn.addEventListener("click", function () { played = true; play(); });
+  if (motionOn) {
+    var once = function () { if (!played) { played = true; play(); } };
+    if ("IntersectionObserver" in window) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { once(); io.disconnect(); } });
+        }, { threshold: 0.2 });
+        io.observe(board);
+      } catch (e) { setTimeout(once, 120); }
+    } else {
+      setTimeout(once, 120);
+    }
+  }
 })();
 </script>
 </body>

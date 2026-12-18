@@ -324,17 +324,17 @@ html, body {
 @keyframes vMark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 @keyframes vFade { from { opacity: 0; } to { opacity: 1; } }
 
-.is-anim .tl-fill { animation: vGrowY 0.6s cubic-bezier(.6,.05,.25,1) 0.02s both; }
-.is-anim .tl-line { animation: vFade 0.2s ease-out both; }
-.is-anim .ev-dot { animation: vPop 0.32s cubic-bezier(.3,.7,.3,1.2) var(--v-nd, 0s) both; }
-.is-anim .ev-body { animation: vRise 0.32s cubic-bezier(.2,.7,.2,1) var(--v-d, 0s) both; }
+.is-anim .tl-fill { animation: vGrowY 1.26s cubic-bezier(.6,.05,.25,1) 0.04s both; }
+.is-anim .tl-line { animation: vFade 0.42s ease-out both; }
+.is-anim .ev-dot { animation: vPop 0.67s cubic-bezier(.3,.7,.3,1.2) var(--v-nd, 0s) both; }
+.is-anim .ev-body { animation: vRise 0.67s cubic-bezier(.2,.7,.2,1) var(--v-d, 0s) both; }
 .is-anim .ev.is-alert .ev-body {
-  animation: vRise 0.32s cubic-bezier(.2,.7,.2,1) var(--v-d, 0s) both,
-             vBump 0.38s ease-out calc(var(--v-d, 0s) + 0.32s);
+  animation: vRise 0.67s cubic-bezier(.2,.7,.2,1) var(--v-d, 0s) both,
+             vBump 0.80s ease-out calc(var(--v-d, 0s) + 0.67s);
 }
-.is-anim .ev.is-alert .ev-body::after { animation: vRing 0.42s ease-out calc(var(--v-d, 0s) + 0.3s) both; }
-.is-anim .ev.is-alert .ev-dot::before { animation: vPulse 0.5s ease-out calc(var(--v-nd, 0s) + 0.3s) both; }
-.is-anim .v-hl { animation: vMark 0.55s cubic-bezier(.6,.05,.25,1) 0.15s both; }
+.is-anim .ev.is-alert .ev-body::after { animation: vRing 0.88s ease-out calc(var(--v-d, 0s) + 0.63s) both; }
+.is-anim .ev.is-alert .ev-dot::before { animation: vPulse 1.05s ease-out calc(var(--v-nd, 0s) + 0.63s) both; }
+.is-anim .v-hl { animation: vMark 1.16s cubic-bezier(.6,.05,.25,1) 0.32s both; }
 @media (min-width: 520px) {
   .is-anim .tl-fill { animation-name: vGrowX; }
 }
@@ -490,7 +490,7 @@ html, body {
   wrap.appendChild(line);
 
   var list = el("ol", "tl");
-  var spread = 0.45;
+  var spread = 0.95;
   events.forEach(function (e, i) {
     var isAlert = i === alertIdx;
     var li = el("li", "ev" + (isAlert ? " is-alert" : ""));
@@ -498,9 +498,9 @@ html, body {
     if (!tone) tone = isAlert ? "secondary" : "neutral";
     applyTone(li, tone);
 
-    var nd = 0.1 + (n > 1 ? (spread * i) / (n - 1) : 0);
+    var nd = 0.28 + (n > 1 ? (spread * i) / (n - 1) : 0);
     li.style.setProperty("--v-nd", nd.toFixed(3) + "s");
-    li.style.setProperty("--v-d", (nd + 0.04).toFixed(3) + "s");
+    li.style.setProperty("--v-d", (nd + 0.09).toFixed(3) + "s");
 
     var dot = el("span", "ev-dot", isAlert ? "!" : null);
     dot.setAttribute("aria-hidden", "true");
@@ -529,7 +529,7 @@ html, body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 1500);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 3500);
   }
 
   btn.addEventListener("click", play);

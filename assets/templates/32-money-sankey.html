@@ -84,10 +84,10 @@
   @keyframes vReveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes vBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   @keyframes vFade { from { opacity: 0; } to { opacity: 1; } }
-  .v-play .v-ribbons { animation: vReveal 1000ms cubic-bezier(.25,.8,.25,1) 350ms both; }
-  .v-play .v-col-l .v-bar { animation: vBar 500ms ease-out both; animation-delay: calc(var(--v-i, 0) * 90ms); }
-  .v-play .v-col-r .v-bar { animation: vBar 500ms ease-out both; animation-delay: calc(var(--v-i, 0) * 90ms + 1000ms); }
-  .v-play .v-col-r .v-val { animation: vFade 400ms ease-out both; animation-delay: calc(var(--v-i, 0) * 90ms + 1050ms); }
+  .v-play .v-ribbons { animation: vReveal 1450ms cubic-bezier(.25,.8,.25,1) 780ms both; }
+  .v-play .v-col-l .v-bar { animation: vBar 760ms ease-out both; animation-delay: calc(var(--v-i, 0) * 140ms + 300ms); }
+  .v-play .v-col-r .v-bar { animation: vBar 760ms ease-out both; animation-delay: calc(var(--v-i, 0) * 140ms + 1850ms); }
+  .v-play .v-col-r .v-val { animation: vFade 640ms ease-out both; animation-delay: calc(var(--v-i, 0) * 140ms + 2050ms); }
   @media (prefers-reduced-motion: reduce) {
     .v-play .v-ribbons, .v-play .v-bar, .v-play .v-val { animation: none !important; }
     .v-node, .v-link { transition: none; }

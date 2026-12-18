@@ -65,7 +65,12 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  transition: opacity 0.35s ease calc(var(--v-i, 0) * 60ms), transform 0.35s ease calc(var(--v-i, 0) * 60ms);
+}
+.v-node.is-left {
+  transition: opacity 480ms ease calc(320ms + var(--v-i, 0) * 90ms), transform 480ms cubic-bezier(0.22, 1, 0.36, 1) calc(320ms + var(--v-i, 0) * 90ms);
+}
+.v-node.is-right {
+  transition: opacity 540ms ease calc(2180ms + var(--v-i, 0) * 110ms), transform 540ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(2180ms + var(--v-i, 0) * 110ms);
 }
 .v-node-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; min-width: 0; }
 .v-node-title { font-size: 13px; font-weight: 800; color: var(--v-ink); line-height: 1.25; overflow-wrap: anywhere; line-break: strict; }
@@ -88,6 +93,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   flex-direction: column;
   gap: 5px;
   min-width: 0;
+  transition: opacity 520ms ease 1220ms, transform 520ms cubic-bezier(0.22, 1, 0.36, 1) 1220ms;
 }
 .v-hub-kick { font-size: 11px; font-weight: 800; opacity: 0.85; letter-spacing: 0.04em; }
 .v-hub-title { font-size: 15.5px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
@@ -112,9 +118,19 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   .v-nodes { grid-template-columns: minmax(0, 1fr); }
 }
 
-.paper-board.v-pre .v-node { opacity: 0; transform: scale(0.96); }
-.paper-board.v-pre .v-svg path { opacity: 0; }
-.v-svg path { transition: opacity 0.4s ease 0.25s; }
+.paper-board.v-pre * { transition: none !important; }
+.paper-board.v-pre .v-node.is-left { opacity: 0; transform: translateX(-8px); }
+.paper-board.v-pre .v-node.is-right { opacity: 0; transform: translateX(8px); }
+.paper-board.v-pre .v-hub { opacity: 0; transform: scale(0.90); }
+.v-link-l:not(.is-dash) { stroke-dashoffset: 0; transition: stroke-dashoffset 560ms ease 760ms, opacity 120ms ease 760ms; }
+.v-link-l.is-dash { transition: opacity 560ms ease 760ms; }
+.v-link-r:not(.is-dash) { stroke-dashoffset: 0; transition: stroke-dashoffset 560ms ease 1720ms, opacity 120ms ease 1720ms; }
+.v-link-r.is-dash { transition: opacity 560ms ease 1720ms; }
+.v-dot-l { transition: opacity 260ms ease 760ms; }
+.v-dot-r { transition: opacity 240ms ease 2160ms; }
+.paper-board.v-pre .v-link-l:not(.is-dash), .paper-board.v-pre .v-link-r:not(.is-dash) { stroke-dashoffset: var(--len, 120); opacity: 0; }
+.paper-board.v-pre .v-link-l.is-dash, .paper-board.v-pre .v-link-r.is-dash,
+.paper-board.v-pre .v-dot-l, .paper-board.v-pre .v-dot-r { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
@@ -208,7 +224,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var stage = document.getElementById("v-stage");
   var svg = document.getElementById("v-svg");
 
-  function buildNodes(title, items, startIdx) {
+  function buildNodes(title, items, sideCls) {
     var side = el("div", "v-side");
     if (title) side.appendChild(el("div", "v-side-title", title));
     var list = el("div", "v-nodes");
@@ -216,8 +232,8 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
     (Array.isArray(items) ? items : []).slice(0, 4).forEach(function (it, idx) {
       it = it || {};
       var t = it.tone === "primary" || it.tone === "blue" ? "is-pri" : (it.tone === "secondary" || it.tone === "red" ? "is-sec" : "");
-      var n = el("div", "v-node " + t);
-      n.style.setProperty("--v-i", String(startIdx + idx));
+      var n = el("div", "v-node " + sideCls + (t ? " " + t : ""));
+      n.style.setProperty("--v-i", String(idx));
       var top = el("div", "v-node-top");
       top.appendChild(el("div", "v-node-title", it.title || it.label || ""));
       if (it.badge) top.appendChild(el("span", "v-node-badge", it.badge));
@@ -230,7 +246,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
     return { side: side, refs: refs };
   }
 
-  var left = buildNodes(data.leftTitle, data.leftNodes, 0);
+  var left = buildNodes(data.leftTitle, data.leftNodes, "is-left");
   stage.appendChild(left.side);
   stage.appendChild(el("div", "v-mob-sep", "⇅"));
 
@@ -249,7 +265,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   stage.appendChild(hubWrap);
   stage.appendChild(el("div", "v-mob-sep", "⇅"));
 
-  var right = buildNodes(data.rightTitle, data.rightNodes, 3);
+  var right = buildNodes(data.rightTitle, data.rightNodes, "is-right");
   stage.appendChild(right.side);
 
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -273,15 +289,23 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
       var y2 = isLeft ? (hMidY + (total > 1 ? ((idx / (total - 1)) - 0.5) * Math.min(44, hr.height * 0.48) : 0)) : (r.top - sr.top + r.height / 2);
       var dx = Math.max(10, (x2 - x1) * 0.5);
       var stroke = item.tone === "secondary" ? "var(--v-secondary)" : (item.tone === "primary" ? "var(--v-primary)" : "var(--v-muted)");
+      var isDash = item.tone === "neutral";
       var p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("class", "v-link-" + (isLeft ? "l" : "r") + (isDash ? " is-dash" : ""));
       p.setAttribute("d", "M " + x1 + " " + y1 + " C " + (x1 + dx) + " " + y1 + ", " + (x2 - dx) + " " + y2 + ", " + x2 + " " + y2);
       p.setAttribute("fill", "none");
       p.setAttribute("stroke", stroke);
       p.setAttribute("stroke-width", item.tone === "neutral" ? "1.6" : "2.1");
-      if (item.tone === "neutral") p.setAttribute("stroke-dasharray", "4 3");
+      if (isDash) p.setAttribute("stroke-dasharray", "4 3");
       svg.appendChild(p);
+      if (!isDash) {
+        var plen = Math.ceil(p.getTotalLength() || 60);
+        p.style.strokeDasharray = String(plen);
+        p.style.setProperty("--len", String(plen));
+      }
 
       var dot = document.createElementNS(SVG_NS, "circle");
+      dot.setAttribute("class", isLeft ? "v-dot-l" : "v-dot-r");
       dot.setAttribute("cx", String(isLeft ? x1 : x2));
       dot.setAttribute("cy", String(isLeft ? y1 : y2));
       dot.setAttribute("r", "3");
@@ -302,14 +326,29 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var motionOn = data.motion !== false && !reduce;
   if (!motionOn) replayBtn.classList.add("is-off");
 
+  var played = false;
   function play() {
     if (!motionOn) return;
+    played = true;
+    drawLinks();
     board.classList.add("v-pre");
     void board.offsetWidth;
     requestAnimationFrame(function () { requestAnimationFrame(function () { board.classList.remove("v-pre"); }); });
   }
-  replayBtn.addEventListener("click", play);
-  if (motionOn) play();
+  replayBtn.addEventListener("click", function () { played = true; play(); });
+  if (motionOn) {
+    var once = function () { if (!played) { played = true; play(); } };
+    if ("IntersectionObserver" in window) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { once(); io.disconnect(); } });
+        }, { threshold: 0.2 });
+        io.observe(board);
+      } catch (e) { setTimeout(once, 120); }
+    } else {
+      setTimeout(once, 120);
+    }
+  }
 })();
 </script>
 </body>

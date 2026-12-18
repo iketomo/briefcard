@@ -341,40 +341,40 @@ body {
   100% { opacity: 1; transform: scale(1); }
 }
 .is-anim .ba-hl {
-  animation: baHl .55s cubic-bezier(.3,.7,.2,1) 120ms both;
+  animation: baHl 1.16s cubic-bezier(.3,.7,.2,1) 250ms both;
 }
 .is-anim .ba-cap {
-  animation: baFade .35s ease-out 60ms both;
+  animation: baFade 0.74s ease-out 130ms both;
 }
 .is-anim .ba-label {
-  animation: baFade .38s cubic-bezier(.2,.7,.2,1) both;
-  animation-delay: calc(var(--v-i, 0) * 120ms + 80ms);
+  animation: baFade 0.80s cubic-bezier(.2,.7,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 250ms + 170ms);
 }
 .is-anim .ba-before {
-  animation: baFade .4s cubic-bezier(.2,.7,.2,1) both;
-  animation-delay: calc(var(--v-i, 0) * 120ms + 120ms);
+  animation: baFade 0.84s cubic-bezier(.2,.7,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 250ms + 250ms);
 }
 .is-anim .ba-arrow-line {
-  animation: baDraw .28s cubic-bezier(.4,0,.2,1) both;
-  animation-delay: calc(var(--v-i, 0) * 120ms + 400ms);
+  animation: baDraw 0.59s cubic-bezier(.4,0,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 250ms + 840ms);
 }
 .is-anim .ba-arrow-head {
-  animation: baHead .24s ease-out both;
-  animation-delay: calc(var(--v-i, 0) * 120ms + 560ms);
+  animation: baHead 0.50s ease-out both;
+  animation-delay: calc(var(--v-i, 0) * 250ms + 1180ms);
 }
 .is-anim .ba-after {
-  animation: baLight .4s cubic-bezier(.2,.8,.2,1) both;
-  animation-delay: calc(var(--v-i, 0) * 120ms + 600ms);
+  animation: baLight 0.84s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 250ms + 1260ms);
 }
 .is-anim .ba-after::before {
-  animation: baBar .34s cubic-bezier(.3,.8,.2,1) both;
-  animation-delay: calc(var(--v-i, 0) * 120ms + 700ms);
+  animation: baBar 0.71s cubic-bezier(.3,.8,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 250ms + 1470ms);
 }
 .is-anim .ba-delta,
 .is-anim .ba-badge {
   transform-origin: 0 50%;
-  animation: baPop .32s cubic-bezier(.3,.8,.3,1.2) both;
-  animation-delay: calc(var(--v-i, 0) * 120ms + 800ms);
+  animation: baPop 0.67s cubic-bezier(.3,.8,.3,1.2) both;
+  animation-delay: calc(var(--v-i, 0) * 250ms + 1680ms);
 }
 .is-anim .ba-badge { transform-origin: 100% 50%; }
 @media (prefers-reduced-motion: reduce) {
@@ -604,7 +604,7 @@ body {
     timer = setTimeout(function () {
       board.classList.remove("is-anim");
       timer = null;
-    }, 1500);
+    }, 3520);
   }
   function autoPlay() {
     if (played) return;

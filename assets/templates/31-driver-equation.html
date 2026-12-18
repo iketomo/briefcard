@@ -117,10 +117,10 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 }
 @keyframes v-opf { 0% { transform: scale(1); } 40% { transform: scale(1.25); background: var(--v-tone); color: #FFFFFF; } 100% { transform: scale(1); } }
 @keyframes v-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.035); box-shadow: 0 0 0 3px var(--v-tone-soft), 0 6px 16px rgba(17,21,30,0.12); } 100% { transform: scale(1); } }
-.is-anim .v-fc, .is-anim .v-row { animation: v-fx 620ms ease both; animation-delay: calc(var(--v-i, 0) * 280ms + 120ms); }
-.is-anim .v-opc, .is-anim .v-op:not(.is-empty) { animation: v-opf 520ms ease both; animation-delay: calc(var(--v-i, 0) * 280ms + 40ms); }
-.is-anim .v-res, .is-anim .v-mb-res { animation: v-pulse 760ms ease both; animation-delay: calc(var(--v-n, 3) * 280ms + 220ms); }
-.is-anim .v-eqs { animation: v-opf 520ms ease both; animation-delay: calc(var(--v-n, 3) * 280ms + 120ms); }
+.is-anim .v-fc, .is-anim .v-row { animation: v-fx 920ms ease both; animation-delay: calc(var(--v-i, 0) * 440ms + 400ms); }
+.is-anim .v-opc, .is-anim .v-op:not(.is-empty) { animation: v-opf 760ms ease both; animation-delay: calc(var(--v-i, 0) * 440ms + 280ms); }
+.is-anim .v-res, .is-anim .v-mb-res { animation: v-pulse 1050ms ease both; animation-delay: calc(var(--v-n, 3) * 440ms + 560ms); }
+.is-anim .v-eqs { animation: v-opf 760ms ease both; animation-delay: calc(var(--v-n, 3) * 440ms + 400ms); }
 @media (prefers-reduced-motion: reduce) {
   .is-anim .v-fc, .is-anim .v-row, .is-anim .v-opc, .is-anim .v-op, .is-anim .v-res, .is-anim .v-mb-res, .is-anim .v-eqs { animation: none !important; }
 }

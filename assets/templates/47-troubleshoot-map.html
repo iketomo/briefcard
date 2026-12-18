@@ -72,7 +72,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  transition: opacity 0.35s ease calc(var(--v-i, 0) * 70ms), transform 0.35s ease calc(var(--v-i, 0) * 70ms);
+  transition: opacity 580ms ease calc(320ms + var(--v-i, 0) * var(--v-step, 360ms)), transform 580ms cubic-bezier(0.22, 1, 0.36, 1) calc(320ms + var(--v-i, 0) * var(--v-step, 360ms));
 }
 .v-item.is-critical { border-left-color: var(--v-secondary); }
 .v-item.is-warn { border-left-color: var(--v-ink); }
@@ -138,6 +138,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   .v-klabel-mob { display: none; }
 }
 
+.paper-board.v-pre * { transition: none !important; }
 .paper-board.v-pre .v-item { opacity: 0; transform: translateX(-6px); }
 @media (prefers-reduced-motion: reduce) {
   .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
@@ -246,7 +247,10 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var list = document.getElementById("v-list");
   var SEV_LABELS = { critical: "要対応", warn: "注意", ok: "正常" };
 
-  (Array.isArray(data.items) ? data.items : []).slice(0, 5).forEach(function (it, idx) {
+  var itemsList = (Array.isArray(data.items) ? data.items : []).slice(0, 5);
+  var stepMs = itemsList.length > 1 ? Math.max(240, Math.min(900, Math.round(1800 / (itemsList.length - 1)))) : 0;
+  board.style.setProperty("--v-step", stepMs + "ms");
+  itemsList.forEach(function (it, idx) {
     it = it || {};
     var sev = String(it.severity || "warn").toLowerCase();
     if (sev !== "critical" && sev !== "warn" && sev !== "ok") sev = "warn";
@@ -279,14 +283,28 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var motionOn = data.motion !== false && !reduce;
   if (!motionOn) replayBtn.classList.add("is-off");
 
+  var played = false;
   function play() {
     if (!motionOn) return;
+    played = true;
     board.classList.add("v-pre");
     void board.offsetWidth;
     requestAnimationFrame(function () { requestAnimationFrame(function () { board.classList.remove("v-pre"); }); });
   }
-  replayBtn.addEventListener("click", play);
-  if (motionOn) play();
+  replayBtn.addEventListener("click", function () { played = true; play(); });
+  if (motionOn) {
+    var once = function () { if (!played) { played = true; play(); } };
+    if ("IntersectionObserver" in window) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { once(); io.disconnect(); } });
+        }, { threshold: 0.2 });
+        io.observe(board);
+      } catch (e) { setTimeout(once, 120); }
+    } else {
+      setTimeout(once, 120);
+    }
+  }
 })();
 </script>
 </body>

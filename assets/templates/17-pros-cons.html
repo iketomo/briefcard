@@ -172,14 +172,14 @@ html, body {
 @keyframes v-row-swap { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 @keyframes v-pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 
-.paper-board.is-anim .v-meta { animation: v-fade .35s ease-out both; flex-wrap: wrap; row-gap: 4px; }
-.paper-board.is-anim .v-h { animation: v-rise .45s cubic-bezier(.2,.8,.2,1) .05s both; }
-.paper-board.is-anim .v-hl { animation: v-hl .6s cubic-bezier(.6,0,.2,1) .38s both; }
-.paper-board.is-anim .v-col-head::before { animation: v-line .55s cubic-bezier(.6,0,.2,1) var(--v-hd, .15s) both; }
-.paper-board.is-anim .v-tab[aria-selected="true"]::after { animation: v-line .55s cubic-bezier(.6,0,.2,1) .15s both; }
-.paper-board.is-anim .v-col-t, .paper-board.is-anim .v-col-n { animation: v-fade .4s ease-out var(--v-hd, .15s) both; }
-.paper-board.is-anim .v-row { animation: v-row-in .48s cubic-bezier(.2,.8,.2,1) var(--v-d, 0ms) both; }
-.paper-board.is-anim .v-row .v-mark { animation: v-pop .42s cubic-bezier(.2,.8,.2,1) var(--v-d, 0ms) both; }
+.paper-board.is-anim .v-meta { animation: v-fade 0.74s ease-out both; flex-wrap: wrap; row-gap: 4px; }
+.paper-board.is-anim .v-h { animation: v-rise 0.95s cubic-bezier(.2,.8,.2,1) 0.11s both; }
+.paper-board.is-anim .v-hl { animation: v-hl 1.26s cubic-bezier(.6,0,.2,1) 0.80s both; }
+.paper-board.is-anim .v-col-head::before { animation: v-line 1.16s cubic-bezier(.6,0,.2,1) var(--v-hd, 0.32s) both; }
+.paper-board.is-anim .v-tab[aria-selected="true"]::after { animation: v-line 1.16s cubic-bezier(.6,0,.2,1) 0.32s both; }
+.paper-board.is-anim .v-col-t, .paper-board.is-anim .v-col-n { animation: v-fade 0.84s ease-out var(--v-hd, 0.32s) both; }
+.paper-board.is-anim .v-row { animation: v-row-in 1.01s cubic-bezier(.2,.8,.2,1) var(--v-d, 0ms) both; }
+.paper-board.is-anim .v-row .v-mark { animation: v-pop 0.88s cubic-bezier(.2,.8,.2,1) var(--v-d, 0ms) both; }
 .v-col.is-swap .v-row { animation: v-row-swap .4s cubic-bezier(.2,.8,.2,1) calc(var(--v-i, 0) * 70ms) both; }
 .v-col.is-swap .v-row .v-mark { animation: v-pop .4s cubic-bezier(.2,.8,.2,1) calc(var(--v-i, 0) * 70ms) both; }
 
@@ -321,8 +321,8 @@ html, body {
   /* ---- Body ---- */
   var uid = "v17" + Math.random().toString(36).slice(2, 7);
   var sides = [
-    { key: "pros", title: str(data.prosTitle, "メリット"), tone: tone(data.prosTone, "primary"), items: list(data.pros), mark: "＋", base: 260, hd: ".15s" },
-    { key: "cons", title: str(data.consTitle, "リスク"), tone: tone(data.consTone, "secondary"), items: list(data.cons), mark: "▲", base: 420, hd: ".28s" }
+    { key: "pros", title: str(data.prosTitle, "メリット"), tone: tone(data.prosTone, "primary"), items: list(data.pros), mark: "＋", base: 520, hd: ".32s" },
+    { key: "cons", title: str(data.consTitle, "リスク"), tone: tone(data.consTone, "secondary"), items: list(data.cons), mark: "▲", base: 860, hd: ".58s" }
   ];
   if (Math.max(sides[0].items.length, sides[1].items.length) >= 4) board.classList.add("is-dense");
 
@@ -361,7 +361,7 @@ html, body {
     var ul = el("ul", "v-list");
     sd.items.forEach(function (txt, i) {
       var li = el("li", "v-row");
-      li.style.setProperty("--v-d", (sd.base + i * 110) + "ms");
+      li.style.setProperty("--v-d", (sd.base + i * 230) + "ms");
       li.style.setProperty("--v-i", String(i));
       var mk = el("span", "v-mark", sd.mark);
       mk.setAttribute("aria-hidden", "true");
@@ -430,7 +430,7 @@ html, body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     clearTimeout(animTimer);
-    animTimer = setTimeout(function () { board.classList.remove("is-anim"); }, 1450);
+    animTimer = setTimeout(function () { board.classList.remove("is-anim"); }, 3600);
   }
   btn.addEventListener("click", play);
 

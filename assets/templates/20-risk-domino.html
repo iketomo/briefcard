@@ -253,12 +253,12 @@ html, body {
 @keyframes v-mark { from { background-size: 0% 38%; } to { background-size: 100% 38%; } }
 @keyframes v-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-.is-anim .v-headline { animation: v-fade 0.32s cubic-bezier(.2,.7,.2,1) both; }
-.is-anim .v-hl { animation: v-mark 0.5s cubic-bezier(.3,.7,.2,1) 0.62s both; }
-.is-anim .v-dom { animation: v-push 0.44s cubic-bezier(.25,.8,.25,1) var(--v-d, 0s) both; }
-.is-anim .v-dom:first-child { animation: v-tip 0.5s cubic-bezier(.4,.1,.3,1) var(--v-d, 0s) both; }
-.is-anim .v-bar { animation: v-fill 0.42s cubic-bezier(.3,.7,.2,1) calc(var(--v-d, 0s) + 0.16s) both; }
-.is-anim .v-impact { animation: v-lamp 0.38s cubic-bezier(.3,.7,.3,1) var(--v-ld, 1s) both; }
+.is-anim .v-headline { animation: v-fade 0.67s cubic-bezier(.2,.7,.2,1) both; }
+.is-anim .v-hl { animation: v-mark 1.05s cubic-bezier(.3,.7,.2,1) 1.30s both; }
+.is-anim .v-dom { animation: v-push 0.92s cubic-bezier(.25,.8,.25,1) var(--v-d, 0.28s) both; }
+.is-anim .v-dom:first-child { animation: v-tip 1.05s cubic-bezier(.4,.1,.3,1) var(--v-d, 0.28s) both; }
+.is-anim .v-bar { animation: v-fill 0.88s cubic-bezier(.3,.7,.2,1) calc(var(--v-d, 0.28s) + 0.34s) both; }
+.is-anim .v-impact { animation: v-lamp 0.80s cubic-bezier(.3,.7,.3,1) var(--v-ld, 2.10s) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .is-anim .v-headline, .is-anim .v-hl, .is-anim .v-dom, .is-anim .v-bar, .is-anim .v-impact { animation: none !important; }
@@ -396,8 +396,9 @@ html, body {
   var list = el("ol", "v-chain");
   list.style.setProperty("--v-n", String(n));
   list.setAttribute("aria-label", "リスク波及の連鎖");
-  var STEP = 0.2;
-  var lastDelay = (n - 1) * STEP;
+  var STEP = 0.42;
+  var BASE = 0.28;
+  var lastDelay = BASE + (n - 1) * STEP;
 
   chain.forEach(function (item, i) {
     var li = el("li", "v-dom");
@@ -406,7 +407,7 @@ html, body {
     li.style.setProperty("--v-bw", (4 + 2 * ratio).toFixed(2) + "px");
     li.style.setProperty("--v-edge", "color-mix(in srgb, var(--v-tone) " + Math.round(100 - 32 * ratio) + "%, var(--v-ink))");
     li.style.setProperty("--v-sev", ((i + 1) / n).toFixed(3));
-    li.style.setProperty("--v-d", (i * STEP).toFixed(2) + "s");
+    li.style.setProperty("--v-d", (BASE + i * STEP).toFixed(2) + "s");
 
     li.appendChild(el("span", "v-step", str(item.step) || ("STEP " + (i + 1))));
     var num = el("span", "v-num", (i + 1 < 10 ? "0" : "") + (i + 1));
@@ -421,7 +422,7 @@ html, body {
 
     if (str(item.impact)) {
       var b = el("span", "v-impact", item.impact);
-      var ld = i === n - 1 ? lastDelay + 0.4 : i * STEP + 0.36;
+      var ld = i === n - 1 ? lastDelay + 0.84 : BASE + i * STEP + 0.76;
       b.style.setProperty("--v-ld", ld.toFixed(2) + "s");
       li.appendChild(b);
     }
@@ -445,7 +446,7 @@ html, body {
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 1450);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 3500);
   }
   btn.addEventListener("click", play);
   if (!motionOn) { btn.disabled = true; btn.style.opacity = "0.5"; btn.style.cursor = "default"; return; }

@@ -315,21 +315,21 @@ html, body {
 @keyframes vMark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 
 .paper-board.is-anim .v-seg {
-  animation: vSeg .62s cubic-bezier(.22, 1, .36, 1) both;
+  animation: vSeg 1.30s cubic-bezier(.22, 1, .36, 1) both;
   animation-delay: var(--v-d, 0s);
 }
 .paper-board.is-anim .v-seg-txt {
-  animation: vFade .3s ease-out both;
-  animation-delay: calc(var(--v-d, 0s) + .4s);
+  animation: vFade 0.63s ease-out both;
+  animation-delay: calc(var(--v-d, 0s) + 0.84s);
 }
 .paper-board.is-anim .v-item {
-  animation: vRise .42s cubic-bezier(.22, 1, .36, 1) both;
+  animation: vRise 0.88s cubic-bezier(.22, 1, .36, 1) both;
   animation-delay: var(--v-d, 0s);
 }
-.paper-board.is-anim .v-hl { animation: vMark .6s .18s cubic-bezier(.65, 0, .35, 1) both; }
+.paper-board.is-anim .v-hl { animation: vMark 1.26s 0.38s cubic-bezier(.65, 0, .35, 1) both; }
 .paper-board.is-anim .v-total,
 .paper-board.is-anim .v-cap,
-.paper-board.is-anim .v-scale { animation: vFade .4s .12s ease-out both; }
+.paper-board.is-anim .v-scale { animation: vFade 0.84s 0.25s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *, .paper-board.is-anim *::before, .paper-board.is-anim *::after {
@@ -506,7 +506,7 @@ html, body {
     var seg = el("div", "v-seg");
     applyTone(seg, toneOf(s.tone));
     seg.style.flexGrow = String(s._n);
-    seg.style.setProperty("--v-d", (si * 0.12).toFixed(2) + "s");
+    seg.style.setProperty("--v-d", (0.28 + si * 0.25).toFixed(2) + "s");
     if (s._n >= 8) {
       var stxt = el("span", "v-seg-txt", disp);
       stxt.setAttribute("data-full", disp);
@@ -561,7 +561,7 @@ html, body {
     var disp = s.display != null && String(s.display) !== "" ? String(s.display) : Math.round(s._n) + "%";
     var item = el("div", "v-item");
     applyTone(item, toneOf(s.tone));
-    item.style.setProperty("--v-d", (0.42 + i * 0.1).toFixed(2) + "s");
+    item.style.setProperty("--v-d", (1.10 + i * 0.21).toFixed(2) + "s");
     var main = el("div", "v-main");
     main.appendChild(el("span", "v-dot"));
     main.appendChild(el("span", "v-label", s.label || ""));
@@ -589,7 +589,7 @@ html, body {
     timer = setTimeout(function () {
       board.classList.remove("is-anim");
       timer = null;
-    }, 1400);
+    }, 3300);
   }
 
   btn.addEventListener("click", function () {

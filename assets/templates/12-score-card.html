@@ -237,12 +237,12 @@ body {
 @keyframes v-mark { from { background-size: 0% 42%; } to { background-size: 100% 42%; } }
 @keyframes v-slide { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
 
-.paper-board.is-anim .sc-hl { animation: v-mark .55s cubic-bezier(.3,.7,.2,1) .1s both; }
-.paper-board.is-anim .sc-grade { animation: v-fade .3s ease-out both; }
-.paper-board.is-anim .sc-grade-value { animation: v-pop .5s cubic-bezier(.3,1.4,.5,1) .15s both; }
-.paper-board.is-anim .sc-label { animation: v-slide .35s ease-out both; animation-delay: calc(.2s + var(--v-i, 0) * 50ms); }
-.paper-board.is-anim .sc-fill { animation: v-grow .85s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.3s + var(--v-i, 0) * 40ms); }
-.paper-board.is-anim .sc-score { animation: v-fade .25s ease-out both; animation-delay: calc(.3s + var(--v-i, 0) * 40ms); }
+.paper-board.is-anim .sc-hl { animation: v-mark 1.16s cubic-bezier(.3,.7,.2,1) 0.21s both; }
+.paper-board.is-anim .sc-grade { animation: v-fade 0.63s ease-out both; }
+.paper-board.is-anim .sc-grade-value { animation: v-pop 1.05s cubic-bezier(.3,1.4,.5,1) 0.32s both; }
+.paper-board.is-anim .sc-label { animation: v-slide 0.74s ease-out both; animation-delay: calc(.40s + var(--v-i, 0) * 100ms); }
+.paper-board.is-anim .sc-fill { animation: v-grow 1.72s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.56s + var(--v-i, 0) * 100ms); }
+.paper-board.is-anim .sc-score { animation: v-fade 0.53s ease-out both; animation-delay: calc(.56s + var(--v-i, 0) * 100ms); }
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim * { animation: none !important; }
@@ -438,7 +438,7 @@ body {
     var mm = /^([^0-9\-]*)(-?\d+(?:\.\d+)?)([\s\S]*)$/.exec(display);
     if (mm) {
       var dec = (mm[2].split(".")[1] || "").length;
-      counters.push({ node: live, pre: mm[1], val: parseFloat(mm[2]), post: mm[3], dec: dec, final: display, delay: 300 + i * 40 });
+      counters.push({ node: live, pre: mm[1], val: parseFloat(mm[2]), post: mm[3], dec: dec, final: display, delay: 560 + i * 100 });
     }
     list.appendChild(row);
   });
@@ -465,7 +465,7 @@ body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     var start = performance.now();
-    var DUR = 850;
+    var DUR = 1720;
     counters.forEach(function (c) { c.node.textContent = c.pre + (0).toFixed(c.dec) + c.post; });
     function tick(now) {
       var done = true;
@@ -479,7 +479,7 @@ body {
       raf = done ? 0 : requestAnimationFrame(tick);
     }
     raf = requestAnimationFrame(tick);
-    endTimer = setTimeout(finish, 1400);
+    endTimer = setTimeout(finish, 3500);
   }
 
   btn.addEventListener("click", play);

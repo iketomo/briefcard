@@ -317,19 +317,19 @@ html, body {
 @keyframes vMark { from { background-size: 0% 42%; } to { background-size: 100% 42%; } }
 @keyframes vSwap { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
 
-.is-anim .v-meta { animation: vFade .32s ease-out both; flex-wrap: wrap; row-gap: 4px; }
-.is-anim .v-headline { animation: vRise .42s cubic-bezier(.2,.75,.2,1) .04s both; }
-.is-anim .v-hl { animation: vMark .5s cubic-bezier(.6,0,.2,1) .3s both; }
-.is-anim .v-tab { animation: vRise .34s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(.12s + var(--v-i, 0) * .05s); }
-.is-anim .v-q { animation: vRise .42s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(.18s + var(--v-i, 0) * .14s); }
-.is-anim .v-q::before { animation: vBar .4s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(.26s + var(--v-i, 0) * .14s); }
-.is-anim .v-code { animation: vPop .36s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(.24s + var(--v-i, 0) * .14s); }
-.is-anim .v-item { animation: vSlide .36s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(.36s + var(--v-i, 0) * .14s + var(--v-j, 0) * .08s); }
+.is-anim .v-meta { animation: vFade 0.67s ease-out both; flex-wrap: wrap; row-gap: 4px; }
+.is-anim .v-headline { animation: vRise 0.88s cubic-bezier(.2,.75,.2,1) 0.08s both; }
+.is-anim .v-hl { animation: vMark 1.05s cubic-bezier(.6,0,.2,1) 0.63s both; }
+.is-anim .v-tab { animation: vRise 0.71s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(0.25s + var(--v-i, 0) * 0.11s); }
+.is-anim .v-q { animation: vRise 0.88s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(0.38s + var(--v-i, 0) * 0.29s); }
+.is-anim .v-q::before { animation: vBar 0.84s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(0.55s + var(--v-i, 0) * 0.29s); }
+.is-anim .v-code { animation: vPop 0.76s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(0.50s + var(--v-i, 0) * 0.29s); }
+.is-anim .v-item { animation: vSlide 0.76s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(0.76s + var(--v-i, 0) * 0.29s + var(--v-j, 0) * 0.17s); }
 @media (max-width: 519px) {
-  .is-anim .v-q { animation-delay: .24s; }
-  .is-anim .v-q::before { animation-delay: .32s; }
-  .is-anim .v-code { animation-delay: .3s; }
-  .is-anim .v-item { animation-delay: calc(.44s + var(--v-j, 0) * .1s); }
+  .is-anim .v-q { animation-delay: 0.50s; }
+  .is-anim .v-q::before { animation-delay: 0.67s; }
+  .is-anim .v-code { animation-delay: 0.63s; }
+  .is-anim .v-item { animation-delay: calc(0.92s + var(--v-j, 0) * 0.21s); }
 }
 .v-q.is-swap { animation: vSwap .3s cubic-bezier(.2,.75,.2,1); }
 .v-q.is-swap .v-item { animation: vSlide .32s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(.06s + var(--v-j, 0) * .06s); }
@@ -669,7 +669,7 @@ html, body {
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 1450);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 3410);
   }
   function autoplay() {
     if (played) return;

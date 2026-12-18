@@ -340,26 +340,26 @@ body {
 
 /* ===== Motion (only while .is-anim) ===== */
 .paper-board.is-anim .vc-hl {
-  animation: v-hl 0.62s cubic-bezier(0.6, 0, 0.2, 1) 0.12s both;
+  animation: v-hl 1.30s cubic-bezier(0.6, 0, 0.2, 1) 0.25s both;
 }
 .paper-board.is-anim .vc-card {
-  animation: v-lit-y 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) var(--v-d, 0s) both;
+  animation: v-lit-y 0.97s cubic-bezier(0.2, 0.7, 0.2, 1) var(--v-d, 0s) both;
 }
 .paper-board.is-anim .vc-card::after {
-  animation: v-spark 0.52s cubic-bezier(0.4, 0, 0.2, 1) var(--v-d, 0s) both;
+  animation: v-spark 1.09s cubic-bezier(0.4, 0, 0.2, 1) var(--v-d, 0s) both;
 }
 .paper-board.is-anim .vc-num,
 .paper-board.is-anim .vc-rail-dot {
-  animation: v-pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) var(--v-d, 0s) both;
+  animation: v-pop 0.88s cubic-bezier(0.3, 1.4, 0.5, 1) var(--v-d, 0s) both;
 }
 .paper-board.is-anim .vc-rail-seg {
-  animation: v-seg 0.3s cubic-bezier(0.5, 0, 0.3, 1) var(--v-d2, 0s) both;
+  animation: v-seg 0.63s cubic-bezier(0.5, 0, 0.3, 1) var(--v-d2, 0s) both;
 }
 .paper-board.is-anim .vc-bar {
-  animation: v-bar 0.5s cubic-bezier(0.6, 0, 0.2, 1) var(--v-d, 0s) both;
+  animation: v-bar 1.05s cubic-bezier(0.6, 0, 0.2, 1) var(--v-d, 0s) both;
 }
 .paper-board.is-anim .vc-arrow {
-  animation: v-arr 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) var(--v-d2, 0s) both;
+  animation: v-arr 0.67s cubic-bezier(0.2, 0.7, 0.2, 1) var(--v-d2, 0s) both;
 }
 @media (max-width: 539.98px) {
   .paper-board.is-anim .vc-card {
@@ -578,16 +578,16 @@ body {
   var flow = mk("ol", "vc-flow");
   flow.style.setProperty("--v-cols", "repeat(" + Math.max(1, n) + ", minmax(0, 1fr))");
 
-  var stride = n > 1 ? Math.min(0.3, 0.78 / (n - 1)) : 0;
-  var base = 0.1;
-  var stepDur = 0.52;
+  var stride = n > 1 ? Math.min(0.62, 1.64 / (n - 1)) : 0;
+  var base = 0.30;
+  var stepDur = 1.08;
 
   steps.forEach(function (s, i) {
     var li = mk("li", "vc-step" + (s.highlight === true ? " is-hl" : ""));
     applyTone(li, s.tone);
     var d = base + i * stride;
     li.style.setProperty("--v-d", d.toFixed(3) + "s");
-    li.style.setProperty("--v-d2", (d + 0.22).toFixed(3) + "s");
+    li.style.setProperty("--v-d2", (d + 0.46).toFixed(3) + "s");
 
     var rail = mk("span", "vc-rail");
     rail.setAttribute("aria-hidden", "true");
@@ -629,8 +629,8 @@ body {
   var canMotion = data.motion !== false && !reduced;
   if (!canMotion) replay.disabled = true;
 
-  var totalMs = Math.ceil((base + Math.max(0, n - 1) * stride + Math.max(stepDur, 0.22 + 0.32)) * 1000) + 120;
-  totalMs = Math.max(totalMs, 900);
+  var totalMs = Math.ceil((base + Math.max(0, n - 1) * stride + Math.max(stepDur, 0.46 + 0.68)) * 1000) + 320;
+  totalMs = Math.max(totalMs, 2400);
   var timer = null;
 
   function play() {

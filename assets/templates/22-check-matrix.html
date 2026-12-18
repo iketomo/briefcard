@@ -224,11 +224,11 @@ html, body {
   from { background-size: 0% 100%; }
   to { background-size: 100% 100%; }
 }
-.paper-board.is-anim .v-hl { animation: v-mark .5s cubic-bezier(.6, 0, .2, 1) .05s both; }
-.paper-board.is-anim .v-head { animation: v-fade .32s ease-out var(--v-d, 0s) both; }
-.paper-board.is-anim .v-head::after { animation: v-bar .42s cubic-bezier(.6, 0, .2, 1) var(--v-d, 0s) both; }
-.paper-board.is-anim .v-label { animation: v-slide .34s cubic-bezier(.2, .7, .2, 1) var(--v-d, 0s) both; }
-.paper-board.is-anim .v-badge { animation: v-pop .36s cubic-bezier(.3, 1.4, .5, 1) var(--v-d, 0s) both; }
+.paper-board.is-anim .v-hl { animation: v-mark 1.05s cubic-bezier(.6, 0, .2, 1) 0.11s both; }
+.paper-board.is-anim .v-head { animation: v-fade 0.67s ease-out var(--v-d, 0s) both; }
+.paper-board.is-anim .v-head::after { animation: v-bar 0.88s cubic-bezier(.6, 0, .2, 1) var(--v-d, 0s) both; }
+.paper-board.is-anim .v-label { animation: v-slide 0.71s cubic-bezier(.2, .7, .2, 1) var(--v-d, 0s) both; }
+.paper-board.is-anim .v-badge { animation: v-pop 0.76s cubic-bezier(.3, 1.4, .5, 1) var(--v-d, 0s) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim .v-hl,
@@ -399,14 +399,14 @@ html, body {
   grid.style.gridTemplateColumns = "minmax(98px, 1.35fr) repeat(" + N + ", minmax(0, 1fr))";
 
   var axis = el("div", "v-cell v-head v-head--axis", "評価軸");
-  axis.style.setProperty("--v-d", "0s");
+  axis.style.setProperty("--v-d", "0.10s");
   grid.appendChild(axis);
 
   cols.forEach(function (c, j) {
     var hc = el("div", "v-cell v-head", (c && c.name) || "");
     applyTone(hc, c && c.tone);
     if (c && c.highlight) hc.classList.add("v-col-hi");
-    hc.style.setProperty("--v-d", (0.06 + j * 0.06).toFixed(2) + "s");
+    hc.style.setProperty("--v-d", (0.16 + j * 0.13).toFixed(2) + "s");
     grid.appendChild(hc);
   });
 
@@ -420,11 +420,11 @@ html, body {
     return ["v-b-text", s, s];
   }
 
-  var BASE = 0.24, ROW = 0.17, COL = 0.06;
+  var BASE = 0.52, ROW = 0.36, COL = 0.13;
   rows.forEach(function (r, i) {
     var isLast = i === rows.length - 1;
     var lab = el("div", "v-cell v-label" + (isLast ? " is-last" : ""), (r && r.label) || "");
-    lab.style.setProperty("--v-d", (BASE + i * ROW - 0.06).toFixed(2) + "s");
+    lab.style.setProperty("--v-d", (BASE + i * ROW - 0.12).toFixed(2) + "s");
     grid.appendChild(lab);
     var vals = (r && Array.isArray(r.values)) ? r.values : [];
     for (var j = 0; j < N; j++) {
@@ -456,7 +456,7 @@ html, body {
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 1450);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 3500);
   }
 
   btn.addEventListener("click", function () {

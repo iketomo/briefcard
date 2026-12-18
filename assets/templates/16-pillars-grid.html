@@ -168,13 +168,13 @@ html, body {
 @keyframes pg-hlpop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 @keyframes pg-mark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 
-.is-anim .pg-head { animation: pg-in 0.36s ease-out both; }
-.is-anim .pg-hl { animation: pg-mark 0.5s cubic-bezier(.2,.8,.2,1) 0.45s both; }
-.is-anim .pl-bg { animation: pg-rise-x 0.42s cubic-bezier(.2,.8,.2,1) calc(0.12s + var(--v-i) * 0.13s) both; }
-.is-anim .pl-bar { animation: pg-rise-y 0.36s cubic-bezier(.2,.8,.2,1) calc(0.2s + var(--v-i) * 0.13s) both; }
-.is-anim .pl-head, .is-anim .pl-note { animation: pg-in 0.34s ease-out calc(0.26s + var(--v-i) * 0.13s) both; }
-.is-anim .pl-metric { animation: pg-pop 0.46s cubic-bezier(.3,1.35,.5,1) calc(0.4s + var(--v-i) * 0.13s) both; }
-.is-anim .pl.is-hl { animation: pg-hlpop 0.4s ease-in-out 0.85s both; }
+.is-anim .pg-head { animation: pg-in 0.76s ease-out both; }
+.is-anim .pg-hl { animation: pg-mark 1.05s cubic-bezier(.2,.8,.2,1) 0.95s both; }
+.is-anim .pl-bg { animation: pg-rise-x 0.88s cubic-bezier(.2,.8,.2,1) calc(0.25s + var(--v-i) * 0.27s) both; }
+.is-anim .pl-bar { animation: pg-rise-y 0.76s cubic-bezier(.2,.8,.2,1) calc(0.42s + var(--v-i) * 0.27s) both; }
+.is-anim .pl-head, .is-anim .pl-note { animation: pg-in 0.71s ease-out calc(0.55s + var(--v-i) * 0.27s) both; }
+.is-anim .pl-metric { animation: pg-pop 0.97s cubic-bezier(.3,1.35,.5,1) calc(0.84s + var(--v-i) * 0.27s) both; }
+.is-anim .pl.is-hl { animation: pg-hlpop 0.84s ease-in-out 1.79s both; }
 @media (min-width: 480px) {
   .is-anim .pg-grid:not([data-count="4"]) .pl-bg { animation-name: pg-rise-y; }
   .is-anim .pg-grid:not([data-count="4"]) .pl-bar { animation-name: pg-rise-x; }
@@ -349,7 +349,7 @@ html, body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     clearTimeout(timer);
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 1450);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 3410);
   }
   function autoplay() {
     if (played || !allow) return;

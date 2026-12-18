@@ -89,7 +89,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   width: 14px;
   border-radius: 3px 3px 1px 1px;
   transform-origin: center bottom;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--v-ci, 0) * 80ms);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) calc(350ms + var(--v-ci, 0) * var(--v-step, 260ms));
 }
 @media (min-width: 480px) { .v-mbar { width: 18px; } }
 .v-mbar-a { background: var(--v-tag-bg); border: 1px solid var(--v-line); }
@@ -181,7 +181,12 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   .v-delta-mob { display: none; }
 }
 
+.paper-board.v-pre * { transition: none !important; }
 .paper-board.v-pre .v-mbar { transform: scaleY(0); }
+.v-row.v-anim-row {
+  transition: opacity 0.52s ease calc(950ms + var(--v-ri, 0) * var(--v-rstep, 180ms)), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) calc(950ms + var(--v-ri, 0) * var(--v-rstep, 180ms));
+}
+.paper-board.v-pre .v-row.v-anim-row { opacity: 0; transform: translateY(5px); }
 @media (prefers-reduced-motion: reduce) {
   .paper-board *, .paper-board *::before, .paper-board *::after { transition: none !important; animation: none !important; }
 }
@@ -314,6 +319,9 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var rows = (Array.isArray(data.rows) ? data.rows : []).slice(0, 6);
   var N = Math.max(1, periods.length);
   board.style.setProperty("--v-n", String(N));
+  var cStep = N > 1 ? Math.max(180, Math.min(280, Math.round(1050 / (N - 1)))) : 0;
+  board.style.setProperty("--v-step", cStep + "ms");
+  board.style.setProperty("--v-rstep", Math.max(100, Math.min(220, Math.round(1100 / Math.max(1, rows.length - 1)))) + "ms");
 
   // Mini visual bars comparing top & bottom-line rows
   var mini = document.getElementById("v-mini");
@@ -363,9 +371,10 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   hRow.appendChild(el("div", "v-cell v-cell-delta-desk", "前期比"));
   sheet.appendChild(hRow);
 
-  rows.forEach(function (r) {
+  rows.forEach(function (r, ri) {
     r = r || {};
-    var row = el("div", "v-row" + (r.emphasis ? " is-emph" : ""));
+    var row = el("div", "v-row v-anim-row" + (r.emphasis ? " is-emph" : ""));
+    row.style.setProperty("--v-ri", String(ri));
     row.setAttribute("role", "row");
     var lcell = el("div", "v-cell v-cell-lab");
     lcell.appendChild(makeAdaptiveText(r.label || "", 5, 10));
@@ -390,14 +399,28 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var motionOn = data.motion !== false && !reduce;
   if (!motionOn) replayBtn.classList.add("is-off");
 
+  var played = false;
   function play() {
     if (!motionOn) return;
+    played = true;
     board.classList.add("v-pre");
     void board.offsetWidth;
     requestAnimationFrame(function () { requestAnimationFrame(function () { board.classList.remove("v-pre"); }); });
   }
-  replayBtn.addEventListener("click", play);
-  if (motionOn) play();
+  replayBtn.addEventListener("click", function () { played = true; play(); });
+  if (motionOn) {
+    var once = function () { if (!played) { played = true; play(); } };
+    if ("IntersectionObserver" in window) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { once(); io.disconnect(); } });
+        }, { threshold: 0.2 });
+        io.observe(board);
+      } catch (e) { setTimeout(once, 120); }
+    } else {
+      setTimeout(once, 120);
+    }
+  }
 })();
 </script>
 </body>

@@ -94,12 +94,12 @@ html, body { margin: 0; padding: 0; background: var(--background, #ffffff); colo
 @keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes v-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes v-pulse { 0% { box-shadow: 0 0 0 0 rgba(200, 30, 30, 0.0); } 35% { box-shadow: 0 0 0 4px rgba(200, 30, 30, 0.55); } 100% { box-shadow: 0 0 0 0 rgba(200, 30, 30, 0); } }
-.v-anim .v-bar { animation: v-grow .55s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--v-i, 0) * 110ms); }
-.v-anim .v-col.is-cliff .v-bar { animation-name: v-grow, v-pulse; animation-duration: .55s, .9s; animation-timing-function: cubic-bezier(.2, .7, .2, 1), ease-out; animation-fill-mode: both, none; animation-iteration-count: 1, 1; animation-delay: calc(var(--v-i, 0) * 110ms), calc(var(--v-n) * 110ms + 1250ms); }
-.v-anim .v-val, .v-anim .v-cliffin { animation: v-fade .3s ease-out both; animation-delay: calc(var(--v-i, 0) * 110ms + 380ms); }
-.v-anim .v-line { animation: v-draw .6s ease-out both; animation-delay: calc(var(--v-n) * 110ms + 450ms); }
-.v-anim .v-line.v-fac { animation-delay: calc(var(--v-n) * 110ms + 700ms); }
-.v-anim .v-lnlab { animation: v-fade .3s ease-out both; animation-delay: calc(var(--v-n) * 110ms + 950ms); }
+.v-anim .v-bar { animation: v-grow 0.95s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--v-i, 0) * 180ms + 300ms); }
+.v-anim .v-col.is-cliff .v-bar { animation-name: v-grow, v-pulse; animation-duration: 0.95s, 0.95s; animation-timing-function: cubic-bezier(.2, .7, .2, 1), ease-out; animation-fill-mode: both, none; animation-iteration-count: 1, 1; animation-delay: calc(var(--v-i, 0) * 180ms + 300ms), calc(var(--v-n) * 180ms + 1500ms); }
+.v-anim .v-val, .v-anim .v-cliffin { animation: v-fade 0.50s ease-out both; animation-delay: calc(var(--v-i, 0) * 180ms + 780ms); }
+.v-anim .v-line { animation: v-draw 0.90s ease-out both; animation-delay: calc(var(--v-n) * 180ms + 780ms); }
+.v-anim .v-line.v-fac { animation-delay: calc(var(--v-n) * 180ms + 1080ms); }
+.v-anim .v-lnlab { animation: v-fade 0.50s ease-out both; animation-delay: calc(var(--v-n) * 180ms + 1380ms); }
 @media (prefers-reduced-motion: reduce) {
   .v-anim .v-bar, .v-anim .v-val, .v-anim .v-cliffin, .v-anim .v-line, .v-anim .v-lnlab, .v-anim .v-col.is-cliff .v-bar { animation: none !important; }
 }
