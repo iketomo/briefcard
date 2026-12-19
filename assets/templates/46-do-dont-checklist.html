@@ -60,7 +60,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   flex-direction: column;
   gap: 7px;
   min-width: 0;
-  transition: opacity 1160ms ease calc(360ms + var(--v-i, 0) * var(--v-step, 720ms)), transform 1160ms cubic-bezier(0.22, 1, 0.36, 1) calc(360ms + var(--v-i, 0) * var(--v-step, 720ms));
+  transition: opacity 560ms ease calc(80ms + var(--v-i, 0) * var(--v-step, 2967ms)), transform 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--v-i, 0) * var(--v-step, 2967ms));
 }
 .v-rule.is-crit { border-color: color-mix(in srgb, var(--v-secondary) 45%, var(--v-line)); }
 .v-rhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-width: 0; }
@@ -195,7 +195,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 
   var rulesEl = document.getElementById("v-rules");
   var rulesList = (Array.isArray(data.rules) ? data.rules : []).slice(0, 5);
-  var stepMs = rulesList.length > 1 ? Math.max(480, Math.min(1800, Math.round(3700 / (rulesList.length - 1)))) : 0;
+  var stepMs = rulesList.length > 1 ? Math.max(1800, Math.min(4300, Math.round(8900 / (rulesList.length - 1)))) : 0;
   board.style.setProperty("--v-step", stepMs + "ms");
   rulesList.forEach(function (r, idx) {
     r = r || {};

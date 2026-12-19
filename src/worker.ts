@@ -174,7 +174,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   const manifestRaw = JSON.parse(
     fs.readFileSync(path.join(pluginRoot, 'orca-plugin.json'), 'utf8'),
   ) as { version?: string }
-  const pluginVersion = manifestRaw.version || '0.2.2'
+  const pluginVersion = manifestRaw.version || '0.2.3'
 
   const palettesMap = JSON.parse(
     fs.readFileSync(path.join(pluginRoot, 'assets', 'palettes.json'), 'utf8'),

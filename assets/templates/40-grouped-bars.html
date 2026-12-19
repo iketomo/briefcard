@@ -99,7 +99,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   border-radius: 999px;
   width: var(--v-w, 0%);
   transform-origin: left center;
-  transition: transform 2.20s cubic-bezier(0.22, 1, 0.36, 1) calc(380ms + var(--v-i, 0) * var(--v-step, 320ms));
+  transition: transform 780ms cubic-bezier(0.22, 1, 0.36, 1) calc(100ms + var(--v-gi, 0) * var(--v-step, 2800ms) + var(--v-si, 0) * 240ms);
 }
 .v-val {
   font-size: 13px;
@@ -108,7 +108,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  transition: opacity 0.90s ease calc(380ms + var(--v-i, 0) * var(--v-step, 320ms) + 1300ms);
+  transition: opacity 420ms ease calc(100ms + var(--v-gi, 0) * var(--v-step, 2800ms) + var(--v-si, 0) * 240ms + 580ms);
 }
 .v-brow.is-win .v-val { font-weight: 900; color: var(--v-ink); }
 .v-gnote { font-size: 12px; color: var(--v-sub); line-height: 1.35; overflow-wrap: anywhere; line-break: strict; padding-top: 1px; }
@@ -279,7 +279,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 
   var groupsEl = document.getElementById("v-groups");
   var rowCounter = 0;
-  groups.forEach(function (g) {
+  groups.forEach(function (g, gi) {
     g = g || {};
     var card = el("div", "v-group");
     var ghead = el("div", "v-ghead");
@@ -304,6 +304,8 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
       var isWin = v === best && best > 0 && vals.filter(function (x) { return x === best; }).length === 1;
       var brow = el("div", "v-brow" + (isWin ? " is-win" : ""));
       brow.style.setProperty("--v-i", String(rowCounter++));
+      brow.style.setProperty("--v-gi", String(gi));
+      brow.style.setProperty("--v-si", String(si));
 
       var sname = el("span", "v-sname");
       sname.appendChild(makeAdaptiveText(s.label, 6, 10));
@@ -323,7 +325,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
     if (g.note) card.appendChild(el("div", "v-gnote", g.note));
     groupsEl.appendChild(card);
   });
-  var bStep = rowCounter > 1 ? Math.max(180, Math.min(460, Math.round(2600 / (rowCounter - 1)))) : 0;
+  var bStep = groups.length > 1 ? Math.max(1800, Math.min(3200, Math.round(8400 / (groups.length - 1)))) : 0;
   board.style.setProperty("--v-step", bStep + "ms");
 
   var replayBtn = document.getElementById("v-replay");

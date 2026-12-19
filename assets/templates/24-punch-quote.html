@@ -252,26 +252,27 @@ body {
 
 .paper-board.is-anim .v-headline { border-bottom-color: transparent; }
 .paper-board.is-anim .v-headline::after {
-  animation: v-ink-line 1760ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;
+  animation: v-ink-line 550ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;
 }
 .paper-board.is-anim .v-hl {
-  animation: v-hl-sweep 2020ms cubic-bezier(0.25, 0.8, 0.25, 1) 920ms both;
+  animation: v-hl-sweep 700ms cubic-bezier(0.25, 0.8, 0.25, 1) 220ms both;
 }
 .paper-board.is-anim .v-quote { border-left-color: var(--v-track); }
 .paper-board.is-anim .v-quote::before {
-  animation: v-bar-grow 1840ms cubic-bezier(0.22, 1, 0.36, 1) 1340ms both;
+  animation: v-bar-grow 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 .paper-board.is-anim .v-qmark {
-  animation: v-fade 2100ms ease-out 1760ms both;
+  animation: v-fade 500ms ease-out 220ms both;
 }
 .paper-board.is-anim .v-quote-text {
-  animation: v-rise 2180ms cubic-bezier(0.22, 1, 0.36, 1) 1980ms both;
+  animation: v-rise 680ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
 }
 .paper-board.is-anim .v-fact {
-  animation: v-chip 1600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: v-chip 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.paper-board.is-anim .v-fact:nth-child(1) { animation-delay: 3440ms; }
-.paper-board.is-anim .v-fact:nth-child(2) { animation-delay: 4040ms; }
+.paper-board.is-anim .v-fact:nth-child(1) { animation-delay: 4600ms; }
+.paper-board.is-anim .v-fact:nth-child(2) { animation-delay: 8600ms; }
+.paper-board.is-anim .v-fact:nth-child(3) { animation-delay: 11000ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *, .paper-board.is-anim *::before, .paper-board.is-anim *::after { animation: none !important; }
@@ -430,7 +431,7 @@ body {
   var motionOn = data.motion !== false && !reduced;
   var played = false;
   var timer = null;
-  var DURATION = 6580;
+  var DURATION = board.querySelectorAll(".v-fact").length >= 3 ? 12800 : 11200;
 
   function play() {
     if (!motionOn) return;

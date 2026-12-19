@@ -287,8 +287,8 @@ html, body {
 @keyframes vsPt { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 @keyframes vsPop { from { transform: scale(.3); } 70% { transform: scale(1.12); } to { transform: scale(1); } }
 
-.paper-board.is-anim .vs-meta { animation: vsFade 1.26s ease-out both; flex-wrap: wrap; row-gap: 4px; }
-.paper-board.is-anim .vs-headline { animation: vsUp 1.68s var(--v-ease) both; }
+.paper-board.is-anim .vs-meta { animation: vsFade 420ms ease-out both; flex-wrap: wrap; row-gap: 4px; }
+.paper-board.is-anim .vs-headline { animation: vsUp 500ms var(--v-ease) both; }
 .paper-board.is-anim .vs-headline::after {
   content: "";
   position: absolute;
@@ -298,34 +298,34 @@ html, body {
   height: 2px;
   background: var(--v-bg);
   transform-origin: 100% 50%;
-  animation: vsWipe 2.32s cubic-bezier(.65, 0, .35, 1) 0.34s both;
+  animation: vsWipe 600ms cubic-bezier(.65, 0, .35, 1) 80ms both;
 }
 .paper-board.is-anim .vs-hl {
-  animation: vsHl 2.10s var(--v-ease) both;
-  animation-delay: calc(1340ms + var(--v-hi, 0) * 580ms);
+  animation: vsHl 680ms var(--v-ease) both;
+  animation-delay: calc(240ms + var(--v-hi, 0) * 260ms);
 }
-.paper-board.is-anim .vs-tabs { animation: vsUp 1.48s var(--v-ease) 0.84s both; }
+.paper-board.is-anim .vs-tabs { animation: vsUp 450ms var(--v-ease) 120ms both; }
 .paper-board.is-anim .vs-card {
-  animation: vsCard 1.94s var(--v-ease) both;
-  animation-delay: calc(1260ms + var(--v-ci, 0) * 500ms);
+  animation: vsCard 580ms var(--v-ease) both;
+  animation-delay: calc(140ms + var(--v-ci, 0) * var(--v-cstep, 5200ms));
 }
 .paper-board.is-anim .vs-kw {
-  animation: vsUp 1.68s var(--v-ease) both;
-  animation-delay: calc(1680ms + var(--v-ci, 0) * 500ms);
+  animation: vsUp 520ms var(--v-ease) both;
+  animation-delay: calc(400ms + var(--v-ci, 0) * var(--v-cstep, 5200ms));
 }
 .paper-board.is-anim .vs-pt {
-  animation: vsPt 1.42s var(--v-ease) both;
-  animation-delay: calc(2180ms + var(--v-ci, 0) * 500ms + var(--v-pj, 0) * 380ms);
+  animation: vsPt 540ms var(--v-ease) both;
+  animation-delay: calc(1050ms + var(--v-ci, 0) * var(--v-cstep, 5200ms) + var(--v-pj, 0) * var(--v-pstep, 1200ms));
 }
 .paper-board.is-anim .vs-num {
-  animation: vsPop 1.42s var(--v-ease) both;
-  animation-delay: calc(2360ms + var(--v-ci, 0) * 500ms + var(--v-pj, 0) * 380ms);
+  animation: vsPop 480ms var(--v-ease) both;
+  animation-delay: calc(1180ms + var(--v-ci, 0) * var(--v-cstep, 5200ms) + var(--v-pj, 0) * var(--v-pstep, 1200ms));
 }
 @media (max-width: 519.98px) {
-  .paper-board.is-anim .vs-card { animation-name: vsUp; animation-delay: 1180ms; }
-  .paper-board.is-anim .vs-kw { animation-delay: 1520ms; }
-  .paper-board.is-anim .vs-pt { animation-delay: calc(1840ms + var(--v-pj, 0) * 380ms); }
-  .paper-board.is-anim .vs-num { animation-delay: calc(2020ms + var(--v-pj, 0) * 380ms); }
+  .paper-board.is-anim .vs-card { animation-name: vsUp; animation-delay: 140ms; }
+  .paper-board.is-anim .vs-kw { animation-delay: 400ms; }
+  .paper-board.is-anim .vs-pt { animation-delay: calc(1050ms + var(--v-pj, 0) * 1800ms); }
+  .paper-board.is-anim .vs-num { animation-delay: calc(1180ms + var(--v-pj, 0) * 1800ms); }
 }
 .vs-card.is-swap { animation: vsUp .28s var(--v-ease) both; }
 .vs-card.is-swap .vs-pt {
@@ -456,6 +456,11 @@ html, body {
 
   /* ---------- data normalize ---------- */
   var sides = Array.isArray(data.sides) ? data.sides.filter(function (s) { return s && typeof s === "object"; }).slice(0, 3) : [];
+  var maxPts = Math.max(1, Math.max.apply(null, sides.map(function (s) { return Array.isArray(s.points) ? Math.min(4, s.points.length) : 0; }).concat([1])));
+  var pStep = Math.round(Math.min(1300, 3600 / Math.max(1, maxPts)));
+  var cStep = sides.length > 1 ? Math.round(Math.min(5200, Math.max(2400, (9200 - maxPts * pStep) / (sides.length - 1)))) : 0;
+  board.style.setProperty("--v-pstep", pStep + "ms");
+  board.style.setProperty("--v-cstep", cStep + "ms");
   var n = Math.max(1, sides.length);
   board.classList.add("is-n" + n);
   var fallbackTones = ["primary", "secondary", "neutral"];
@@ -557,7 +562,7 @@ html, body {
     animTimer = setTimeout(function () {
       board.classList.remove("is-anim");
       animTimer = null;
-    }, 7040);
+    }, Math.max(11500, 1180 + Math.max(0, sides.length - 1) * cStep + Math.max(0, maxPts - 1) * pStep + 1400));
   }
   function playOnce() { if (!played) play(); }
 

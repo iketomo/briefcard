@@ -172,14 +172,14 @@ html, body {
 @keyframes v-row-swap { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 @keyframes v-pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 
-.paper-board.is-anim .v-meta { animation: v-fade 1.48s ease-out both; flex-wrap: wrap; row-gap: 4px; }
-.paper-board.is-anim .v-h { animation: v-rise 1.90s cubic-bezier(.2,.8,.2,1) 0.22s both; }
-.paper-board.is-anim .v-hl { animation: v-hl 2.52s cubic-bezier(.6,0,.2,1) 1.60s both; }
-.paper-board.is-anim .v-col-head::before { animation: v-line 2.32s cubic-bezier(.6,0,.2,1) var(--v-hd, 0.64s) both; }
-.paper-board.is-anim .v-tab[aria-selected="true"]::after { animation: v-line 2.32s cubic-bezier(.6,0,.2,1) 0.64s both; }
-.paper-board.is-anim .v-col-t, .paper-board.is-anim .v-col-n { animation: v-fade 1.68s ease-out var(--v-hd, 0.64s) both; }
-.paper-board.is-anim .v-row { animation: v-row-in 2.02s cubic-bezier(.2,.8,.2,1) var(--v-d, 0ms) both; }
-.paper-board.is-anim .v-row .v-mark { animation: v-pop 1.76s cubic-bezier(.2,.8,.2,1) var(--v-d, 0ms) both; }
+.paper-board.is-anim .v-meta { animation: v-fade 0.42s ease-out both; flex-wrap: wrap; row-gap: 4px; }
+.paper-board.is-anim .v-h { animation: v-rise 0.50s cubic-bezier(.2,.8,.2,1) 0.06s both; }
+.paper-board.is-anim .v-hl { animation: v-hl 0.72s cubic-bezier(.6,0,.2,1) 0.25s both; }
+.paper-board.is-anim .v-col-head::before { animation: v-line 0.55s cubic-bezier(.6,0,.2,1) var(--v-hd, 0.10s) both; }
+.paper-board.is-anim .v-tab[aria-selected="true"]::after { animation: v-line 0.55s cubic-bezier(.6,0,.2,1) 0.10s both; }
+.paper-board.is-anim .v-col-t, .paper-board.is-anim .v-col-n { animation: v-fade 0.45s ease-out var(--v-hd, 0.10s) both; }
+.paper-board.is-anim .v-row { animation: v-row-in 0.54s cubic-bezier(.2,.8,.2,1) var(--v-d, 0ms) both; }
+.paper-board.is-anim .v-row .v-mark { animation: v-pop 0.48s cubic-bezier(.2,.8,.2,1) var(--v-d, 0ms) both; }
 .v-col.is-swap .v-row { animation: v-row-swap .4s cubic-bezier(.2,.8,.2,1) calc(var(--v-i, 0) * 70ms) both; }
 .v-col.is-swap .v-row .v-mark { animation: v-pop .4s cubic-bezier(.2,.8,.2,1) calc(var(--v-i, 0) * 70ms) both; }
 
@@ -320,9 +320,18 @@ html, body {
 
   /* ---- Body ---- */
   var uid = "v17" + Math.random().toString(36).slice(2, 7);
+  var prosItems = list(data.pros);
+  var consItems = list(data.cons);
+  var totalRows = Math.max(1, prosItems.length + consItems.length);
+  var rStep = Math.max(1100, Math.min(2000, Math.round(8000 / Math.max(1, totalRows - 1))));
+  var consHdMs = 320 + Math.max(1, prosItems.length) * rStep + 400;
+  var consBaseMs = consHdMs + 280;
+  var lastRowMs = consItems.length > 0
+    ? consBaseMs + Math.max(0, consItems.length - 1) * rStep
+    : 320 + Math.max(0, prosItems.length - 1) * rStep;
   var sides = [
-    { key: "pros", title: str(data.prosTitle, "メリット"), tone: tone(data.prosTone, "primary"), items: list(data.pros), mark: "＋", base: 1040, hd: ".64s" },
-    { key: "cons", title: str(data.consTitle, "リスク"), tone: tone(data.consTone, "secondary"), items: list(data.cons), mark: "▲", base: 1720, hd: "1.16s" }
+    { key: "pros", title: str(data.prosTitle, "メリット"), tone: tone(data.prosTone, "primary"), items: prosItems, mark: "＋", base: 320, hd: "0.10s" },
+    { key: "cons", title: str(data.consTitle, "リスク"), tone: tone(data.consTone, "secondary"), items: consItems, mark: "▲", base: consBaseMs, hd: (consHdMs / 1000).toFixed(2) + "s" }
   ];
   if (Math.max(sides[0].items.length, sides[1].items.length) >= 4) board.classList.add("is-dense");
 
@@ -361,7 +370,7 @@ html, body {
     var ul = el("ul", "v-list");
     sd.items.forEach(function (txt, i) {
       var li = el("li", "v-row");
-      li.style.setProperty("--v-d", (sd.base + i * 460) + "ms");
+      li.style.setProperty("--v-d", (sd.base + i * rStep) + "ms");
       li.style.setProperty("--v-i", String(i));
       var mk = el("span", "v-mark", sd.mark);
       mk.setAttribute("aria-hidden", "true");
@@ -430,7 +439,7 @@ html, body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     clearTimeout(animTimer);
-    animTimer = setTimeout(function () { board.classList.remove("is-anim"); }, 7200);
+    animTimer = setTimeout(function () { board.classList.remove("is-anim"); }, Math.max(11500, lastRowMs + 1400));
   }
   btn.addEventListener("click", play);
 

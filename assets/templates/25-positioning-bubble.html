@@ -485,18 +485,18 @@ body {
 @keyframes v-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes v-hl { from { background-size: 0% 40%; } to { background-size: 100% 40%; } }
 
-.paper-board.is-anim .v-ax-h { animation: v-growx 1.52s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
-.paper-board.is-anim .v-ax-v { animation: v-growy 1.52s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s both; }
+.paper-board.is-anim .v-ax-h { animation: v-growx 0.52s cubic-bezier(0.2, 0.8, 0.2, 1) 0s both; }
+.paper-board.is-anim .v-ax-v { animation: v-growy 0.52s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
 .paper-board.is-anim .v-ax-pill,
-.paper-board.is-anim .v-xbar { animation: v-fade 1.26s ease-out 0.58s both; }
-.paper-board.is-anim .v-zone { animation: v-zone 1.68s cubic-bezier(0.2, 0.8, 0.2, 1) 0.92s both; }
-.paper-board.is-anim .v-hl { animation: v-hl 2.52s cubic-bezier(0.3, 0.7, 0.2, 1) 0.84s both; }
-.paper-board.is-anim .v-bubble { animation: v-pop 1.76s cubic-bezier(0.3, 0.7, 0.3, 1.2) var(--v-delay, 0s) both; }
-.paper-board.is-anim .v-lab { animation: v-fade 1.26s ease-out var(--v-ldelay, 0s) both; }
-.paper-board.is-anim .v-leaders { animation: v-fade 1.18s ease-out 1.90s both; }
-.paper-board.is-anim .v-legend { animation: v-fade 1.26s ease-out 1.90s both; }
-.paper-board.is-anim .v-ghost { animation: v-ghost 1.26s ease-out var(--v-delay, 0s) both; }
-.paper-board.is-anim .v-reveal { animation: v-draw 1.42s cubic-bezier(0.3, 0.7, 0.2, 1) var(--v-delay, 0s) both; }
+.paper-board.is-anim .v-xbar { animation: v-fade 0.45s ease-out 0.18s both; }
+.paper-board.is-anim .v-zone { animation: v-zone 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.26s both; }
+.paper-board.is-anim .v-hl { animation: v-hl 0.72s cubic-bezier(0.3, 0.7, 0.2, 1) 0.24s both; }
+.paper-board.is-anim .v-bubble { animation: v-pop 0.58s cubic-bezier(0.3, 0.7, 0.3, 1.2) var(--v-delay, 0s) both; }
+.paper-board.is-anim .v-lab { animation: v-fade 0.45s ease-out var(--v-ldelay, 0s) both; }
+.paper-board.is-anim .v-leaders { animation: v-fade 0.45s ease-out 0.55s both; }
+.paper-board.is-anim .v-legend { animation: v-fade 0.45s ease-out 0.55s both; }
+.paper-board.is-anim .v-ghost { animation: v-ghost 0.48s ease-out var(--v-delay, 0s) both; }
+.paper-board.is-anim .v-reveal { animation: v-draw 0.65s cubic-bezier(0.3, 0.7, 0.2, 1) var(--v-delay, 0s) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim * { animation: none !important; }
@@ -791,10 +791,11 @@ body {
     .sort(function (a, b) { return a.s - b.s || a.i - b.i; });
   var rank = [];
   order.forEach(function (o, r) { rank[o.i] = r; });
-  var BASE = 1.36;
-  var STEP = n > 1 ? Math.min(0.38, 1.52 / (n - 1)) : 0;
+  var hasMove = list.some(function (b) { return b && b.shiftTo && typeof b.shiftTo === "object" && isFinite(Number(b.shiftTo.x)) && isFinite(Number(b.shiftTo.y)); });
+  var BASE = 0.40;
+  var STEP = n > 1 ? Math.max(1.50, Math.min(hasMove ? 2.50 : 2.90, (hasMove ? 7.20 : 8.40) / (n - 1))) : 0;
   var lastPop = BASE + STEP * Math.max(0, n - 1);
-  var ARROW_AT = lastPop + 0.76;
+  var ARROW_AT = lastPop + 1.20;
 
   var uid = "v" + Math.random().toString(36).slice(2, 8);
   var items = [];
@@ -826,7 +827,7 @@ body {
 
     var lab = el("div", "v-lab" + (isHl ? " is-hl" : "") + (tn.kind === "neutral" && !isHl ? " is-neutral" : ""));
     lab.style.setProperty("--v-tone", tn.c);
-    lab.style.setProperty("--v-ldelay", (delay + 0.50).toFixed(2) + "s");
+    lab.style.setProperty("--v-ldelay", (delay + 0.22).toFixed(2) + "s");
     lab.appendChild(el("span", "v-name", str(b.name)));
     if (str(b.scaleText)) lab.appendChild(el("span", "v-scale", str(b.scaleText)));
     labsLayer.appendChild(lab);
@@ -852,7 +853,7 @@ body {
       var gnode = el("div", "v-node v-k-" + tn.kind);
       gnode.style.setProperty("--v-d", dStr);
       gnode.style.setProperty("--v-tone", tn.c);
-      gnode.style.setProperty("--v-delay", (ARROW_AT + 0.68).toFixed(2) + "s");
+      gnode.style.setProperty("--v-delay", (ARROW_AT + 0.35).toFixed(2) + "s");
       gnode.appendChild(el("div", "v-ghost"));
       ghostLayer.appendChild(gnode);
 
@@ -1397,7 +1398,7 @@ body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 8000);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, Math.max(11500, Math.ceil(((hasMove ? ARROW_AT + 1.10 : lastPop + 1.00) * 1000)) + 900));
   }
   function autoPlay() {
     if (played) return;

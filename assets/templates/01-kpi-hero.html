@@ -466,23 +466,23 @@ body {
   height: 2px;
   background: var(--v-ink);
   transform-origin: left center;
-  animation: vRule 1260ms cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation: vRule 550ms cubic-bezier(0.33, 1, 0.68, 1) both;
 }
 .paper-board.is-anim .hl-primary,
 .paper-board.is-anim .hl-secondary,
 .paper-board.is-anim .hl-neutral,
 .paper-board.is-anim .hl-blue,
 .paper-board.is-anim .hl-red {
-  animation: vHl var(--v-hdur, 1900ms) cubic-bezier(0.65, 0, 0.35, 1) var(--v-hd, 840ms) both;
+  animation: vHl var(--v-hdur, 650ms) cubic-bezier(0.65, 0, 0.35, 1) var(--v-hd, 220ms) both;
 }
 .paper-board.is-anim .card {
-  animation: vRise 1760ms cubic-bezier(0.33, 1, 0.68, 1) var(--v-cd, 1260ms) both;
+  animation: vRise 560ms cubic-bezier(0.33, 1, 0.68, 1) var(--v-cd, 120ms) both;
 }
 .paper-board.is-anim .bar-fill {
-  animation: vBar 2840ms cubic-bezier(0.33, 1, 0.68, 1) var(--v-cd, 1040ms) both;
+  animation: vBar 900ms cubic-bezier(0.33, 1, 0.68, 1) var(--v-cd, 120ms) both;
 }
 .paper-board.is-anim .base-row {
-  animation: vFade 1680ms cubic-bezier(0.33, 1, 0.68, 1) 3700ms both;
+  animation: vFade 650ms cubic-bezier(0.33, 1, 0.68, 1) var(--v-bd, 9400ms) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *,
@@ -646,9 +646,9 @@ body {
       var kind = parts[i + 1];
       var cls = kind === "neutral" ? "hl-neutral" : ((kind === "secondary" || kind === "red") ? "hl-secondary" : "hl-primary");
       var span = el("span", cls, parts[i + 2]);
-      var d = 700 + hlIndex * 360;
+      var d = 220 + hlIndex * 220;
       span.style.setProperty("--v-hd", d + "ms");
-      span.style.setProperty("--v-hdur", Math.max(960, 2500 - d) + "ms");
+      span.style.setProperty("--v-hdur", "650ms");
       h.appendChild(span);
       plain += parts[i + 2];
       hlIndex++;
@@ -661,7 +661,10 @@ body {
   var heroes = Array.isArray(data.heroes) ? data.heroes.slice(0, 4) : [];
   if (heroes.length >= 3) board.classList.add("is-dense");
   var counters = [];
-  var COUNT_DUR = 2840;
+  var COUNT_DUR = 900;
+  var heroStep = heroes.length > 1 ? Math.max(2200, Math.min(3400, Math.round(7000 / (heroes.length - 1)))) : 0;
+  var baseDelay = 120 + Math.max(0, heroes.length - 1) * heroStep + 2480;
+  board.style.setProperty("--v-bd", baseDelay + "ms");
   var HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
   function fmt(v, dec, comma) {
@@ -684,7 +687,7 @@ body {
         card.style.setProperty("--v-tone", rawTone);
         card.style.setProperty("--v-tone-soft", "color-mix(in srgb, " + rawTone + " 14%, var(--v-card))");
       }
-      var delay = 800 + idx * 400;
+      var delay = 120 + idx * heroStep;
       card.style.setProperty("--v-cd", delay + "ms");
 
       var main = el("div", "c-main");
@@ -811,7 +814,7 @@ body {
       rafId = running ? requestAnimationFrame(tick) : 0;
     }
     if (window.requestAnimationFrame) rafId = requestAnimationFrame(tick);
-    endTimer = setTimeout(finish, 6800);
+    endTimer = setTimeout(finish, Math.max(11200, baseDelay + 650 + 800));
   }
 
   function playOnce() {

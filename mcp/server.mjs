@@ -86,7 +86,7 @@ const COMPACT_HINTS = {
 const manifestRaw = JSON.parse(
   fs.readFileSync(path.join(PLUGIN_ROOT, 'orca-plugin.json'), 'utf8'),
 )
-const PLUGIN_VERSION = manifestRaw.version || '0.2.2'
+const PLUGIN_VERSION = manifestRaw.version || '0.2.3'
 const palettesMap = JSON.parse(
   fs.readFileSync(path.join(PLUGIN_ROOT, 'assets', 'palettes.json'), 'utf8'),
 )

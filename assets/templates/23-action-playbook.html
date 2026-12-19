@@ -244,23 +244,23 @@ html, body {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.paper-board.is-anim .pb-headline { animation: pbFade 1520ms cubic-bezier(.2,.8,.2,1) both; }
-.paper-board.is-anim .pb-hl { animation: pbHl 2600ms cubic-bezier(.65,0,.35,1) 760ms both; }
+.paper-board.is-anim .pb-headline { animation: pbFade 480ms cubic-bezier(.2,.8,.2,1) both; }
+.paper-board.is-anim .pb-hl { animation: pbHl 750ms cubic-bezier(.65,0,.35,1) 240ms both; }
 .paper-board.is-anim .pb-item {
-  animation: pbIn 2100ms cubic-bezier(.2,.85,.25,1) both;
-  animation-delay: calc(var(--v-i, 0) * 540ms + 840ms);
+  animation: pbIn 580ms cubic-bezier(.2,.85,.25,1) both;
+  animation-delay: calc(120ms + var(--v-i, 0) * var(--v-step, 4200ms));
 }
 .paper-board.is-anim .pb-bar {
-  animation: pbBar 1760ms cubic-bezier(.2,.85,.25,1) both;
-  animation-delay: calc(var(--v-i, 0) * 540ms + 1100ms);
+  animation: pbBar 520ms cubic-bezier(.2,.85,.25,1) both;
+  animation-delay: calc(240ms + var(--v-i, 0) * var(--v-step, 4200ms));
 }
 .paper-board.is-anim .pb-mark-bg {
-  animation: pbMarkBg 1420ms cubic-bezier(.3,1.4,.5,1) both;
-  animation-delay: calc(var(--v-i, 0) * 540ms + 2360ms);
+  animation: pbMarkBg 420ms cubic-bezier(.3,1.4,.5,1) both;
+  animation-delay: calc(620ms + var(--v-i, 0) * var(--v-step, 4200ms));
 }
 .paper-board.is-anim .pb-mark-path {
-  animation: pbDraw 1260ms cubic-bezier(.4,0,.2,1) both;
-  animation-delay: calc(var(--v-i, 0) * 540ms + 3200ms);
+  animation: pbDraw 480ms cubic-bezier(.4,0,.2,1) both;
+  animation-delay: calc(920ms + var(--v-i, 0) * var(--v-step, 4200ms));
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *, .paper-board.is-anim { animation: none !important; }
@@ -391,6 +391,8 @@ html, body {
   });
   board.style.setProperty("--v-badge-w", Math.min(72, Math.max(42, maxChars * 13 + 3)) + "px");
 
+  var pbStep = actions.length > 1 ? Math.max(2100, Math.min(4200, Math.round(8400 / (actions.length - 1)))) : 0;
+  board.style.setProperty("--v-step", pbStep + "ms");
   var list = el("ol", "pb-list");
   actions.forEach(function (a, i) {
     var li = el("li", "pb-item");
@@ -456,7 +458,7 @@ html, body {
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 7520);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, Math.max(11500, 120 + Math.max(0, actions.length - 1) * pbStep + 1500 + 900));
   }
   btn.addEventListener("click", play);
 

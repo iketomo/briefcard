@@ -108,8 +108,8 @@ html, body { margin: 0; padding: 0; background: var(--background, #ffffff); colo
 /* motion */
 .paper-board.v-prep .v-wing { transform: scaleX(0); transition: none !important; }
 .paper-board.v-prep .v-tip { filter: opacity(0); transition: none !important; }
-.paper-board.v-run .v-wing { transition: transform 2.30s cubic-bezier(.2, .8, .2, 1) calc(var(--v-i, 0) * 480ms + 380ms), opacity .25s ease; }
-.paper-board.v-run .v-tip { transition: filter 1.10s ease calc(var(--v-i, 0) * 480ms + 2000ms), opacity .25s ease; }
+.paper-board.v-run .v-wing { transition: transform 0.85s cubic-bezier(.2, .8, .2, 1) calc(120ms + var(--v-i, 0) * var(--v-step, 2900ms)), opacity .25s ease; }
+.paper-board.v-run .v-tip { transition: filter 0.45s ease calc(620ms + var(--v-i, 0) * var(--v-step, 2900ms)), opacity .25s ease; }
 @media (prefers-reduced-motion: reduce) {
   .paper-board .v-wing, .paper-board .v-tip, .paper-board .v-pill { transition: none !important; }
   .paper-board.v-prep .v-wing { transform: none !important; }
@@ -406,6 +406,8 @@ html, body { margin: 0; padding: 0; background: var(--background, #ffffff); colo
   }
   drivers = drivers.slice(0, 5);
   if (drivers.length >= 5) board.classList.add('v-dense');
+  var dStep = drivers.length > 1 ? Math.max(1800, Math.min(3200, Math.round(8700 / (drivers.length - 1)))) : 0;
+  board.style.setProperty('--v-step', dStep + 'ms');
 
   var maxDev = 0;
   drivers.forEach(function (d) { maxDev = Math.max(maxDev, Math.abs(d.min - base), Math.abs(d.max - base)); });

@@ -121,7 +121,7 @@
   .v-off { display: none !important; }
 
   .v-grid.is-play .v-cell {
-    animation: v-pop 1.60s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: v-pop 0.52s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: var(--v-d, 0ms);
   }
   @keyframes v-pop {
@@ -496,8 +496,8 @@
 
   var cellEls = [];
   var labelEls = [];
-  var maxDiag = Math.max(1, (rowInfo.length - 1) + (colTexts.length - 1));
-  var dStep = Math.round(3400 / maxDiag);
+  var rowStep = rowInfo.length > 1 ? Math.max(1600, Math.min(3000, Math.round(8400 / (rowInfo.length - 1)))) : 0;
+  var colStep = colTexts.length > 1 ? Math.min(180, Math.round(700 / (colTexts.length - 1))) : 0;
   rowInfo.forEach(function (r, ri) {
     var lab = document.createElement('div');
     lab.className = 'v-rl' + (r.hl ? ' is-hl' : '');
@@ -527,7 +527,7 @@
       c.setAttribute('data-c', String(ci));
       c.setAttribute('tabindex', '0');
       c.setAttribute('role', 'button');
-      c.style.setProperty('--v-d', (360 + (ri + ci) * dStep) + 'ms');
+      c.style.setProperty('--v-d', (120 + ri * rowStep + ci * colStep) + 'ms');
       if (v === null) {
         c.classList.add('is-null');
         c.textContent = '—';

@@ -147,16 +147,16 @@ html, body {
 }
 
 /* ---- motion (only while .is-anim) ---- */
-.is-anim .v-line { animation: v-draw 3.20s .35s cubic-bezier(.45, 0, .2, 1) both; }
-.is-anim .v-area { animation: v-fade 2.52s 1.35s ease-out both; }
-.is-anim .v-bar { animation: v-rise 2.30s cubic-bezier(.2, .85, .25, 1) both; animation-delay: calc(var(--v-i) * 460ms + 400ms); }
-.is-anim .v-dot { animation: v-dot 1.26s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--v-i) * 460ms + 2000ms); }
-.is-anim .v-val { animation: v-up 1.68s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--v-i) * 460ms + 1880ms); }
-.is-anim .v-val.is-hl { animation: v-pop 1.84s cubic-bezier(.3, 1.45, .5, 1) 4.00s both; }
-.is-anim .v-label { animation: v-fade 1.68s both; animation-delay: calc(var(--v-i) * 460ms + 360ms); }
-.is-anim .v-band.is-hl::before { animation: v-fade 2.10s 3.00s both; }
-.is-anim .v-hl { animation: v-mark 2.32s 1.20s cubic-bezier(.4, 0, .2, 1) both; }
-.is-anim .v-badge { animation: v-pop 1.76s cubic-bezier(.3, 1.5, .5, 1) 4.30s both; }
+.is-anim .v-line { animation: v-draw var(--v-line-dur, 8700ms) 520ms linear both; }
+.is-anim .v-area { animation: v-fade 850ms var(--v-fin-d, 9400ms) ease-out both; }
+.is-anim .v-bar { animation: v-rise 750ms cubic-bezier(.2, .85, .25, 1) both; animation-delay: calc(120ms + var(--v-i) * var(--v-step, 4200ms)); }
+.is-anim .v-dot { animation: v-dot 450ms cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(480ms + var(--v-i) * var(--v-step, 4200ms)); }
+.is-anim .v-val { animation: v-up 520ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(480ms + var(--v-i) * var(--v-step, 4200ms)); }
+.is-anim .v-val.is-hl { animation: v-pop 650ms cubic-bezier(.3, 1.45, .5, 1) both; animation-delay: calc(480ms + var(--v-i) * var(--v-step, 4200ms)); }
+.is-anim .v-label { animation: v-fade 450ms both; animation-delay: calc(120ms + var(--v-i) * var(--v-step, 4200ms)); }
+.is-anim .v-band.is-hl::before { animation: v-fade 650ms var(--v-hl-d, 8520ms) both; }
+.is-anim .v-hl { animation: v-mark 750ms 280ms cubic-bezier(.4, 0, .2, 1) both; }
+.is-anim .v-badge { animation: v-pop 600ms var(--v-fin-d, 9400ms) cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes v-draw { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
 @keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes v-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -308,7 +308,17 @@ html, body {
   }
   var pts = Array.isArray(data.points) ? data.points.slice(0, 5) : [];
   var N = Math.max(pts.length, 1);
+  var stepMs = N > 1 ? Math.max(1900, Math.min(4200, Math.round(8600 / (N - 1)))) : 0;
+  var lineDur = (N > 1 ? (N - 1) * stepMs : 600) + 300;
+  var finD = 480 + Math.max(0, N - 1) * stepMs + 520;
+  var hlIdx = -1;
+  pts.forEach(function (pt, idx) { if (hlIdx < 0 && pt && pt.highlight === true) hlIdx = idx; });
+  if (hlIdx < 0) hlIdx = Math.max(0, N - 1);
   board.style.setProperty("--v-n", String(N));
+  board.style.setProperty("--v-step", stepMs + "ms");
+  board.style.setProperty("--v-line-dur", lineDur + "ms");
+  board.style.setProperty("--v-fin-d", finD + "ms");
+  board.style.setProperty("--v-hl-d", (120 + hlIdx * stepMs) + "ms");
   if (N >= 5) board.classList.add("v-dense");
   var vals = pts.map(parseVal);
   var maxV = vals.length ? Math.max.apply(null, vals) : 1;
@@ -414,7 +424,7 @@ html, body {
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 6800);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, Math.max(11500, finD + 1600));
   }
   btn.addEventListener("click", play);
   if (!canAnim) { btn.disabled = true; btn.style.opacity = "0.5"; btn.style.cursor = "default"; return; }

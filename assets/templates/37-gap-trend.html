@@ -116,11 +116,11 @@
   @keyframes v-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes v-pop { from { opacity: 0; scale: 0.55; } to { opacity: 1; scale: 1; } }
   @keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
-  .paper-board.is-play .v-data { animation: v-wipe 3900ms cubic-bezier(0.4, 0, 0.2, 1) 360ms both; }
-  .paper-board.is-play .v-dot { animation: v-pop 1240ms ease-out both; animation-delay: calc(var(--v-i, 0) * 680ms + 720ms); }
-  .paper-board.is-play .v-val { animation: v-fade 1360ms ease-out 4020ms both; }
-  .paper-board.is-play .v-xbadge { animation: v-fade 1360ms ease-out 3220ms both; }
-  .paper-board.is-play .v-spread { animation: v-pop 1440ms cubic-bezier(0.3, 1.4, 0.5, 1) 4220ms both; }
+  .paper-board.is-play .v-data { animation: v-wipe 7600ms linear 150ms both; }
+  .paper-board.is-play .v-dot { animation: v-pop 480ms ease-out both; animation-delay: calc(150ms + var(--v-i, 0) * var(--v-step, 1900ms)); }
+  .paper-board.is-play .v-val { animation: v-fade 550ms ease-out 8200ms both; }
+  .paper-board.is-play .v-xbadge { animation: v-fade 550ms ease-out 5400ms both; }
+  .paper-board.is-play .v-spread { animation: v-pop 650ms cubic-bezier(0.3, 1.4, 0.5, 1) 9000ms both; }
   @media (prefers-reduced-motion: reduce) {
     .paper-board.is-play .v-data, .paper-board.is-play .v-dot, .paper-board.is-play .v-val,
     .paper-board.is-play .v-xbadge, .paper-board.is-play .v-spread { animation: none !important; }
@@ -327,6 +327,7 @@
   var sA = series[0] || { name: "系列A", values: [] };
   var sB = series[1] || { name: "系列B", values: [] };
   var n = Math.max(periods.length, 1);
+  board.style.setProperty("--v-step", (n > 1 ? Math.round(7600 / (n - 1)) : 0) + "ms");
   function vals(s) {
     var arr = Array.isArray(s.values) ? s.values : [], out = [], prev = 0;
     for (var i = 0; i < n; i++) { var v = Number(arr[i]); if (!isFinite(v)) v = prev; out.push(v); prev = v; }

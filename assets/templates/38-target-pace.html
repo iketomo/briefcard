@@ -56,7 +56,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 .v-vals { flex: 0 0 auto; font-size: 13px; line-height: 18px; color: var(--v-sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .v-pct { flex: 0 0 auto; min-width: 2.9em; text-align: right; font-size: 16px; line-height: 18px; font-weight: 800; color: var(--v-tone); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .v-pill { flex: 0 0 auto; font-size: 13px; line-height: 16px; padding: 0 7px; border-radius: 999px; background: var(--v-tone-soft); color: var(--v-tone); font-weight: 700; white-space: nowrap;
-  transition: transform 1.24s cubic-bezier(0.34, 1.56, 0.64, 1) calc(3000ms + var(--v-i) * 480ms), opacity 0.90s ease calc(3000ms + var(--v-i) * 480ms); }
+  transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(1180ms + var(--v-i) * var(--v-step, 4100ms)), opacity 420ms ease calc(1180ms + var(--v-i) * var(--v-step, 4100ms)); }
 
 .v-bar { position: relative; height: 18px; min-width: 0; }
 .v-clip { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 4px; overflow: hidden; background: var(--v-track); }
@@ -64,13 +64,13 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 .v-band.b0 { background: rgba(17, 21, 30, 0.09); }
 .v-band.b1 { background: rgba(17, 21, 30, 0.045); }
 .v-fill { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 0 3px 3px 0; background: var(--v-tone);
-  transition: width 2.70s cubic-bezier(0.2, 0.7, 0.2, 1) calc(380ms + var(--v-i) * 480ms); }
+  transition: width 850ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(120ms + var(--v-i) * var(--v-step, 4100ms)); }
 .v-pace { position: absolute; top: -3px; bottom: -3px; width: 0; margin-left: -1px; border-left: 2px dashed var(--v-ink); opacity: 0.85;
-  transition: opacity 1.30s ease calc(1800ms + var(--v-i) * 480ms); }
+  transition: opacity 420ms ease calc(620ms + var(--v-i) * var(--v-step, 4100ms)); }
 .v-target { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; background: var(--v-ink); border-radius: 2px;
-  transition: opacity 1.30s ease calc(2060ms + var(--v-i) * 480ms); }
+  transition: opacity 420ms ease calc(780ms + var(--v-i) * var(--v-step, 4100ms)); }
 .v-fc { position: absolute; top: 50%; width: 11px; height: 14px; margin-left: -5.5px; margin-top: -7px; border: 2px solid var(--v-tone); border-radius: 999px; background: rgba(255, 255, 255, 0.9);
-  transition: opacity 1.30s ease calc(2660ms + var(--v-i) * 480ms); }
+  transition: opacity 450ms ease calc(980ms + var(--v-i) * var(--v-step, 4100ms)); }
 
 .v-notebar { display: flex; align-items: center; gap: 6px; height: auto; min-height: 24px; margin-top: 6px; padding: 0 8px; border-radius: 6px; background: var(--v-card); border: 1px solid var(--v-line); min-width: 0; overflow: hidden; }
 .v-nb-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--v-tone); }
@@ -358,6 +358,8 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   function pos(v) { return (Math.max(0, Math.min(v, maxScale)) / maxScale) * 100; }
 
   if (items.length >= 4) board.classList.add("is-dense");
+  var tpStep = items.length > 1 ? Math.max(2000, Math.min(4100, Math.round(8200 / (items.length - 1)))) : 0;
+  board.style.setProperty("--v-step", tpStep + "ms");
 
   var rowsEl = document.getElementById("v-rows");
   var rowEls = [];

@@ -67,10 +67,10 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   min-width: 0;
 }
 .v-node.is-left {
-  transition: opacity 960ms ease calc(360ms + var(--v-i, 0) * 180ms), transform 960ms cubic-bezier(0.22, 1, 0.36, 1) calc(360ms + var(--v-i, 0) * 180ms);
+  transition: opacity 500ms ease calc(80ms + var(--v-i, 0) * 200ms), transform 500ms cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--v-i, 0) * 200ms);
 }
 .v-node.is-right {
-  transition: opacity 1080ms ease calc(4080ms + var(--v-i, 0) * 220ms), transform 1080ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(4080ms + var(--v-i, 0) * 220ms);
+  transition: opacity 540ms ease calc(7250ms + var(--v-i, 0) * var(--v-rstep, 1250ms)), transform 540ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(7250ms + var(--v-i, 0) * var(--v-rstep, 1250ms));
 }
 .v-node-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; min-width: 0; }
 .v-node-title { font-size: 13px; font-weight: 800; color: var(--v-ink); line-height: 1.25; overflow-wrap: anywhere; line-break: strict; }
@@ -93,7 +93,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   flex-direction: column;
   gap: 5px;
   min-width: 0;
-  transition: opacity 1040ms ease 2160ms, transform 1040ms cubic-bezier(0.22, 1, 0.36, 1) 2160ms;
+  transition: opacity 580ms ease 3750ms, transform 580ms cubic-bezier(0.22, 1, 0.36, 1) 3750ms;
 }
 .v-hub-kick { font-size: 11px; font-weight: 800; opacity: 0.85; letter-spacing: 0.04em; }
 .v-hub-title { font-size: 15.5px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
@@ -122,12 +122,12 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 .paper-board.v-pre .v-node.is-left { opacity: 0; transform: translateX(-8px); }
 .paper-board.v-pre .v-node.is-right { opacity: 0; transform: translateX(8px); }
 .paper-board.v-pre .v-hub { opacity: 0; transform: scale(0.90); }
-.v-link-l:not(.is-dash) { stroke-dashoffset: 0; transition: stroke-dashoffset 1120ms ease 1240ms, opacity 240ms ease 1240ms; }
-.v-link-l.is-dash { transition: opacity 1120ms ease 1240ms; }
-.v-link-r:not(.is-dash) { stroke-dashoffset: 0; transition: stroke-dashoffset 1120ms ease 3160ms, opacity 240ms ease 3160ms; }
-.v-link-r.is-dash { transition: opacity 1120ms ease 3160ms; }
-.v-dot-l { transition: opacity 480ms ease 1240ms; }
-.v-dot-r { transition: opacity 440ms ease 4040ms; }
+.v-link-l:not(.is-dash) { stroke-dashoffset: 0; transition: stroke-dashoffset 820ms ease 2950ms, opacity 180ms ease 2950ms; }
+.v-link-l.is-dash { transition: opacity 820ms ease 2950ms; }
+.v-link-r:not(.is-dash) { stroke-dashoffset: 0; transition: stroke-dashoffset 820ms ease 6400ms, opacity 180ms ease 6400ms; }
+.v-link-r.is-dash { transition: opacity 820ms ease 6400ms; }
+.v-dot-l { transition: opacity 300ms ease 2950ms; }
+.v-dot-r { transition: opacity 300ms ease 7100ms; }
 .paper-board.v-pre .v-link-l:not(.is-dash), .paper-board.v-pre .v-link-r:not(.is-dash) { stroke-dashoffset: var(--len, 120); opacity: 0; }
 .paper-board.v-pre .v-link-l.is-dash, .paper-board.v-pre .v-link-r.is-dash,
 .paper-board.v-pre .v-dot-l, .paper-board.v-pre .v-dot-r { opacity: 0; }
@@ -265,6 +265,9 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   stage.appendChild(hubWrap);
   stage.appendChild(el("div", "v-mob-sep", "⇅"));
 
+  var rightList = Array.isArray(data.rightNodes) ? data.rightNodes.slice(0, 5) : [];
+  var rStep = rightList.length > 1 ? Math.max(850, Math.min(1800, Math.round(2500 / (rightList.length - 1)))) : 0;
+  board.style.setProperty("--v-rstep", rStep + "ms");
   var right = buildNodes(data.rightTitle, data.rightNodes, "is-right");
   stage.appendChild(right.side);
 

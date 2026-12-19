@@ -94,12 +94,12 @@ html, body { margin: 0; padding: 0; background: var(--background, #ffffff); colo
 @keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes v-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes v-pulse { 0% { box-shadow: 0 0 0 0 rgba(200, 30, 30, 0.0); } 35% { box-shadow: 0 0 0 4px rgba(200, 30, 30, 0.55); } 100% { box-shadow: 0 0 0 0 rgba(200, 30, 30, 0); } }
-.v-anim .v-bar { animation: v-grow 1.90s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--v-i, 0) * 360ms + 360ms); }
-.v-anim .v-col.is-cliff .v-bar { animation-name: v-grow, v-pulse; animation-duration: 1.90s, 1.90s; animation-timing-function: cubic-bezier(.2, .7, .2, 1), ease-out; animation-fill-mode: both, none; animation-iteration-count: 1, 1; animation-delay: calc(var(--v-i, 0) * 360ms + 360ms), calc(var(--v-n) * 360ms + 2760ms); }
-.v-anim .v-val, .v-anim .v-cliffin { animation: v-fade 1.00s ease-out both; animation-delay: calc(var(--v-i, 0) * 360ms + 1320ms); }
-.v-anim .v-line { animation: v-draw 1.80s ease-out both; animation-delay: calc(var(--v-n) * 360ms + 1320ms); }
-.v-anim .v-line.v-fac { animation-delay: calc(var(--v-n) * 360ms + 1920ms); }
-.v-anim .v-lnlab { animation: v-fade 1.00s ease-out both; animation-delay: calc(var(--v-n) * 360ms + 2520ms); }
+.v-anim .v-bar { animation: v-grow 750ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(120ms + var(--v-i, 0) * var(--v-step, 1700ms)); }
+.v-anim .v-col.is-cliff .v-bar { animation-name: v-grow, v-pulse; animation-duration: 750ms, 800ms; animation-timing-function: cubic-bezier(.2, .7, .2, 1), ease-out; animation-fill-mode: both, none; animation-iteration-count: 1, 1; animation-delay: calc(120ms + var(--v-i, 0) * var(--v-step, 1700ms)), calc(var(--v-end, 6920ms) + 2400ms); }
+.v-anim .v-val, .v-anim .v-cliffin { animation: v-fade 450ms ease-out both; animation-delay: calc(520ms + var(--v-i, 0) * var(--v-step, 1700ms)); }
+.v-anim .v-line { animation: v-draw 750ms ease-out both; animation-delay: calc(var(--v-end, 6920ms) + 1200ms); }
+.v-anim .v-line.v-fac { animation-delay: calc(var(--v-end, 6920ms) + 1700ms); }
+.v-anim .v-lnlab { animation: v-fade 480ms ease-out both; animation-delay: calc(var(--v-end, 6920ms) + 2150ms); }
 @media (prefers-reduced-motion: reduce) {
   .v-anim .v-bar, .v-anim .v-val, .v-anim .v-cliffin, .v-anim .v-line, .v-anim .v-lnlab, .v-anim .v-col.is-cliff .v-bar { animation: none !important; }
 }
@@ -427,6 +427,9 @@ html, body { margin: 0; padding: 0; background: var(--background, #ffffff); colo
   var colsWrap = document.getElementById("v-cols");
   var xrow = document.getElementById("v-xrow");
   var colEls = [], xlEls = [];
+  var pStep = rows.length > 1 ? Math.max(1350, Math.min(2400, Math.round(6800 / (rows.length - 1)))) : 0;
+  board.style.setProperty("--v-step", pStep + "ms");
+  board.style.setProperty("--v-end", (120 + Math.max(0, rows.length - 1) * pStep) + "ms");
 
   rows.forEach(function (r) {
     var col = el("div", "v-col" + (r.cliff ? " is-cliff" : ""));

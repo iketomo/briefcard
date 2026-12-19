@@ -1,4 +1,4 @@
-# BriefCard for Orca (`v0.2.2`)
+# BriefCard for Orca (`v0.2.3`)
 
 ![BriefCard — How it works in Orca Chat](assets/demo.gif)
 
@@ -15,7 +15,7 @@ Turn long chat replies into clean, easy-to-read visual cards right inside Orca C
 orca plugin install iketomo/briefcard
 ```
 
-Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.2.2`
+Or in Orca: **Settings → Plugins → Add plugin → From a Git URL…** → `https://github.com/iketomo/briefcard#v0.2.3`
 
 To update later: click **Update** in **Settings → Plugins** or run `orca plugin update iketomo.briefcard` (Orca only asks to re-confirm when a release adds new capabilities or settings).
 

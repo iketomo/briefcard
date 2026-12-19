@@ -315,21 +315,21 @@ html, body {
 @keyframes vMark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 
 .paper-board.is-anim .v-seg {
-  animation: vSeg 2.60s cubic-bezier(.22, 1, .36, 1) both;
+  animation: vSeg 0.75s cubic-bezier(.22, 1, .36, 1) both;
   animation-delay: var(--v-d, 0s);
 }
 .paper-board.is-anim .v-seg-txt {
-  animation: vFade 1.26s ease-out both;
-  animation-delay: calc(var(--v-d, 0s) + 1.68s);
+  animation: vFade 0.42s ease-out both;
+  animation-delay: calc(var(--v-d, 0s) + 0.45s);
 }
 .paper-board.is-anim .v-item {
-  animation: vRise 1.76s cubic-bezier(.22, 1, .36, 1) both;
+  animation: vRise 0.58s cubic-bezier(.22, 1, .36, 1) both;
   animation-delay: var(--v-d, 0s);
 }
-.paper-board.is-anim .v-hl { animation: vMark 2.52s 0.76s cubic-bezier(.65, 0, .35, 1) both; }
+.paper-board.is-anim .v-hl { animation: vMark 0.75s 0.25s cubic-bezier(.65, 0, .35, 1) both; }
 .paper-board.is-anim .v-total,
 .paper-board.is-anim .v-cap,
-.paper-board.is-anim .v-scale { animation: vFade 1.68s 0.50s ease-out both; }
+.paper-board.is-anim .v-scale { animation: vFade 0.45s 0.08s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *, .paper-board.is-anim *::before, .paper-board.is-anim *::after {
@@ -454,6 +454,7 @@ html, body {
 
   /* ---- segments normalize ---- */
   var segs = Array.isArray(data.segments) ? data.segments.slice(0, 5) : [];
+  var beatStep = segs.length > 1 ? Math.max(1.80, Math.min(4.20, 8.60 / (segs.length - 1))) : 0;
   segs = segs.filter(function (s) { return s && typeof s === "object"; });
   var sum = 0;
   segs.forEach(function (s) {
@@ -506,7 +507,7 @@ html, body {
     var seg = el("div", "v-seg");
     applyTone(seg, toneOf(s.tone));
     seg.style.flexGrow = String(s._n);
-    seg.style.setProperty("--v-d", (0.36 + si * 0.50).toFixed(2) + "s");
+    seg.style.setProperty("--v-d", (0.12 + si * beatStep).toFixed(2) + "s");
     if (s._n >= 8) {
       var stxt = el("span", "v-seg-txt", disp);
       stxt.setAttribute("data-full", disp);
@@ -561,7 +562,7 @@ html, body {
     var disp = s.display != null && String(s.display) !== "" ? String(s.display) : Math.round(s._n) + "%";
     var item = el("div", "v-item");
     applyTone(item, toneOf(s.tone));
-    item.style.setProperty("--v-d", (2.00 + i * 0.42).toFixed(2) + "s");
+    item.style.setProperty("--v-d", (0.38 + i * beatStep).toFixed(2) + "s");
     var main = el("div", "v-main");
     main.appendChild(el("span", "v-dot"));
     main.appendChild(el("span", "v-label", s.label || ""));
@@ -589,7 +590,7 @@ html, body {
     timer = setTimeout(function () {
       board.classList.remove("is-anim");
       timer = null;
-    }, 6600);
+    }, Math.max(11500, Math.ceil((0.12 + Math.max(0, segs.length - 1) * beatStep + 1.20) * 1000) + 900));
   }
 
   btn.addEventListener("click", function () {

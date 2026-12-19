@@ -267,10 +267,10 @@ body {
 @keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes v-fade-dep { from { opacity: 0; } to { opacity: 0.5; } }
 @keyframes v-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-.paper-board.is-anim .v-bar { animation: v-grow 2.30s cubic-bezier(0.22, 0.8, 0.24, 1) both; animation-delay: calc(var(--v-i, 0) * 480ms + 380ms); }
-.paper-board.is-anim .v-pill { animation: v-fade 1.24s ease both; animation-delay: calc(var(--v-i, 0) * 480ms + 1540ms); }
-.paper-board.is-anim .v-dep { animation: v-fade-dep 1.44s ease both; animation-delay: var(--v-dep-delay, 2900ms); }
-.paper-board.is-anim .v-today { animation: v-drop 1.70s ease-out both; animation-delay: var(--v-today-delay, 3500ms); }
+.paper-board.is-anim .v-bar { animation: v-grow 780ms cubic-bezier(0.22, 0.8, 0.24, 1) both; animation-delay: calc(120ms + var(--v-i, 0) * var(--v-step, 2300ms)); }
+.paper-board.is-anim .v-pill { animation: v-fade 450ms ease both; animation-delay: calc(550ms + var(--v-i, 0) * var(--v-step, 2300ms)); }
+.paper-board.is-anim .v-dep { animation: v-fade-dep 650ms ease both; animation-delay: var(--v-dep-delay, 8470ms); }
+.paper-board.is-anim .v-today { animation: v-drop 750ms ease-out both; animation-delay: var(--v-today-delay, 9220ms); }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim .v-bar, .paper-board.is-anim .v-pill, .paper-board.is-anim .v-dep, .paper-board.is-anim .v-today { animation: none !important; }
 }
@@ -736,7 +736,9 @@ body {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(layoutDeps).catch(function () {});
   }
-  board.style.setProperty('--v-dep-delay', (L * 480 + 1680) + 'ms');
+  var lStep = L > 1 ? Math.max(1500, Math.min(2600, Math.round(6900 / (L - 1)))) : 0;
+  board.style.setProperty('--v-step', lStep + 'ms');
+  board.style.setProperty('--v-dep-delay', (120 + Math.max(0, L - 1) * lStep + 1450) + 'ms');
 
   // today marker
   var todayVal = Number(data.today);
@@ -751,7 +753,7 @@ body {
     var tpill = mk('span', 'v-today-pill ' + (rightAnchor ? 'is-right' : 'is-left'), String(data.todayLabel || '現在'));
     tpill.style.left = tp.toFixed(3) + '%';
     todayTrack.appendChild(tpill);
-    board.style.setProperty('--v-today-delay', (L * 480 + 2240) + 'ms');
+    board.style.setProperty('--v-today-delay', (120 + Math.max(0, L - 1) * lStep + 2200) + 'ms');
   }
 
   // legend
