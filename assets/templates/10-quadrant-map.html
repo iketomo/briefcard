@@ -395,17 +395,17 @@ html, body {
 }
 
 /* ===== Motion (only while .is-anim) ===== */
-.paper-board.is-anim .pb-hl { animation: v-hl 1.16s cubic-bezier(.2,.8,.2,1) 0.32s both; }
-.paper-board.is-anim .qm-ax-x { animation: v-axx 0.76s cubic-bezier(.2,.8,.2,1) 0s both; }
-.paper-board.is-anim .qm-ax-y { animation: v-axy 0.76s cubic-bezier(.2,.8,.2,1) 0.13s both; }
-.paper-board.is-anim .qm-quad { animation: v-quad 0.88s cubic-bezier(.2,.8,.2,1) 0.38s both; }
+.paper-board.is-anim .pb-hl { animation: v-hl 2.32s cubic-bezier(.2,.8,.2,1) 0.64s both; }
+.paper-board.is-anim .qm-ax-x { animation: v-axx 1.52s cubic-bezier(.2,.8,.2,1) 0s both; }
+.paper-board.is-anim .qm-ax-y { animation: v-axy 1.52s cubic-bezier(.2,.8,.2,1) 0.26s both; }
+.paper-board.is-anim .qm-quad { animation: v-quad 1.76s cubic-bezier(.2,.8,.2,1) 0.76s both; }
 .paper-board.is-anim .qm-ax-pill,
-.paper-board.is-anim .qm-xbar { animation: v-fade 0.63s ease 0.34s both; }
-.paper-board.is-anim .qm-pt-in { animation: v-pop 0.71s cubic-bezier(.3,1.55,.5,1) var(--v-d, 0.76s) both; }
-.paper-board.is-anim .qm-ring { animation: v-ring 0.88s cubic-bezier(.2,.8,.2,1) var(--v-rd, 1.89s) both; }
-.paper-board.is-anim .qm-chip { animation: v-fade 0.59s ease var(--v-cd, 1.01s) both; }
-.paper-board.is-anim .qm-lines { animation: v-fade 0.59s ease 0.97s both; }
-.paper-board.is-anim .qm-legend { animation: v-fade 0.63s ease 1.01s both; }
+.paper-board.is-anim .qm-xbar { animation: v-fade 1.26s ease 0.68s both; }
+.paper-board.is-anim .qm-pt-in { animation: v-pop 1.42s cubic-bezier(.3,1.55,.5,1) var(--v-d, 1.52s) both; }
+.paper-board.is-anim .qm-ring { animation: v-ring 1.76s cubic-bezier(.2,.8,.2,1) var(--v-rd, 3.78s) both; }
+.paper-board.is-anim .qm-chip { animation: v-fade 1.18s ease var(--v-cd, 2.02s) both; }
+.paper-board.is-anim .qm-lines { animation: v-fade 1.18s ease 1.94s both; }
+.paper-board.is-anim .qm-legend { animation: v-fade 1.26s ease 2.02s both; }
 @keyframes v-hl { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 @keyframes v-axx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes v-axy { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -661,7 +661,7 @@ html, body {
     .slice(0, 10);
 
   var normalCount = rawPts.filter(function (p) { return !p.highlight; }).length;
-  var step = normalCount > 1 ? Math.min(0.17, 0.88 / normalCount) : 0.17;
+  var step = normalCount > 1 ? Math.min(0.34, 1.76 / normalCount) : 0.34;
   var normSeen = 0;
   var items = [];
 
@@ -671,12 +671,12 @@ html, body {
     var isHl = !!p.highlight;
     var toneStr = p.tone || (isHl ? "primary" : "neutral");
     var toneRes = resolveTone(toneStr);
-    var delay = isHl ? 0.70 + normalCount * step + 0.22 : 0.70 + (normSeen++) * step;
+    var delay = isHl ? 1.20 + normalCount * step + 0.44 : 1.20 + (normSeen++) * step;
 
     var pt = el("div", "qm-pt" + (isHl ? " is-hl" : ""));
     applyTone(pt, toneStr);
     pt.style.setProperty("--v-d", delay.toFixed(3) + "s");
-    pt.style.setProperty("--v-rd", (delay + 0.42).toFixed(3) + "s");
+    pt.style.setProperty("--v-rd", (delay + 0.84).toFixed(3) + "s");
     var anchor = el("span", "qm-anchor");
     pt.appendChild(anchor);
     var inner = el("div", "qm-pt-in");
@@ -690,7 +690,7 @@ html, body {
 
     var chip = el("div", "qm-chip" + (isHl ? " is-hl" : "") + (toneRes.kind === "neutral" && !isHl ? " is-neutral" : ""), str(p.name));
     applyTone(chip, toneStr);
-    chip.style.setProperty("--v-cd", (delay + 0.22).toFixed(3) + "s");
+    chip.style.setProperty("--v-cd", (delay + 0.44).toFixed(3) + "s");
     chipsLayer.appendChild(chip);
 
     /* Legend entry */
@@ -1138,7 +1138,7 @@ html, body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     clearTimeout(timer);
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 3600);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 7200);
   }
 
   if (!motionOn) {

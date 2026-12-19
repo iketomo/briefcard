@@ -261,13 +261,13 @@ html, body {
   from { opacity: 0; transform: scale(0.82); }
   to { opacity: 1; transform: none; }
 }
-.paper-board.is-anim .v-hl { animation: vMark 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.17s both; }
-.paper-board.is-anim .v-banner { animation: vBannerIn 0.76s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.paper-board.is-anim .v-row { animation: vRowIn 0.63s ease-out both; animation-delay: calc(500ms + var(--v-i) * 230ms); }
-.paper-board.is-anim .v-fill { animation: vGrow 1.18s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(670ms + var(--v-i) * 230ms); }
+.paper-board.is-anim .v-hl { animation: vMark 2.10s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both; }
+.paper-board.is-anim .v-banner { animation: vBannerIn 1.52s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.paper-board.is-anim .v-row { animation: vRowIn 1.26s ease-out both; animation-delay: calc(1000ms + var(--v-i) * 460ms); }
+.paper-board.is-anim .v-fill { animation: vGrow 2.36s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(1340ms + var(--v-i) * 460ms); }
 .paper-board.is-anim .v-score,
-.paper-board.is-anim .v-note { animation: vFade 0.71s ease both; animation-delay: calc(1090ms + var(--v-i) * 230ms); }
-.paper-board.is-anim .v-badge { animation: vPop 0.67s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(1180ms + var(--v-i) * 230ms); }
+.paper-board.is-anim .v-note { animation: vFade 1.42s ease both; animation-delay: calc(2180ms + var(--v-i) * 460ms); }
+.paper-board.is-anim .v-badge { animation: vPop 1.34s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(2360ms + var(--v-i) * 460ms); }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim * { animation: none !important; }
 }
@@ -527,7 +527,7 @@ html, body {
   try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var motionOn = data.motion !== false && !reduce;
   var played = false, timer = null;
-  var DURATION = 3430;
+  var DURATION = 6860;
 
   function play() {
     if (!motionOn) return;

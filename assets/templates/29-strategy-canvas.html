@@ -264,13 +264,13 @@ body {
 .v-xcell.is-focus { color: var(--v-tone); font-weight: 700; }
 
 /* motion (only while .is-anim) */
-.is-anim .v-mark { animation: v-mark 1.26s cubic-bezier(.6,0,.2,1) 0.25s both; }
-.is-anim .v-wipe { animation: v-wo 1.05s cubic-bezier(.55,0,.25,1) both; animation-delay: var(--v-d, 0s); }
-.is-anim .v-wipe-in { animation: v-wi 1.05s cubic-bezier(.55,0,.25,1) both; animation-delay: var(--v-d, 0s); }
-.is-anim .v-line-hl { stroke-dasharray: var(--v-len) var(--v-len); animation: v-draw 1.30s cubic-bezier(.6,0,.2,1) 0.80s both; }
-.is-anim .v-fill { animation: v-fade 0.95s ease-out 1.68s both; }
-.is-anim .v-dot-hl { animation: v-pop 0.71s cubic-bezier(.34,1.7,.5,1) both; animation-delay: var(--v-d, 0s); }
-.is-anim .v-ring { animation: v-ring 1.15s ease-out both; animation-delay: var(--v-d, 0s); }
+.is-anim .v-mark { animation: v-mark 2.52s cubic-bezier(.6,0,.2,1) 0.50s both; }
+.is-anim .v-wipe { animation: v-wo 2.10s cubic-bezier(.55,0,.25,1) both; animation-delay: var(--v-d, 0s); }
+.is-anim .v-wipe-in { animation: v-wi 2.10s cubic-bezier(.55,0,.25,1) both; animation-delay: var(--v-d, 0s); }
+.is-anim .v-line-hl { stroke-dasharray: var(--v-len) var(--v-len); animation: v-draw 2.60s cubic-bezier(.6,0,.2,1) 1.60s both; }
+.is-anim .v-fill { animation: v-fade 1.90s ease-out 3.36s both; }
+.is-anim .v-dot-hl { animation: v-pop 1.42s cubic-bezier(.34,1.7,.5,1) both; animation-delay: var(--v-d, 0s); }
+.is-anim .v-ring { animation: v-ring 2.30s ease-out both; animation-delay: var(--v-d, 0s); }
 @keyframes v-mark { from { background-size: 0% 42%; } to { background-size: 100% 42%; } }
 @keyframes v-wo { from { transform: translateX(-100%); } to { transform: none; } }
 @keyframes v-wi { from { transform: translateX(100%); } to { transform: none; } }
@@ -572,12 +572,12 @@ body {
       applyTone(layer, s.tone, defaultTones[idx]);
       var path = buildSvg(area, vals, true);
       vals.forEach(function (v, j) {
-        var delay = (1.68 + j * 0.13).toFixed(2) + "s";
+        var delay = (3.36 + j * 0.26).toFixed(2) + "s";
         if (v >= 85) {
           var ring = el("span", "v-ring");
           ring.style.left = r2(xs[j]) + "%";
           ring.style.top = r2(100 - v) + "%";
-          ring.style.setProperty("--v-d", (1.68 + j * 0.13 + 0.25).toFixed(2) + "s");
+          ring.style.setProperty("--v-d", (3.36 + j * 0.26 + 0.50).toFixed(2) + "s");
           area.appendChild(ring);
         }
         var dot = el("span", "v-dot v-dot-hl" + (v >= 85 ? " is-peak" : ""));
@@ -592,7 +592,7 @@ body {
     } else {
       var wipe = el("div", "v-wipe");
       applyTone(wipe, s.tone, defaultTones[idx]);
-      wipe.style.setProperty("--v-d", (compOrder * 0.17).toFixed(2) + "s");
+      wipe.style.setProperty("--v-d", (compOrder * 0.34).toFixed(2) + "s");
       compOrder++;
       var inner = el("div", "v-wipe-in");
       buildSvg(area, vals, false);
@@ -654,7 +654,7 @@ body {
     measure();
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 3800);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 7800);
   }
   btn.addEventListener("click", play);
   if (!canAnim) btn.setAttribute("aria-disabled", "true");

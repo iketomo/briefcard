@@ -69,10 +69,10 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   min-width: 0;
 }
 .v-zone.is-left {
-  transition: opacity 500ms ease 320ms, transform 500ms cubic-bezier(0.22, 1, 0.36, 1) 320ms;
+  transition: opacity 1000ms ease 360ms, transform 1000ms cubic-bezier(0.22, 1, 0.36, 1) 360ms;
 }
 .v-zone.is-right {
-  transition: opacity 540ms ease 2160ms, transform 540ms cubic-bezier(0.22, 1, 0.36, 1) 2160ms;
+  transition: opacity 1080ms ease 4040ms, transform 1080ms cubic-bezier(0.22, 1, 0.36, 1) 4040ms;
 }
 .v-z-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .v-z-title { font-size: 13.5px; font-weight: 900; color: var(--v-tone, var(--v-ink)); line-height: 1.25; overflow-wrap: anywhere; }
@@ -101,7 +101,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   justify-content: center;
   gap: 6px;
   min-width: 0;
-  transition: opacity 500ms ease 780ms, transform 500ms cubic-bezier(0.22, 1, 0.36, 1) 780ms;
+  transition: opacity 1000ms ease 1280ms, transform 1000ms cubic-bezier(0.22, 1, 0.36, 1) 1280ms;
 }
 .v-gate-head {
   font-size: 12.5px;
@@ -121,7 +121,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   border-radius: 7px;
   background: var(--v-card);
   border: 1px solid var(--v-line);
-  transition: opacity 460ms ease calc(1160ms + var(--v-i, 0) * var(--v-step, 240ms)), transform 460ms cubic-bezier(0.22, 1, 0.36, 1) calc(1160ms + var(--v-i, 0) * var(--v-step, 240ms));
+  transition: opacity 920ms ease calc(2040ms + var(--v-i, 0) * var(--v-step, 480ms)), transform 920ms cubic-bezier(0.22, 1, 0.36, 1) calc(2040ms + var(--v-i, 0) * var(--v-step, 480ms));
 }
 .v-r-icon {
   display: inline-flex; align-items: center; justify-content: center;
@@ -277,7 +277,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
     block: { cls: "is-block", txt: "✕ 遮断" }
   };
   var rules = (Array.isArray(g.rules) ? g.rules : []).slice(0, 4);
-  board.style.setProperty("--v-step", Math.round(720 / Math.max(1, rules.length)) + "ms");
+  board.style.setProperty("--v-step", Math.round(1440 / Math.max(1, rules.length)) + "ms");
   rules.forEach(function (r, idx) {
     r = r || {};
     var st = STATUS_MAP[String(r.status || "check").toLowerCase()] || STATUS_MAP.check;

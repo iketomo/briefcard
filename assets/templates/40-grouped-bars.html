@@ -99,7 +99,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   border-radius: 999px;
   width: var(--v-w, 0%);
   transform-origin: left center;
-  transition: transform 1.10s cubic-bezier(0.22, 1, 0.36, 1) calc(350ms + var(--v-i, 0) * var(--v-step, 160ms));
+  transition: transform 2.20s cubic-bezier(0.22, 1, 0.36, 1) calc(380ms + var(--v-i, 0) * var(--v-step, 320ms));
 }
 .v-val {
   font-size: 13px;
@@ -108,7 +108,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  transition: opacity 0.45s ease calc(350ms + var(--v-i, 0) * var(--v-step, 160ms) + 650ms);
+  transition: opacity 0.90s ease calc(380ms + var(--v-i, 0) * var(--v-step, 320ms) + 1300ms);
 }
 .v-brow.is-win .v-val { font-weight: 900; color: var(--v-ink); }
 .v-gnote { font-size: 12px; color: var(--v-sub); line-height: 1.35; overflow-wrap: anywhere; line-break: strict; padding-top: 1px; }
@@ -323,7 +323,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
     if (g.note) card.appendChild(el("div", "v-gnote", g.note));
     groupsEl.appendChild(card);
   });
-  var bStep = rowCounter > 1 ? Math.max(90, Math.min(220, Math.round(1250 / (rowCounter - 1)))) : 0;
+  var bStep = rowCounter > 1 ? Math.max(180, Math.min(460, Math.round(2600 / (rowCounter - 1)))) : 0;
   board.style.setProperty("--v-step", bStep + "ms");
 
   var replayBtn = document.getElementById("v-replay");

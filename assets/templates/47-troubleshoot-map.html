@@ -72,7 +72,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  transition: opacity 580ms ease calc(320ms + var(--v-i, 0) * var(--v-step, 360ms)), transform 580ms cubic-bezier(0.22, 1, 0.36, 1) calc(320ms + var(--v-i, 0) * var(--v-step, 360ms));
+  transition: opacity 1160ms ease calc(360ms + var(--v-i, 0) * var(--v-step, 720ms)), transform 1160ms cubic-bezier(0.22, 1, 0.36, 1) calc(360ms + var(--v-i, 0) * var(--v-step, 720ms));
 }
 .v-item.is-critical { border-left-color: var(--v-secondary); }
 .v-item.is-warn { border-left-color: var(--v-ink); }
@@ -248,7 +248,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var SEV_LABELS = { critical: "要対応", warn: "注意", ok: "正常" };
 
   var itemsList = (Array.isArray(data.items) ? data.items : []).slice(0, 5);
-  var stepMs = itemsList.length > 1 ? Math.max(240, Math.min(900, Math.round(1800 / (itemsList.length - 1)))) : 0;
+  var stepMs = itemsList.length > 1 ? Math.max(480, Math.min(1800, Math.round(3700 / (itemsList.length - 1)))) : 0;
   board.style.setProperty("--v-step", stepMs + "ms");
   itemsList.forEach(function (it, idx) {
     it = it || {};

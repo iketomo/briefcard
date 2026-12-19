@@ -200,14 +200,14 @@ html, body {
 }
 
 /* motion (only while .is-anim) */
-.is-anim .v-mark { animation: vMark 1.16s cubic-bezier(.2,.8,.2,1) 0.17s both; }
+.is-anim .v-mark { animation: vMark 2.32s cubic-bezier(.2,.8,.2,1) 0.34s both; }
 .is-anim .v-layer {
-  animation: vRise 0.88s cubic-bezier(.2,.85,.25,1) both;
-  animation-delay: calc(280ms + var(--v-i, 0) * 290ms);
+  animation: vRise 1.76s cubic-bezier(.2,.85,.25,1) both;
+  animation-delay: calc(560ms + var(--v-i, 0) * 580ms);
 }
-.is-anim .v-layer.is-hl::after { animation: vShadow 0.95s ease-out both; animation-delay: var(--v-hl-delay, 1470ms); }
-.is-anim .v-layer.is-hl::before { animation: vRing 1.26s ease-out both; animation-delay: var(--v-hl-delay, 1470ms); }
-.is-anim .v-layer.is-hl .v-name { animation: vNudge 0.95s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--v-hl-delay, 1470ms); }
+.is-anim .v-layer.is-hl::after { animation: vShadow 1.90s ease-out both; animation-delay: var(--v-hl-delay, 2940ms); }
+.is-anim .v-layer.is-hl::before { animation: vRing 2.52s ease-out both; animation-delay: var(--v-hl-delay, 2940ms); }
+.is-anim .v-layer.is-hl .v-name { animation: vNudge 1.90s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--v-hl-delay, 2940ms); }
 
 @keyframes vRise {
   0%   { opacity: 0; transform: translateY(22px) scale(0.98); }
@@ -385,9 +385,9 @@ html, body {
   });
   board.appendChild(stack);
 
-  var hlDelay = 280 + Math.max(0, n - 1) * 290 + 920;
+  var hlDelay = 560 + Math.max(0, n - 1) * 580 + 1840;
   board.style.setProperty("--v-hl-delay", hlDelay + "ms");
-  var total = hlDelay + 1450;
+  var total = hlDelay + 2800;
 
   /* motion */
   var reduced = false;

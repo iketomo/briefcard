@@ -287,8 +287,8 @@ html, body {
 @keyframes vsPt { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 @keyframes vsPop { from { transform: scale(.3); } 70% { transform: scale(1.12); } to { transform: scale(1); } }
 
-.paper-board.is-anim .vs-meta { animation: vsFade 0.63s ease-out both; flex-wrap: wrap; row-gap: 4px; }
-.paper-board.is-anim .vs-headline { animation: vsUp 0.84s var(--v-ease) both; }
+.paper-board.is-anim .vs-meta { animation: vsFade 1.26s ease-out both; flex-wrap: wrap; row-gap: 4px; }
+.paper-board.is-anim .vs-headline { animation: vsUp 1.68s var(--v-ease) both; }
 .paper-board.is-anim .vs-headline::after {
   content: "";
   position: absolute;
@@ -298,34 +298,34 @@ html, body {
   height: 2px;
   background: var(--v-bg);
   transform-origin: 100% 50%;
-  animation: vsWipe 1.16s cubic-bezier(.65, 0, .35, 1) 0.17s both;
+  animation: vsWipe 2.32s cubic-bezier(.65, 0, .35, 1) 0.34s both;
 }
 .paper-board.is-anim .vs-hl {
-  animation: vsHl 1.05s var(--v-ease) both;
-  animation-delay: calc(670ms + var(--v-hi, 0) * 290ms);
+  animation: vsHl 2.10s var(--v-ease) both;
+  animation-delay: calc(1340ms + var(--v-hi, 0) * 580ms);
 }
-.paper-board.is-anim .vs-tabs { animation: vsUp 0.74s var(--v-ease) 0.42s both; }
+.paper-board.is-anim .vs-tabs { animation: vsUp 1.48s var(--v-ease) 0.84s both; }
 .paper-board.is-anim .vs-card {
-  animation: vsCard 0.97s var(--v-ease) both;
-  animation-delay: calc(630ms + var(--v-ci, 0) * 250ms);
+  animation: vsCard 1.94s var(--v-ease) both;
+  animation-delay: calc(1260ms + var(--v-ci, 0) * 500ms);
 }
 .paper-board.is-anim .vs-kw {
-  animation: vsUp 0.84s var(--v-ease) both;
-  animation-delay: calc(840ms + var(--v-ci, 0) * 250ms);
+  animation: vsUp 1.68s var(--v-ease) both;
+  animation-delay: calc(1680ms + var(--v-ci, 0) * 500ms);
 }
 .paper-board.is-anim .vs-pt {
-  animation: vsPt 0.71s var(--v-ease) both;
-  animation-delay: calc(1090ms + var(--v-ci, 0) * 250ms + var(--v-pj, 0) * 190ms);
+  animation: vsPt 1.42s var(--v-ease) both;
+  animation-delay: calc(2180ms + var(--v-ci, 0) * 500ms + var(--v-pj, 0) * 380ms);
 }
 .paper-board.is-anim .vs-num {
-  animation: vsPop 0.71s var(--v-ease) both;
-  animation-delay: calc(1180ms + var(--v-ci, 0) * 250ms + var(--v-pj, 0) * 190ms);
+  animation: vsPop 1.42s var(--v-ease) both;
+  animation-delay: calc(2360ms + var(--v-ci, 0) * 500ms + var(--v-pj, 0) * 380ms);
 }
 @media (max-width: 519.98px) {
-  .paper-board.is-anim .vs-card { animation-name: vsUp; animation-delay: 590ms; }
-  .paper-board.is-anim .vs-kw { animation-delay: 760ms; }
-  .paper-board.is-anim .vs-pt { animation-delay: calc(920ms + var(--v-pj, 0) * 190ms); }
-  .paper-board.is-anim .vs-num { animation-delay: calc(1010ms + var(--v-pj, 0) * 190ms); }
+  .paper-board.is-anim .vs-card { animation-name: vsUp; animation-delay: 1180ms; }
+  .paper-board.is-anim .vs-kw { animation-delay: 1520ms; }
+  .paper-board.is-anim .vs-pt { animation-delay: calc(1840ms + var(--v-pj, 0) * 380ms); }
+  .paper-board.is-anim .vs-num { animation-delay: calc(2020ms + var(--v-pj, 0) * 380ms); }
 }
 .vs-card.is-swap { animation: vsUp .28s var(--v-ease) both; }
 .vs-card.is-swap .vs-pt {
@@ -557,7 +557,7 @@ html, body {
     animTimer = setTimeout(function () {
       board.classList.remove("is-anim");
       animTimer = null;
-    }, 3520);
+    }, 7040);
   }
   function playOnce() { if (!played) play(); }
 

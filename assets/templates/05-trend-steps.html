@@ -147,17 +147,17 @@ html, body {
 }
 
 /* ---- motion (only while .is-anim) ---- */
-.is-anim .v-line { stroke-dasharray: 100; animation: v-draw 1.60s .28s cubic-bezier(.45, 0, .2, 1) both; }
-.is-anim .v-area { animation: v-fade 1.26s .78s ease-out both; }
-.is-anim .v-bar { animation: v-rise 1.15s cubic-bezier(.2, .85, .25, 1) both; animation-delay: calc(var(--v-i) * 230ms + 320ms); }
-.is-anim .v-dot { animation: v-dot .63s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--v-i) * 230ms + 1120ms); }
-.is-anim .v-val { animation: v-up .84s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--v-i) * 230ms + 1060ms); }
-.is-anim .v-val.is-hl { animation: v-pop .92s cubic-bezier(.3, 1.45, .5, 1) 2.10s both; }
-.is-anim .v-label { animation: v-fade .84s both; animation-delay: calc(var(--v-i) * 230ms + 240ms); }
-.is-anim .v-band.is-hl::before { animation: v-fade 1.05s 1.60s both; }
-.is-anim .v-hl { animation: v-mark 1.16s .70s cubic-bezier(.4, 0, .2, 1) both; }
-.is-anim .v-badge { animation: v-pop .88s cubic-bezier(.3, 1.5, .5, 1) 2.25s both; }
-@keyframes v-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.is-anim .v-line { animation: v-draw 3.20s .35s cubic-bezier(.45, 0, .2, 1) both; }
+.is-anim .v-area { animation: v-fade 2.52s 1.35s ease-out both; }
+.is-anim .v-bar { animation: v-rise 2.30s cubic-bezier(.2, .85, .25, 1) both; animation-delay: calc(var(--v-i) * 460ms + 400ms); }
+.is-anim .v-dot { animation: v-dot 1.26s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--v-i) * 460ms + 2000ms); }
+.is-anim .v-val { animation: v-up 1.68s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--v-i) * 460ms + 1880ms); }
+.is-anim .v-val.is-hl { animation: v-pop 1.84s cubic-bezier(.3, 1.45, .5, 1) 4.00s both; }
+.is-anim .v-label { animation: v-fade 1.68s both; animation-delay: calc(var(--v-i) * 460ms + 360ms); }
+.is-anim .v-band.is-hl::before { animation: v-fade 2.10s 3.00s both; }
+.is-anim .v-hl { animation: v-mark 2.32s 1.20s cubic-bezier(.4, 0, .2, 1) both; }
+.is-anim .v-badge { animation: v-pop 1.76s cubic-bezier(.3, 1.5, .5, 1) 4.30s both; }
+@keyframes v-draw { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
 @keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes v-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes v-dot { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
@@ -389,7 +389,7 @@ html, body {
     }
     var lastC = coords[coords.length - 1];
     var area = sv("path", { d: d + " L" + f(lastC.x) + " 100 L" + f(coords[0].x) + " 100 Z", "class": "v-area", fill: "url(#" + uid + "a)" });
-    var line = sv("path", { d: d, "class": "v-line", stroke: "url(#" + uid + "l)", pathLength: "100", "vector-effect": "non-scaling-stroke" });
+    var line = sv("path", { d: d, "class": "v-line", stroke: "url(#" + uid + "l)", "vector-effect": "non-scaling-stroke" });
     svg.appendChild(area);
     svg.appendChild(line);
   }
@@ -414,7 +414,7 @@ html, body {
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 3500);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 6800);
   }
   btn.addEventListener("click", play);
   if (!canAnim) { btn.disabled = true; btn.style.opacity = "0.5"; btn.style.cursor = "default"; return; }

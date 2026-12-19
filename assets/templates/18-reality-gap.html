@@ -81,12 +81,12 @@ html, body { margin: 0; padding: 0; background: var(--background, #ffffff); colo
 .v-arr polyline { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 /* motion (only while .is-anim) */
-.paper-board.is-anim .v-hd { animation: v-up 0.80s cubic-bezier(.2,.7,.2,1) both; }
-.paper-board.is-anim .v-hl { animation: v-mark 0.95s 1.79s cubic-bezier(.3,.7,.2,1) both; }
-.paper-board.is-anim .v-sur { animation: v-slide 0.67s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(0.34s + var(--v-i, 0) * 0.25s); }
-.paper-board.is-anim .v-arr polyline { animation: v-draw 0.50s ease-out both; animation-delay: calc(0.80s + var(--v-i, 0) * 0.25s); }
-.paper-board.is-anim .v-rea { animation: v-flip 0.88s cubic-bezier(.2,.85,.25,1.12) both; animation-delay: calc(1.05s + var(--v-i, 0) * 0.25s); }
-.paper-board.is-anim .v-rea::after { animation: v-flash 1.16s ease-out both; animation-delay: calc(1.34s + var(--v-i, 0) * 0.25s); }
+.paper-board.is-anim .v-hd { animation: v-up 1.60s cubic-bezier(.2,.7,.2,1) both; }
+.paper-board.is-anim .v-hl { animation: v-mark 1.90s 3.58s cubic-bezier(.3,.7,.2,1) both; }
+.paper-board.is-anim .v-sur { animation: v-slide 1.34s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(0.68s + var(--v-i, 0) * 0.50s); }
+.paper-board.is-anim .v-arr polyline { animation: v-draw 1.00s ease-out both; animation-delay: calc(1.60s + var(--v-i, 0) * 0.50s); }
+.paper-board.is-anim .v-rea { animation: v-flip 1.76s cubic-bezier(.2,.85,.25,1.12) both; animation-delay: calc(2.10s + var(--v-i, 0) * 0.50s); }
+.paper-board.is-anim .v-rea::after { animation: v-flash 2.32s ease-out both; animation-delay: calc(2.68s + var(--v-i, 0) * 0.50s); }
 @keyframes v-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes v-mark { from { background-size: 0% 44%; } to { background-size: 100% 44%; } }
 @keyframes v-slide { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
@@ -274,7 +274,7 @@ html, body { margin: 0; padding: 0; background: var(--background, #ffffff); colo
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 3520);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 7040);
   }
   btn.addEventListener("click", play);
   if (canAnim) {

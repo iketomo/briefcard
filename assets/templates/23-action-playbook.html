@@ -244,23 +244,23 @@ html, body {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.paper-board.is-anim .pb-headline { animation: pbFade 760ms cubic-bezier(.2,.8,.2,1) both; }
-.paper-board.is-anim .pb-hl { animation: pbHl 1300ms cubic-bezier(.65,0,.35,1) 380ms both; }
+.paper-board.is-anim .pb-headline { animation: pbFade 1520ms cubic-bezier(.2,.8,.2,1) both; }
+.paper-board.is-anim .pb-hl { animation: pbHl 2600ms cubic-bezier(.65,0,.35,1) 760ms both; }
 .paper-board.is-anim .pb-item {
-  animation: pbIn 1050ms cubic-bezier(.2,.85,.25,1) both;
-  animation-delay: calc(var(--v-i, 0) * 270ms + 420ms);
+  animation: pbIn 2100ms cubic-bezier(.2,.85,.25,1) both;
+  animation-delay: calc(var(--v-i, 0) * 540ms + 840ms);
 }
 .paper-board.is-anim .pb-bar {
-  animation: pbBar 880ms cubic-bezier(.2,.85,.25,1) both;
-  animation-delay: calc(var(--v-i, 0) * 270ms + 550ms);
+  animation: pbBar 1760ms cubic-bezier(.2,.85,.25,1) both;
+  animation-delay: calc(var(--v-i, 0) * 540ms + 1100ms);
 }
 .paper-board.is-anim .pb-mark-bg {
-  animation: pbMarkBg 710ms cubic-bezier(.3,1.4,.5,1) both;
-  animation-delay: calc(var(--v-i, 0) * 270ms + 1180ms);
+  animation: pbMarkBg 1420ms cubic-bezier(.3,1.4,.5,1) both;
+  animation-delay: calc(var(--v-i, 0) * 540ms + 2360ms);
 }
 .paper-board.is-anim .pb-mark-path {
-  animation: pbDraw 630ms cubic-bezier(.4,0,.2,1) both;
-  animation-delay: calc(var(--v-i, 0) * 270ms + 1600ms);
+  animation: pbDraw 1260ms cubic-bezier(.4,0,.2,1) both;
+  animation-delay: calc(var(--v-i, 0) * 540ms + 3200ms);
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *, .paper-board.is-anim { animation: none !important; }
@@ -456,7 +456,7 @@ html, body {
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 3760);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 7520);
   }
   btn.addEventListener("click", play);
 

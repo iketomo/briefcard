@@ -317,19 +317,19 @@ html, body {
 @keyframes vMark { from { background-size: 0% 42%; } to { background-size: 100% 42%; } }
 @keyframes vSwap { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
 
-.is-anim .v-meta { animation: vFade 0.67s ease-out both; flex-wrap: wrap; row-gap: 4px; }
-.is-anim .v-headline { animation: vRise 0.88s cubic-bezier(.2,.75,.2,1) 0.08s both; }
-.is-anim .v-hl { animation: vMark 1.05s cubic-bezier(.6,0,.2,1) 0.63s both; }
-.is-anim .v-tab { animation: vRise 0.71s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(0.25s + var(--v-i, 0) * 0.11s); }
-.is-anim .v-q { animation: vRise 0.88s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(0.38s + var(--v-i, 0) * 0.29s); }
-.is-anim .v-q::before { animation: vBar 0.84s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(0.55s + var(--v-i, 0) * 0.29s); }
-.is-anim .v-code { animation: vPop 0.76s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(0.50s + var(--v-i, 0) * 0.29s); }
-.is-anim .v-item { animation: vSlide 0.76s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(0.76s + var(--v-i, 0) * 0.29s + var(--v-j, 0) * 0.17s); }
+.is-anim .v-meta { animation: vFade 1.34s ease-out both; flex-wrap: wrap; row-gap: 4px; }
+.is-anim .v-headline { animation: vRise 1.76s cubic-bezier(.2,.75,.2,1) 0.16s both; }
+.is-anim .v-hl { animation: vMark 2.10s cubic-bezier(.6,0,.2,1) 1.26s both; }
+.is-anim .v-tab { animation: vRise 1.42s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(0.50s + var(--v-i, 0) * 0.22s); }
+.is-anim .v-q { animation: vRise 1.76s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(0.76s + var(--v-i, 0) * 0.58s); }
+.is-anim .v-q::before { animation: vBar 1.68s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(1.10s + var(--v-i, 0) * 0.58s); }
+.is-anim .v-code { animation: vPop 1.52s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(1.00s + var(--v-i, 0) * 0.58s); }
+.is-anim .v-item { animation: vSlide 1.52s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(1.52s + var(--v-i, 0) * 0.58s + var(--v-j, 0) * 0.34s); }
 @media (max-width: 519px) {
-  .is-anim .v-q { animation-delay: 0.50s; }
-  .is-anim .v-q::before { animation-delay: 0.67s; }
-  .is-anim .v-code { animation-delay: 0.63s; }
-  .is-anim .v-item { animation-delay: calc(0.92s + var(--v-j, 0) * 0.21s); }
+  .is-anim .v-q { animation-delay: 1.00s; }
+  .is-anim .v-q::before { animation-delay: 1.34s; }
+  .is-anim .v-code { animation-delay: 1.26s; }
+  .is-anim .v-item { animation-delay: calc(1.84s + var(--v-j, 0) * 0.42s); }
 }
 .v-q.is-swap { animation: vSwap .3s cubic-bezier(.2,.75,.2,1); }
 .v-q.is-swap .v-item { animation: vSlide .32s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(.06s + var(--v-j, 0) * .06s); }
@@ -669,7 +669,7 @@ html, body {
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 3410);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 6820);
   }
   function autoplay() {
     if (played) return;

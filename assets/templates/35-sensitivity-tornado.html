@@ -108,8 +108,8 @@ html, body { margin: 0; padding: 0; background: var(--background, #ffffff); colo
 /* motion */
 .paper-board.v-prep .v-wing { transform: scaleX(0); transition: none !important; }
 .paper-board.v-prep .v-tip { filter: opacity(0); transition: none !important; }
-.paper-board.v-run .v-wing { transition: transform 1.15s cubic-bezier(.2, .8, .2, 1) calc(var(--v-i, 0) * 240ms + 340ms), opacity .25s ease; }
-.paper-board.v-run .v-tip { transition: filter .55s ease calc(var(--v-i, 0) * 240ms + 1150ms), opacity .25s ease; }
+.paper-board.v-run .v-wing { transition: transform 2.30s cubic-bezier(.2, .8, .2, 1) calc(var(--v-i, 0) * 480ms + 380ms), opacity .25s ease; }
+.paper-board.v-run .v-tip { transition: filter 1.10s ease calc(var(--v-i, 0) * 480ms + 2000ms), opacity .25s ease; }
 @media (prefers-reduced-motion: reduce) {
   .paper-board .v-wing, .paper-board .v-tip, .paper-board .v-pill { transition: none !important; }
   .paper-board.v-prep .v-wing { transform: none !important; }

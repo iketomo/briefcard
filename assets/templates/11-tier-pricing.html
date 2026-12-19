@@ -167,14 +167,14 @@ html, body {
 }
 
 /* ---- motion (only while .is-anim) ---- */
-.paper-board.is-anim .v-hd::after { animation: v-wipe 1.16s cubic-bezier(.65,0,.35,1) 0.11s both; }
-.paper-board.is-anim .v-hl { animation: v-mark 1.05s cubic-bezier(.3,.7,.2,1) 0.80s both; }
-.paper-board.is-anim .v-tab { animation: v-fade 0.63s ease both; animation-delay: calc(0.46s + var(--v-j, 0) * 0.11s); }
-.paper-board.is-anim .v-card { animation: v-rise 1.05s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(0.67s + var(--v-i, 0) * 0.19s); }
-.paper-board.is-anim .v-card::before { animation: v-bar 1.05s cubic-bezier(.65,0,.35,1) both; animation-delay: calc(0.97s + var(--v-i, 0) * 0.19s); }
-.paper-board.is-anim .v-price { animation: v-pop 0.95s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(1.09s + var(--v-i, 0) * 0.19s); }
-.paper-board.is-anim .v-ribbon, .paper-board.is-anim .v-badge-m { animation: v-fade 0.63s ease both; animation-delay: calc(1.47s + var(--v-i, 0) * 0.19s); }
-.paper-board.is-anim .v-li { animation: v-li 0.74s ease-out both; animation-delay: calc(1.30s + var(--v-i, 0) * 0.19s + var(--v-j, 0) * 0.15s); }
+.paper-board.is-anim .v-hd::after { animation: v-wipe 2.32s cubic-bezier(.65,0,.35,1) 0.22s both; }
+.paper-board.is-anim .v-hl { animation: v-mark 2.10s cubic-bezier(.3,.7,.2,1) 1.60s both; }
+.paper-board.is-anim .v-tab { animation: v-fade 1.26s ease both; animation-delay: calc(0.92s + var(--v-j, 0) * 0.22s); }
+.paper-board.is-anim .v-card { animation: v-rise 2.10s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(1.34s + var(--v-i, 0) * 0.38s); }
+.paper-board.is-anim .v-card::before { animation: v-bar 2.10s cubic-bezier(.65,0,.35,1) both; animation-delay: calc(1.94s + var(--v-i, 0) * 0.38s); }
+.paper-board.is-anim .v-price { animation: v-pop 1.90s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(2.18s + var(--v-i, 0) * 0.38s); }
+.paper-board.is-anim .v-ribbon, .paper-board.is-anim .v-badge-m { animation: v-fade 1.26s ease both; animation-delay: calc(2.94s + var(--v-i, 0) * 0.38s); }
+.paper-board.is-anim .v-li { animation: v-li 1.48s ease-out both; animation-delay: calc(2.60s + var(--v-i, 0) * 0.38s + var(--v-j, 0) * 0.30s); }
 .paper-board .v-card.is-swap { animation: v-swap .26s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes v-wipe { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes v-mark { from { background-size: 0% 42%; } to { background-size: 100% 42%; } }
@@ -443,7 +443,7 @@ html, body {
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 3410);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, 6820);
   }
   btn.addEventListener("click", play);
 

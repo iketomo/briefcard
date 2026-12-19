@@ -455,7 +455,7 @@ test('BriefCard v0.2.0 new templates (39..48) render via render_visual_batch wit
   }
 })
 
-test('BriefCard v0.2.1 keeps story-stepper pace and applies calibrated ~2.7-3.0s pacing with IntersectionObserver across 47 templates', async () => {
+test('BriefCard v0.2.2 keeps story-stepper pace and applies half-speed (~5.4s median) pacing with clip-path line draw and IntersectionObserver across 47 templates', async () => {
   const templatesDir = path.resolve(import.meta.dirname, '..', 'assets', 'templates')
   const stepperHtml = fs.readFileSync(path.join(templatesDir, '21-story-stepper.html'), 'utf8')
   assert.ok(stepperHtml.includes('--v-dur: 2200ms'), '21-story-stepper must preserve --v-dur: 2200ms')
@@ -478,8 +478,8 @@ test('BriefCard v0.2.1 keeps story-stepper pace and applies calibrated ~2.7-3.0s
     return t
   })
 
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-v021-state-'))
-  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-v021-scratch-'))
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-v022-state-'))
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-mcp-v022-scratch-'))
   fs.writeFileSync(
     path.join(stateDir, 'runtime-state.json'),
     JSON.stringify({ schemaVersion: 2, settings: { defaultPalette: 'paper', motionEnabled: true }, customPresets: [] }),
@@ -512,7 +512,8 @@ test('BriefCard v0.2.1 keeps story-stepper pace and applies calibrated ~2.7-3.0s
       const html = fs.readFileSync(outPath, 'utf8')
       assert.ok(html.includes('IntersectionObserver'), `${t.id} must trigger motion via IntersectionObserver`)
     }
-    assert.ok(fs.readFileSync(path.join(scratchDir, '01-kpi-hero.html'), 'utf8').includes('COUNT_DUR = 1420'))
+    assert.ok(fs.readFileSync(path.join(scratchDir, '01-kpi-hero.html'), 'utf8').includes('COUNT_DUR = 2840'))
+    assert.ok(fs.readFileSync(path.join(scratchDir, '05-trend-steps.html'), 'utf8').includes('clip-path: inset(-20px 100% -20px 0)'))
     assert.ok(fs.readFileSync(path.join(scratchDir, '42-io-pipeline.html'), 'utf8').includes('getTotalLength()'))
     assert.ok(fs.readFileSync(path.join(scratchDir, '43-hub-integration.html'), 'utf8').includes('v-link-'))
     assert.ok(fs.readFileSync(path.join(scratchDir, '44-boundary-gate.html'), 'utf8').includes('v-zone.is-right'))

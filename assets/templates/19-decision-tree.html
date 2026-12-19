@@ -304,17 +304,17 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.paper-board.is-anim .dt-meta { animation: dtFade 550ms ease-out both; flex-wrap: wrap; row-gap: 4px; }
-.paper-board.is-anim .dt-hl { animation: dtMark 1090ms cubic-bezier(.4, 0, .2, 1) 340ms both; }
-.paper-board.is-anim .dt-q { animation: dtRise 880ms cubic-bezier(.2, .8, .2, 1) both; }
+.paper-board.is-anim .dt-meta { animation: dtFade 1100ms ease-out both; flex-wrap: wrap; row-gap: 4px; }
+.paper-board.is-anim .dt-hl { animation: dtMark 2180ms cubic-bezier(.4, 0, .2, 1) 680ms both; }
+.paper-board.is-anim .dt-q { animation: dtRise 1760ms cubic-bezier(.2, .8, .2, 1) both; }
 .paper-board.is-anim .dt-path { stroke-dasharray: 1; }
-.paper-board.is-anim .dt-trunk { animation: dtDraw 550ms cubic-bezier(.5, 0, .5, 1) 630ms both; }
-.paper-board.is-anim .dt-fork { animation: dtPop 420ms cubic-bezier(.3, 1.6, .5, 1) 1090ms both; }
-.paper-board.is-anim .dt-branch { animation: dtDraw 800ms cubic-bezier(.4, 0, .2, 1) calc(1130ms + var(--v-i, 0) * 170ms) both; }
-.paper-board.is-anim .dt-end { animation: dtPop 420ms cubic-bezier(.3, 1.6, .5, 1) calc(1810ms + var(--v-i, 0) * 170ms) both; }
-.paper-board.is-anim .dt-card { animation: dtLight 880ms cubic-bezier(.2, .8, .2, 1) calc(1720ms + var(--v-i, 0) * 210ms) both; }
-.paper-board.is-anim .dt-card::after { animation: dtShine 760ms ease-out calc(1970ms + var(--v-i, 0) * 190ms) both; }
-.paper-board.is-anim .dt-pill { animation: dtPop 500ms cubic-bezier(.3, 1.5, .5, 1) calc(1890ms + var(--v-i, 0) * 210ms) both; }
+.paper-board.is-anim .dt-trunk { animation: dtDraw 1100ms cubic-bezier(.5, 0, .5, 1) 1260ms both; }
+.paper-board.is-anim .dt-fork { animation: dtPop 840ms cubic-bezier(.3, 1.6, .5, 1) 2180ms both; }
+.paper-board.is-anim .dt-branch { animation: dtDraw 1600ms cubic-bezier(.4, 0, .2, 1) calc(2260ms + var(--v-i, 0) * 340ms) both; }
+.paper-board.is-anim .dt-end { animation: dtPop 840ms cubic-bezier(.3, 1.6, .5, 1) calc(3620ms + var(--v-i, 0) * 340ms) both; }
+.paper-board.is-anim .dt-card { animation: dtLight 1760ms cubic-bezier(.2, .8, .2, 1) calc(3440ms + var(--v-i, 0) * 420ms) both; }
+.paper-board.is-anim .dt-card::after { animation: dtShine 1520ms ease-out calc(3940ms + var(--v-i, 0) * 380ms) both; }
+.paper-board.is-anim .dt-pill { animation: dtPop 1000ms cubic-bezier(.3, 1.5, .5, 1) calc(3780ms + var(--v-i, 0) * 420ms) both; }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *, .paper-board.is-anim *::after { animation: none !important; }
 }
@@ -589,7 +589,7 @@ body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     clearTimeout(timer);
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 3880);
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, 7760);
   }
 
   btn.addEventListener("click", function () {
