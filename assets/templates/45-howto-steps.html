@@ -64,7 +64,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   gap: 9px;
   align-items: stretch;
   min-width: 0;
-  transition: opacity 560ms ease calc(80ms + var(--v-i, 0) * var(--v-step, 2967ms)), transform 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--v-i, 0) * var(--v-step, 2967ms));
+  transition: opacity 500ms ease calc(80ms + var(--v-i, 0) * var(--v-step, 2100ms)), transform 500ms cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--v-i, 0) * var(--v-step, 2100ms));
 }
 .v-rail {
   display: flex;
@@ -242,7 +242,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   sumBar.appendChild(el("span", "v-sum-count", "全" + steps.length + "ステップ"));
 
   var list = document.getElementById("v-steps");
-  var stepMs = steps.length > 1 ? Math.max(1800, Math.min(4300, Math.round(8900 / (steps.length - 1)))) : 0;
+  var stepMs = steps.length > 1 ? Math.max(1250, Math.min(3000, Math.round(6300 / (steps.length - 1)))) : 0;
   board.style.setProperty("--v-step", stepMs + "ms");
   steps.forEach(function (st, idx) {
     st = st || {};

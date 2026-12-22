@@ -306,15 +306,15 @@ body {
 }
 .paper-board.is-anim .dt-meta { animation: dtFade 400ms ease-out both; flex-wrap: wrap; row-gap: 4px; }
 .paper-board.is-anim .dt-hl { animation: dtMark 720ms cubic-bezier(.4, 0, .2, 1) 240ms both; }
-.paper-board.is-anim .dt-q { animation: dtRise 560ms cubic-bezier(.2, .8, .2, 1) 100ms both; }
+.paper-board.is-anim .dt-q { animation: dtRise 500ms cubic-bezier(.2, .8, .2, 1) 80ms both; }
 .paper-board.is-anim .dt-path { stroke-dasharray: 1; }
-.paper-board.is-anim .dt-trunk { animation: dtDraw 480ms cubic-bezier(.5, 0, .5, 1) 2600ms both; }
-.paper-board.is-anim .dt-fork { animation: dtPop 350ms cubic-bezier(.3, 1.6, .5, 1) 3050ms both; }
-.paper-board.is-anim .dt-branch { animation: dtDraw 680ms cubic-bezier(.4, 0, .2, 1) calc(3350ms + var(--v-i, 0) * var(--v-bstep, 4600ms)) both; }
-.paper-board.is-anim .dt-end { animation: dtPop 360ms cubic-bezier(.3, 1.6, .5, 1) calc(3950ms + var(--v-i, 0) * var(--v-bstep, 4600ms)) both; }
-.paper-board.is-anim .dt-card { animation: dtLight 580ms cubic-bezier(.2, .8, .2, 1) calc(4050ms + var(--v-i, 0) * var(--v-bstep, 4600ms)) both; }
-.paper-board.is-anim .dt-card::after { animation: dtShine 650ms ease-out calc(4450ms + var(--v-i, 0) * var(--v-bstep, 4600ms)) both; }
-.paper-board.is-anim .dt-pill { animation: dtPop 450ms cubic-bezier(.3, 1.5, .5, 1) calc(4250ms + var(--v-i, 0) * var(--v-bstep, 4600ms)) both; }
+.paper-board.is-anim .dt-trunk { animation: dtDraw 420ms cubic-bezier(.5, 0, .5, 1) 1800ms both; }
+.paper-board.is-anim .dt-fork { animation: dtPop 320ms cubic-bezier(.3, 1.6, .5, 1) 2180ms both; }
+.paper-board.is-anim .dt-branch { animation: dtDraw 580ms cubic-bezier(.4, 0, .2, 1) calc(2450ms + var(--v-i, 0) * var(--v-bstep, 3200ms)) both; }
+.paper-board.is-anim .dt-end { animation: dtPop 320ms cubic-bezier(.3, 1.6, .5, 1) calc(2970ms + var(--v-i, 0) * var(--v-bstep, 3200ms)) both; }
+.paper-board.is-anim .dt-card { animation: dtLight 520ms cubic-bezier(.2, .8, .2, 1) calc(3050ms + var(--v-i, 0) * var(--v-bstep, 3200ms)) both; }
+.paper-board.is-anim .dt-card::after { animation: dtShine 580ms ease-out calc(3390ms + var(--v-i, 0) * var(--v-bstep, 3200ms)) both; }
+.paper-board.is-anim .dt-pill { animation: dtPop 400ms cubic-bezier(.3, 1.5, .5, 1) calc(3230ms + var(--v-i, 0) * var(--v-bstep, 3200ms)) both; }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *, .paper-board.is-anim *::after { animation: none !important; }
 }
@@ -446,7 +446,7 @@ body {
 
   var branches = Array.isArray(data.branches) ? data.branches.slice(0, 3) : [];
   var n = Math.max(1, branches.length);
-  var bStep = branches.length > 1 ? Math.max(2400, Math.min(4600, Math.round(5200 / (branches.length - 1)))) : 0;
+  var bStep = branches.length > 1 ? Math.max(1700, Math.min(3200, Math.round(3200 / (branches.length - 1)))) : 0;
   board.style.setProperty("--v-bstep", bStep + "ms");
   var cardsWrap = el("div", "dt-cards" + (n === 3 ? " is-n3" : ""));
   cardsWrap.style.setProperty("--v-n", String(n));
@@ -591,7 +591,7 @@ body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     clearTimeout(timer);
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, Math.max(11500, 4450 + Math.max(0, branches.length - 1) * bStep + 1550));
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, Math.max(8600, 3390 + Math.max(0, branches.length - 1) * bStep + 1400));
   }
 
   btn.addEventListener("click", function () {

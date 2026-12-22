@@ -388,8 +388,8 @@ html, body {
 .is-anim .v-head-in { animation: v-fade 420ms 60ms ease-out both; }
 .is-anim .v-hl { animation: v-mark 650ms 260ms cubic-bezier(.3, .7, .2, 1) both; }
 .is-anim .v-row { animation: v-rise 520ms var(--v-delay, 0ms) cubic-bezier(.2, .8, .2, 1) both; }
-.is-anim .v-fill { animation: v-grow 900ms calc(var(--v-delay, 0ms) + 120ms) cubic-bezier(.25, 1, .5, 1) both; }
-.is-anim .rank-hero .v-num-live { animation: v-pop 480ms calc(var(--v-delay, 0ms) + 980ms) cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: right center; }
+.is-anim .v-fill { animation: v-grow 850ms calc(var(--v-delay, 0ms) + 120ms) cubic-bezier(.25, 1, .5, 1) both; }
+.is-anim .rank-hero .v-num-live { animation: v-pop 450ms calc(var(--v-delay, 0ms) + 900ms) cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: right center; }
 
 @keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes v-ink { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -573,7 +573,7 @@ html, body {
 
   var list = el("div", "v-list");
   var rows = [];
-  var base = 140, stagger = n > 1 ? Math.max(1800, Math.min(3100, Math.round(8400 / (n - 1)))) : 0, DUR = 900;
+  var base = 120, stagger = n > 1 ? Math.max(1250, Math.min(2200, Math.round(5850 / (n - 1)))) : 0, DUR = 850;
 
   function makeNum(display) {
     var w = el("span", "v-num");

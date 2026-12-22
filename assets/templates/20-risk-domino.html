@@ -255,10 +255,10 @@ html, body {
 
 .is-anim .v-headline { animation: v-fade 0.45s cubic-bezier(.2,.7,.2,1) both; }
 .is-anim .v-hl { animation: v-mark 0.75s cubic-bezier(.3,.7,.2,1) 0.25s both; }
-.is-anim .v-dom { animation: v-push 0.62s cubic-bezier(.25,.8,.25,1) var(--v-d, 0.14s) both; }
-.is-anim .v-dom:first-child { animation: v-tip 0.68s cubic-bezier(.4,.1,.3,1) var(--v-d, 0.14s) both; }
-.is-anim .v-bar { animation: v-fill 0.65s cubic-bezier(.3,.7,.2,1) calc(var(--v-d, 0.14s) + 0.22s) both; }
-.is-anim .v-impact { animation: v-lamp 0.72s cubic-bezier(.3,.7,.3,1) var(--v-ld, 9.04s) both; }
+.is-anim .v-dom { animation: v-push 0.56s cubic-bezier(.25,.8,.25,1) var(--v-d, 0.12s) both; }
+.is-anim .v-dom:first-child { animation: v-tip 0.60s cubic-bezier(.4,.1,.3,1) var(--v-d, 0.12s) both; }
+.is-anim .v-bar { animation: v-fill 0.58s cubic-bezier(.3,.7,.2,1) calc(var(--v-d, 0.12s) + 0.20s) both; }
+.is-anim .v-impact { animation: v-lamp 0.65s cubic-bezier(.3,.7,.3,1) var(--v-ld, 6.42s) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .is-anim .v-headline, .is-anim .v-hl, .is-anim .v-dom, .is-anim .v-bar, .is-anim .v-impact { animation: none !important; }
@@ -396,8 +396,8 @@ html, body {
   var list = el("ol", "v-chain");
   list.style.setProperty("--v-n", String(n));
   list.setAttribute("aria-label", "リスク波及の連鎖");
-  var STEP = n > 1 ? Math.max(1.75, Math.min(2.90, 7.60 / (n - 1))) : 0;
-  var BASE = 0.14;
+  var STEP = n > 1 ? Math.max(1.25, Math.min(2.05, 5.40 / (n - 1))) : 0;
+  var BASE = 0.12;
   var lastDelay = BASE + (n - 1) * STEP;
 
   chain.forEach(function (item, i) {
@@ -422,7 +422,7 @@ html, body {
 
     if (str(item.impact)) {
       var b = el("span", "v-impact", item.impact);
-      var ld = i === n - 1 ? lastDelay + 1.30 : BASE + i * STEP + 0.50;
+      var ld = i === n - 1 ? lastDelay + 0.90 : BASE + i * STEP + 0.42;
       b.style.setProperty("--v-ld", ld.toFixed(2) + "s");
       li.appendChild(b);
     }
@@ -446,7 +446,7 @@ html, body {
     board.classList.remove("is-anim");
     void board.offsetWidth;
     board.classList.add("is-anim");
-    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, Math.max(11500, Math.ceil((lastDelay + 2.20) * 1000) + 900));
+    timer = setTimeout(function () { board.classList.remove("is-anim"); timer = null; }, Math.max(8500, Math.ceil((lastDelay + 1.75) * 1000) + 900));
   }
   btn.addEventListener("click", play);
   if (!motionOn) { btn.disabled = true; btn.style.opacity = "0.5"; btn.style.cursor = "default"; return; }

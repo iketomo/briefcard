@@ -347,34 +347,34 @@ body {
   animation: baFade 450ms ease-out 60ms both;
 }
 .is-anim .ba-label {
-  animation: baFade 460ms cubic-bezier(.2,.7,.2,1) both;
-  animation-delay: calc(100ms + var(--v-i, 0) * var(--v-step, 5400ms));
+  animation: baFade 420ms cubic-bezier(.2,.7,.2,1) both;
+  animation-delay: calc(100ms + var(--v-i, 0) * var(--v-step, 3800ms));
 }
 .is-anim .ba-before {
-  animation: baFade 560ms cubic-bezier(.2,.7,.2,1) both;
-  animation-delay: calc(180ms + var(--v-i, 0) * var(--v-step, 5400ms));
+  animation: baFade 500ms cubic-bezier(.2,.7,.2,1) both;
+  animation-delay: calc(160ms + var(--v-i, 0) * var(--v-step, 3800ms));
 }
 .is-anim .ba-arrow-line {
-  animation: baDraw 520ms cubic-bezier(.4,0,.2,1) both;
-  animation-delay: calc(2500ms + var(--v-i, 0) * var(--v-step, 5400ms));
+  animation: baDraw 460ms cubic-bezier(.4,0,.2,1) both;
+  animation-delay: calc(1800ms + var(--v-i, 0) * var(--v-step, 3800ms));
 }
 .is-anim .ba-arrow-head {
-  animation: baHead 360ms ease-out both;
-  animation-delay: calc(2900ms + var(--v-i, 0) * var(--v-step, 5400ms));
+  animation: baHead 320ms ease-out both;
+  animation-delay: calc(2150ms + var(--v-i, 0) * var(--v-step, 3800ms));
 }
 .is-anim .ba-after {
-  animation: baLight 620ms cubic-bezier(.2,.8,.2,1) both;
-  animation-delay: calc(3050ms + var(--v-i, 0) * var(--v-step, 5400ms));
+  animation: baLight 540ms cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(2250ms + var(--v-i, 0) * var(--v-step, 3800ms));
 }
 .is-anim .ba-after::before {
-  animation: baBar 520ms cubic-bezier(.3,.8,.2,1) both;
-  animation-delay: calc(3250ms + var(--v-i, 0) * var(--v-step, 5400ms));
+  animation: baBar 450ms cubic-bezier(.3,.8,.2,1) both;
+  animation-delay: calc(2420ms + var(--v-i, 0) * var(--v-step, 3800ms));
 }
 .is-anim .ba-delta,
 .is-anim .ba-badge {
   transform-origin: 0 50%;
-  animation: baPop 520ms cubic-bezier(.3,.8,.3,1.2) both;
-  animation-delay: calc(3650ms + var(--v-i, 0) * var(--v-step, 5400ms));
+  animation: baPop 460ms cubic-bezier(.3,.8,.3,1.2) both;
+  animation-delay: calc(2750ms + var(--v-i, 0) * var(--v-step, 3800ms));
 }
 .is-anim .ba-badge { transform-origin: 100% 50%; }
 @media (prefers-reduced-motion: reduce) {
@@ -535,7 +535,7 @@ body {
 
   /* ---------- pairs ---------- */
   var list = el("div", "ba-list");
-  var rowStep = pairs.length > 1 ? Math.max(2400, Math.min(5400, Math.round(5400 / (pairs.length - 1)))) : 0;
+  var rowStep = pairs.length > 1 ? Math.max(1800, Math.min(3800, Math.round(3800 / (pairs.length - 1)))) : 0;
   board.style.setProperty("--v-step", rowStep + "ms");
   pairs.forEach(function (p, i) {
     var row = el("div", "ba-row");
@@ -606,7 +606,7 @@ body {
     timer = setTimeout(function () {
       board.classList.remove("is-anim");
       timer = null;
-    }, Math.max(11500, 100 + Math.max(0, pairs.length - 1) * rowStep + 4300 + 800));
+    }, Math.max(8500, 100 + Math.max(0, pairs.length - 1) * rowStep + 3300 + 800));
   }
   function autoPlay() {
     if (played) return;

@@ -84,10 +84,10 @@
   @keyframes vReveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes vBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   @keyframes vFade { from { opacity: 0; } to { opacity: 1; } }
-  .v-play .v-ribbons { animation: vReveal 2000ms cubic-bezier(.25,.8,.25,1) 3500ms both; }
-  .v-play .v-col-l .v-bar { animation: vBar 580ms ease-out both; animation-delay: calc(100ms + var(--v-i, 0) * 1200ms); }
-  .v-play .v-col-r .v-bar { animation: vBar 560ms ease-out both; animation-delay: calc(5900ms + var(--v-i, 0) * var(--v-rstep, 1267ms)); }
-  .v-play .v-col-r .v-val { animation: vFade 450ms ease-out both; animation-delay: calc(6150ms + var(--v-i, 0) * var(--v-rstep, 1267ms)); }
+  .v-play .v-ribbons { animation: vReveal 1500ms cubic-bezier(.25,.8,.25,1) 2450ms both; }
+  .v-play .v-col-l .v-bar { animation: vBar 500ms ease-out both; animation-delay: calc(80ms + var(--v-i, 0) * 850ms); }
+  .v-play .v-col-r .v-bar { animation: vBar 480ms ease-out both; animation-delay: calc(4250ms + var(--v-i, 0) * var(--v-rstep, 850ms)); }
+  .v-play .v-col-r .v-val { animation: vFade 400ms ease-out both; animation-delay: calc(4450ms + var(--v-i, 0) * var(--v-rstep, 850ms)); }
   @media (prefers-reduced-motion: reduce) {
     .v-play .v-ribbons, .v-play .v-bar, .v-play .v-val { animation: none !important; }
     .v-node, .v-link { transition: none; }
@@ -395,7 +395,7 @@
     });
   }
   var L = norm(data.left, 'l'), R = norm(data.right, 'r');
-  var rStep = R.length > 1 ? Math.max(950, Math.min(1800, Math.round(3800 / (R.length - 1)))) : 0;
+  var rStep = R.length > 1 ? Math.max(680, Math.min(1300, Math.round(2550 / (R.length - 1)))) : 0;
   board.style.setProperty('--v-rstep', rStep + 'ms');
   var totalL = L.reduce(function (s, n) { return s + n.value; }, 0);
   var totalR = R.reduce(function (s, n) { return s + n.value; }, 0);

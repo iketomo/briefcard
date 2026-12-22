@@ -479,10 +479,10 @@ body {
   animation: vRise 560ms cubic-bezier(0.33, 1, 0.68, 1) var(--v-cd, 120ms) both;
 }
 .paper-board.is-anim .bar-fill {
-  animation: vBar 900ms cubic-bezier(0.33, 1, 0.68, 1) var(--v-cd, 120ms) both;
+  animation: vBar 850ms cubic-bezier(0.33, 1, 0.68, 1) var(--v-cd, 120ms) both;
 }
 .paper-board.is-anim .base-row {
-  animation: vFade 650ms cubic-bezier(0.33, 1, 0.68, 1) var(--v-bd, 9400ms) both;
+  animation: vFade 580ms cubic-bezier(0.33, 1, 0.68, 1) var(--v-bd, 6570ms) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim *,
@@ -661,9 +661,9 @@ body {
   var heroes = Array.isArray(data.heroes) ? data.heroes.slice(0, 4) : [];
   if (heroes.length >= 3) board.classList.add("is-dense");
   var counters = [];
-  var COUNT_DUR = 900;
-  var heroStep = heroes.length > 1 ? Math.max(2200, Math.min(3400, Math.round(7000 / (heroes.length - 1)))) : 0;
-  var baseDelay = 120 + Math.max(0, heroes.length - 1) * heroStep + 2480;
+  var COUNT_DUR = 850;
+  var heroStep = heroes.length > 1 ? Math.max(1500, Math.min(2400, Math.round(4800 / (heroes.length - 1)))) : 0;
+  var baseDelay = 120 + Math.max(0, heroes.length - 1) * heroStep + 1650;
   board.style.setProperty("--v-bd", baseDelay + "ms");
   var HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
@@ -814,7 +814,7 @@ body {
       rafId = running ? requestAnimationFrame(tick) : 0;
     }
     if (window.requestAnimationFrame) rafId = requestAnimationFrame(tick);
-    endTimer = setTimeout(finish, Math.max(11200, baseDelay + 650 + 800));
+    endTimer = setTimeout(finish, Math.max(8500, baseDelay + 580 + 800));
   }
 
   function playOnce() {

@@ -99,7 +99,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   border-radius: 999px;
   width: var(--v-w, 0%);
   transform-origin: left center;
-  transition: transform 780ms cubic-bezier(0.22, 1, 0.36, 1) calc(100ms + var(--v-gi, 0) * var(--v-step, 2800ms) + var(--v-si, 0) * 240ms);
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1) calc(100ms + var(--v-gi, 0) * var(--v-step, 1950ms) + var(--v-si, 0) * 200ms);
 }
 .v-val {
   font-size: 13px;
@@ -108,7 +108,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  transition: opacity 420ms ease calc(100ms + var(--v-gi, 0) * var(--v-step, 2800ms) + var(--v-si, 0) * 240ms + 580ms);
+  transition: opacity 380ms ease calc(100ms + var(--v-gi, 0) * var(--v-step, 1950ms) + var(--v-si, 0) * 200ms + 500ms);
 }
 .v-brow.is-win .v-val { font-weight: 900; color: var(--v-ink); }
 .v-gnote { font-size: 12px; color: var(--v-sub); line-height: 1.35; overflow-wrap: anywhere; line-break: strict; padding-top: 1px; }
@@ -325,7 +325,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
     if (g.note) card.appendChild(el("div", "v-gnote", g.note));
     groupsEl.appendChild(card);
   });
-  var bStep = groups.length > 1 ? Math.max(1800, Math.min(3200, Math.round(8400 / (groups.length - 1)))) : 0;
+  var bStep = groups.length > 1 ? Math.max(1250, Math.min(2250, Math.round(5850 / (groups.length - 1)))) : 0;
   board.style.setProperty("--v-step", bStep + "ms");
 
   var replayBtn = document.getElementById("v-replay");

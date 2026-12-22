@@ -262,12 +262,12 @@ html, body {
   to { opacity: 1; transform: none; }
 }
 .paper-board.is-anim .v-hl { animation: vMark 720ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both; }
-.paper-board.is-anim .v-banner { animation: vBannerIn 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both; }
-.paper-board.is-anim .v-row { animation: vRowIn 450ms ease-out both; animation-delay: calc(600ms + var(--v-i) * var(--v-step, 2050ms)); }
-.paper-board.is-anim .v-fill { animation: vGrow 720ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(740ms + var(--v-i) * var(--v-step, 2050ms)); }
+.paper-board.is-anim .v-banner { animation: vBannerIn 450ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both; }
+.paper-board.is-anim .v-row { animation: vRowIn 400ms ease-out both; animation-delay: calc(500ms + var(--v-i) * var(--v-step, 1400ms)); }
+.paper-board.is-anim .v-fill { animation: vGrow 650ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(620ms + var(--v-i) * var(--v-step, 1400ms)); }
 .paper-board.is-anim .v-score,
-.paper-board.is-anim .v-note { animation: vFade 450ms ease both; animation-delay: calc(1050ms + var(--v-i) * var(--v-step, 2050ms)); }
-.paper-board.is-anim .v-badge { animation: vPop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(1180ms + var(--v-i) * var(--v-step, 2050ms)); }
+.paper-board.is-anim .v-note { animation: vFade 400ms ease both; animation-delay: calc(900ms + var(--v-i) * var(--v-step, 1400ms)); }
+.paper-board.is-anim .v-badge { animation: vPop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(1000ms + var(--v-i) * var(--v-step, 1400ms)); }
 @media (prefers-reduced-motion: reduce) {
   .paper-board.is-anim * { animation: none !important; }
 }
@@ -484,7 +484,7 @@ html, body {
   var list = el("div", "v-forces");
   list.setAttribute("role", "list");
   var forces = Array.isArray(data.forces) ? data.forces.slice(0, 5) : [];
-  var fStep = forces.length > 1 ? Math.max(1500, Math.min(2400, Math.round(8200 / (forces.length - 1)))) : 0;
+  var fStep = forces.length > 1 ? Math.max(1050, Math.min(1700, Math.round(5600 / (forces.length - 1)))) : 0;
   board.style.setProperty("--v-step", fStep + "ms");
   forces.forEach(function (f, i) {
     f = f || {};
@@ -529,7 +529,7 @@ html, body {
   try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var motionOn = data.motion !== false && !reduce;
   var played = false, timer = null;
-  var DURATION = Math.max(11500, 600 + Math.max(0, forces.length - 1) * fStep + 1200 + 900);
+  var DURATION = Math.max(8500, 500 + Math.max(0, forces.length - 1) * fStep + 1100 + 800);
 
   function play() {
     if (!motionOn) return;

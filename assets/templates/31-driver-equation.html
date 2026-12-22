@@ -117,10 +117,10 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 }
 @keyframes v-opf { 0% { transform: scale(1); } 40% { transform: scale(1.25); background: var(--v-tone); color: #FFFFFF; } 100% { transform: scale(1); } }
 @keyframes v-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.035); box-shadow: 0 0 0 3px var(--v-tone-soft), 0 6px 16px rgba(17,21,30,0.12); } 100% { transform: scale(1); } }
-.is-anim .v-fc, .is-anim .v-row { animation: v-fx 620ms ease both; animation-delay: calc(100ms + var(--v-i, 0) * var(--v-step, 2800ms)); }
-.is-anim .v-opc, .is-anim .v-op:not(.is-empty) { animation: v-opf 420ms ease both; animation-delay: max(0ms, calc(100ms + var(--v-i, 0) * var(--v-step, 2800ms) - 180ms)); }
-.is-anim .v-res, .is-anim .v-mb-res { animation: v-pulse 820ms ease both; animation-delay: calc(100ms + var(--v-n, 3) * var(--v-step, 2800ms) + 550ms); }
-.is-anim .v-eqs { animation: v-opf 450ms ease both; animation-delay: calc(100ms + var(--v-n, 3) * var(--v-step, 2800ms) + 200ms); }
+.is-anim .v-fc, .is-anim .v-row { animation: v-fx 540ms ease both; animation-delay: calc(100ms + var(--v-i, 0) * var(--v-step, 1950ms)); }
+.is-anim .v-opc, .is-anim .v-op:not(.is-empty) { animation: v-opf 380ms ease both; animation-delay: max(0ms, calc(100ms + var(--v-i, 0) * var(--v-step, 1950ms) - 150ms)); }
+.is-anim .v-res, .is-anim .v-mb-res { animation: v-pulse 720ms ease both; animation-delay: calc(100ms + var(--v-n, 3) * var(--v-step, 1950ms) + 420ms); }
+.is-anim .v-eqs { animation: v-opf 400ms ease both; animation-delay: calc(100ms + var(--v-n, 3) * var(--v-step, 1950ms) + 160ms); }
 @media (prefers-reduced-motion: reduce) {
   .is-anim .v-fc, .is-anim .v-row, .is-anim .v-opc, .is-anim .v-op, .is-anim .v-res, .is-anim .v-mb-res, .is-anim .v-eqs { animation: none !important; }
 }
@@ -359,7 +359,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   buildHeadline(document.getElementById("v-headline"), data.headline || "");
 
   var stage = document.getElementById("v-stage");
-  var eqStep = Math.max(2000, Math.min(3100, Math.round(8400 / Math.max(1, n))));
+  var eqStep = Math.max(1400, Math.min(2200, Math.round(5850 / Math.max(1, n))));
   stage.style.setProperty("--v-n", String(n));
   stage.style.setProperty("--v-step", eqStep + "ms");
   var pc = document.getElementById("v-pc");

@@ -89,7 +89,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   width: 14px;
   border-radius: 3px 3px 1px 1px;
   transform-origin: center bottom;
-  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1) calc(100ms + var(--v-ci, 0) * var(--v-step, 1067ms));
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--v-ci, 0) * var(--v-step, 280ms));
 }
 @media (min-width: 480px) { .v-mbar { width: 18px; } }
 .v-mbar-a { background: var(--v-tag-bg); border: 1px solid var(--v-line); }
@@ -184,7 +184,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 .paper-board.v-pre * { transition: none !important; }
 .paper-board.v-pre .v-mbar { transform: scaleY(0); }
 .v-row.v-anim-row {
-  transition: opacity 550ms ease calc(4800ms + var(--v-ri, 0) * var(--v-rstep, 1500ms)), transform 550ms cubic-bezier(0.22, 1, 0.36, 1) calc(4800ms + var(--v-ri, 0) * var(--v-rstep, 1500ms));
+  transition: opacity 400ms ease calc(1400ms + var(--v-ri, 0) * var(--v-rstep, 450ms)), transform 400ms cubic-bezier(0.22, 1, 0.36, 1) calc(1400ms + var(--v-ri, 0) * var(--v-rstep, 450ms));
 }
 .paper-board.v-pre .v-row.v-anim-row { opacity: 0; transform: translateY(5px); }
 @media (prefers-reduced-motion: reduce) {
@@ -319,8 +319,8 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   var rows = (Array.isArray(data.rows) ? data.rows : []).slice(0, 6);
   var N = Math.max(1, periods.length);
   board.style.setProperty("--v-n", String(N));
-  var cStep = N > 1 ? Math.max(700, Math.min(1300, Math.round(3200 / (N - 1)))) : 0;
-  var rStep = rows.length > 1 ? Math.max(1100, Math.min(2200, Math.round(4500 / (rows.length - 1)))) : 0;
+  var cStep = N > 1 ? Math.max(200, Math.min(380, Math.round(840 / (N - 1)))) : 0;
+  var rStep = rows.length > 1 ? Math.max(300, Math.min(620, Math.round(1350 / (rows.length - 1)))) : 0;
   board.style.setProperty("--v-step", cStep + "ms");
   board.style.setProperty("--v-rstep", rStep + "ms");
 

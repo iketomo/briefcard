@@ -103,11 +103,11 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  transition: opacity 480ms ease calc(80ms + var(--v-i, 0) * 150ms), transform 480ms cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--v-i, 0) * 150ms);
+  transition: opacity 420ms ease calc(80ms + var(--v-i, 0) * 120ms), transform 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--v-i, 0) * 120ms);
 }
 .v-io-card.is-out {
   border-left: 3px solid var(--v-tone, var(--v-primary));
-  transition: opacity 550ms ease calc(9250ms + var(--v-oi, 0) * 850ms), transform 550ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(9250ms + var(--v-oi, 0) * 850ms);
+  transition: opacity 480ms ease calc(6500ms + var(--v-oi, 0) * 580ms), transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(6500ms + var(--v-oi, 0) * 580ms);
 }
 .v-io-card.is-out-hl { background: color-mix(in srgb, var(--v-tone-soft, var(--v-primary-soft)) 45%, var(--v-card)); border-color: var(--v-tone, var(--v-primary)); }
 .v-io-title { font-size: 13px; font-weight: 800; color: var(--v-ink); line-height: 1.3; overflow-wrap: anywhere; line-break: strict; }
@@ -123,7 +123,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   flex-direction: column;
   gap: 7px;
   min-width: 0;
-  transition: opacity 520ms ease 3750ms, transform 520ms cubic-bezier(0.22, 1, 0.36, 1) 3750ms;
+  transition: opacity 460ms ease 2650ms, transform 460ms cubic-bezier(0.22, 1, 0.36, 1) 2650ms;
 }
 .v-proc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .v-proc-title { font-size: 14px; font-weight: 900; color: var(--v-primary); line-height: 1.25; overflow-wrap: anywhere; }
@@ -136,7 +136,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   font-size: 12px; font-weight: 700; color: var(--v-ink); line-height: 1.35;
   padding: 5px 8px; border-radius: 6px; background: var(--v-bg); border: 1px solid var(--v-line);
   overflow-wrap: anywhere; line-break: strict;
-  transition: opacity 460ms ease calc(4450ms + var(--v-si, 0) * var(--v-sstep, 1300ms)), transform 460ms ease calc(4450ms + var(--v-si, 0) * var(--v-sstep, 1300ms));
+  transition: opacity 400ms ease calc(3200ms + var(--v-si, 0) * var(--v-sstep, 900ms)), transform 400ms ease calc(3200ms + var(--v-si, 0) * var(--v-sstep, 900ms));
 }
 
 .v-mob-arrow {
@@ -167,10 +167,10 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
 .paper-board.v-pre .v-io-card.is-out { opacity: 0; transform: translateX(8px) scale(0.95); }
 .paper-board.v-pre .v-proc-card { opacity: 0; transform: scale(0.93); }
 .paper-board.v-pre .v-pstep { opacity: 0; transform: translateY(4px); }
-.v-wire-in { stroke-dashoffset: 0; transition: stroke-dashoffset 780ms ease 3000ms, opacity 180ms ease 3000ms; }
-.v-wire-out { stroke-dashoffset: 0; transition: stroke-dashoffset 780ms ease 8450ms, opacity 180ms ease 8450ms; }
-.v-arr-in { transition: opacity 300ms ease 3650ms; }
-.v-arr-out { transition: opacity 300ms ease 9100ms; }
+.v-wire-in { stroke-dashoffset: 0; transition: stroke-dashoffset 650ms ease 2050ms, opacity 160ms ease 2050ms; }
+.v-wire-out { stroke-dashoffset: 0; transition: stroke-dashoffset 650ms ease 5850ms, opacity 160ms ease 5850ms; }
+.v-arr-in { transition: opacity 260ms ease 2580ms; }
+.v-arr-out { transition: opacity 260ms ease 6380ms; }
 .paper-board.v-pre .v-wire-in, .paper-board.v-pre .v-wire-out { stroke-dashoffset: var(--len, 120); opacity: 0; }
 .paper-board.v-pre .v-arr-in, .paper-board.v-pre .v-arr-out { opacity: 0; }
 
@@ -312,7 +312,7 @@ body { font-family: var(--font-sans, "Hiragino Sans", "Hiragino Kaku Gothic ProN
   procCard.appendChild(pHead);
   var pSteps = el("div", "v-proc-steps");
   var procStepsList = (Array.isArray(proc.steps) ? proc.steps : []).slice(0, 5);
-  var sStep = procStepsList.length > 1 ? Math.max(900, Math.min(1800, Math.round(2600 / (procStepsList.length - 1)))) : 0;
+  var sStep = procStepsList.length > 1 ? Math.max(650, Math.min(1300, Math.round(1800 / (procStepsList.length - 1)))) : 0;
   board.style.setProperty("--v-sstep", sStep + "ms");
   procStepsList.forEach(function (st, sidx) {
     var ps = el("div", "v-pstep", String(st || ""));

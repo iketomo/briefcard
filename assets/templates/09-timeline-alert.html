@@ -324,16 +324,16 @@ html, body {
 @keyframes vMark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 @keyframes vFade { from { opacity: 0; } to { opacity: 1; } }
 
-.is-anim .tl-fill { animation: vGrowY var(--v-line-dur, 8.70s) linear 0.12s both; }
+.is-anim .tl-fill { animation: vGrowY var(--v-line-dur, 6.15s) linear 0.12s both; }
 .is-anim .tl-line { animation: vFade 0.40s ease-out both; }
-.is-anim .ev-dot { animation: vPop 0.48s cubic-bezier(.3,.7,.3,1.2) var(--v-nd, 0s) both; }
-.is-anim .ev-body { animation: vRise 0.58s cubic-bezier(.2,.7,.2,1) var(--v-d, 0s) both; }
+.is-anim .ev-dot { animation: vPop 0.45s cubic-bezier(.3,.7,.3,1.2) var(--v-nd, 0s) both; }
+.is-anim .ev-body { animation: vRise 0.52s cubic-bezier(.2,.7,.2,1) var(--v-d, 0s) both; }
 .is-anim .ev.is-alert .ev-body {
-  animation: vRise 0.58s cubic-bezier(.2,.7,.2,1) var(--v-d, 0s) both,
-             vBump 0.70s ease-out calc(var(--v-d, 0s) + 0.65s);
+  animation: vRise 0.52s cubic-bezier(.2,.7,.2,1) var(--v-d, 0s) both,
+             vBump 0.60s ease-out calc(var(--v-d, 0s) + 0.55s);
 }
-.is-anim .ev.is-alert .ev-body::after { animation: vRing 0.85s ease-out calc(var(--v-d, 0s) + 0.60s) both; }
-.is-anim .ev.is-alert .ev-dot::before { animation: vPulse 1.00s ease-out calc(var(--v-nd, 0s) + 0.60s) both; }
+.is-anim .ev.is-alert .ev-body::after { animation: vRing 0.75s ease-out calc(var(--v-d, 0s) + 0.52s) both; }
+.is-anim .ev.is-alert .ev-dot::before { animation: vPulse 0.85s ease-out calc(var(--v-nd, 0s) + 0.52s) both; }
 .is-anim .v-hl { animation: vMark 0.75s cubic-bezier(.6,.05,.25,1) 0.25s both; }
 @media (min-width: 520px) {
   .is-anim .tl-fill { animation-name: vGrowX; }
@@ -490,8 +490,8 @@ html, body {
   wrap.appendChild(line);
 
   var list = el("ol", "tl");
-  var spread = n > 1 ? Math.max(7.20, Math.min(8.40, (n - 1) * 4.10)) : 0;
-  board.style.setProperty("--v-line-dur", (spread + 0.50).toFixed(2) + "s");
+  var spread = n > 1 ? Math.max(4.80, Math.min(5.80, (n - 1) * 2.85)) : 0;
+  board.style.setProperty("--v-line-dur", (spread + 0.45).toFixed(2) + "s");
   events.forEach(function (e, i) {
     var isAlert = i === alertIdx;
     var li = el("li", "ev" + (isAlert ? " is-alert" : ""));
@@ -530,7 +530,7 @@ html, body {
     void board.offsetWidth;
     board.classList.add("is-anim");
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () { board.classList.remove("is-anim"); }, Math.max(11500, Math.ceil((0.12 + spread + 1.85) * 1000) + 900));
+    timer = setTimeout(function () { board.classList.remove("is-anim"); }, Math.max(8800, Math.ceil((0.12 + spread + 1.65) * 1000) + 900));
   }
 
   btn.addEventListener("click", play);

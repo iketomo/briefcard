@@ -343,17 +343,17 @@ body {
   animation: v-hl 0.75s cubic-bezier(0.6, 0, 0.2, 1) 0.25s both;
 }
 .paper-board.is-anim .vc-card {
-  animation: v-lit-y 0.58s cubic-bezier(0.2, 0.7, 0.2, 1) var(--v-d, 0s) both;
+  animation: v-lit-y 0.52s cubic-bezier(0.2, 0.7, 0.2, 1) var(--v-d, 0s) both;
 }
 .paper-board.is-anim .vc-card::after {
-  animation: v-spark 0.65s cubic-bezier(0.4, 0, 0.2, 1) var(--v-d, 0s) both;
+  animation: v-spark 0.58s cubic-bezier(0.4, 0, 0.2, 1) var(--v-d, 0s) both;
 }
 .paper-board.is-anim .vc-num,
 .paper-board.is-anim .vc-rail-dot {
-  animation: v-pop 0.50s cubic-bezier(0.3, 1.4, 0.5, 1) var(--v-d, 0s) both;
+  animation: v-pop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) var(--v-d, 0s) both;
 }
 .paper-board.is-anim .vc-rail-seg {
-  animation: v-seg 0.50s cubic-bezier(0.5, 0, 0.3, 1) var(--v-d2, 0s) both;
+  animation: v-seg 0.45s cubic-bezier(0.5, 0, 0.3, 1) var(--v-d2, 0s) both;
 }
 .paper-board.is-anim .vc-bar {
   animation: v-bar 0.65s cubic-bezier(0.6, 0, 0.2, 1) var(--v-d, 0s) both;
@@ -578,8 +578,8 @@ body {
   var flow = mk("ol", "vc-flow");
   flow.style.setProperty("--v-cols", "repeat(" + Math.max(1, n) + ", minmax(0, 1fr))");
 
-  var stride = n > 1 ? Math.max(1.80, Math.min(3.20, 8.40 / (n - 1))) : 0;
-  var base = 0.12;
+  var stride = n > 1 ? Math.max(1.25, Math.min(2.25, 5.85 / (n - 1))) : 0;
+  var base = 0.10;
   var stepDur = 0.65;
 
   steps.forEach(function (s, i) {
@@ -587,7 +587,7 @@ body {
     applyTone(li, s.tone);
     var d = base + i * stride;
     li.style.setProperty("--v-d", d.toFixed(3) + "s");
-    li.style.setProperty("--v-d2", (d + 0.58).toFixed(3) + "s");
+    li.style.setProperty("--v-d2", (d + 0.52).toFixed(3) + "s");
 
     var rail = mk("span", "vc-rail");
     rail.setAttribute("aria-hidden", "true");
@@ -629,7 +629,7 @@ body {
   var canMotion = data.motion !== false && !reduced;
   if (!canMotion) replay.disabled = true;
 
-  var totalMs = Math.max(11200, Math.ceil((base + Math.max(0, n - 1) * stride + 1.40) * 1000) + 900);
+  var totalMs = Math.max(8500, Math.ceil((base + Math.max(0, n - 1) * stride + 1.25) * 1000) + 900);
   var timer = null;
 
   function play() {

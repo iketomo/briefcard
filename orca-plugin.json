@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "briefcard",
   "name": "BriefCard",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Orcaチャット向けの検証済みインラインHTML図解48型＋6色セットをサイドバーで一覧・3幅プレビュー・設定同期・自作プリセット追加・案件フォルダ再利用保存（briefcard-files/）できる完全オフライン対応ローカルMCP内蔵プラグイン。",
   "license": "MIT",
   "author": {
